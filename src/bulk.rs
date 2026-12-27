@@ -53,6 +53,7 @@ pub fn read(dir: &Path, buf: &mut Vec<u64>, mut each: impl FnMut(Entry)) -> bool
     want.commonattr = RETURNED | ERROR | NAME | DEVICE | KIND | MODIFIED | FILE_ID;
     want.dirattr = DIR_MOUNT_STATUS;
     want.fileattr = FILE_LINKS | FILE_ALLOCATED;
+    let (mut seen, mut last) = (0, Vec::new());
     loop {
         let n = unsafe {
             libc::getattrlistbulk(
@@ -64,13 +65,18 @@ pub fn read(dir: &Path, buf: &mut Vec<u64>, mut each: impl FnMut(Entry)) -> bool
             )
         };
         if n <= 0 {
+            crate::now::at(seen, || dir.join(OsStr::from_bytes(&last)));
             return n == 0;
         }
         let all = unsafe { std::slice::from_raw_parts(buf.as_ptr().cast::<u8>(), buf.len() * 8) };
         let mut at = 0;
-        for _ in 0..n {
+        seen += n as u64;
+        for left in (0..n).rev() {
             let len = u32_at(all, at) as usize;
             if let Some(e) = all.get(at..at + len).and_then(parse) {
+                if left == 0 {
+                    last = e.name.as_bytes().to_vec();
+                }
                 each(e);
             }
             at += len;

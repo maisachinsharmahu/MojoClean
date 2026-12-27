@@ -140,7 +140,16 @@ pub fn full_disk_access() -> bool {
 pub type Row = (&'static str, Vec<u64>, bool);
 pub type Live<'a> = &'a (dyn Fn(&[Row]) + Sync);
 
+/// What can go without making tomorrow's work slower, and what a developer may
+/// want back but has to build or download again. They are never mixed.
+#[derive(Clone, Copy, PartialEq)]
+pub enum Kind {
+    Daily,
+    Developer,
+}
+
 pub fn scan(
+    kind: Kind,
     stop: &AtomicBool,
     seen: &AtomicU64,
     extra_roots: &[PathBuf],
@@ -156,42 +165,45 @@ pub fn scan(
     let fda = full_disk_access();
     let (links, rows) = (size::Links::default(), Mutex::default());
     let measure = |groups| measure_groups(groups, stop, seen, &links, live, &rows);
-    // Finding projects takes seconds, so everything else is measured meanwhile.
-    let mut groups: Vec<Group> = std::thread::scope(|s| {
-        let slow = s.spawn(|| {
-            let g = projects(extra_roots, stop);
-            timing("projects found");
-            let homes: Vec<PathBuf> = g
-                .items
-                .iter()
-                .map(|i| i.path.parent().unwrap_or(&i.path).to_path_buf())
-                .collect();
-            let ages = s.spawn(move || {
-                let ages = last_worked_on(&homes, stop);
-                timing("project ages");
-                ages
-            });
-            let mut done = measure(vec![g]);
-            for (i, used) in done[0].items.iter_mut().zip(ages.join().unwrap()) {
-                i.used = used.max(i.size.newest);
-            }
-            done
-        });
-        let sims = s.spawn(|| measure(vec![xcode()]));
-        let mut all = measure(vec![
+    let mut groups = if kind == Kind::Daily {
+        measure(vec![
             user_caches(&running, fda),
             app_caches(&running),
-            developer(&running),
             logs(),
             system_caches(),
             installers(),
             trash(),
-        ]);
-        timing("the rest measured");
-        all.extend(sims.join().unwrap_or_default());
-        all.extend(slow.join().unwrap_or_default());
-        all
-    });
+        ])
+    } else {
+        // Finding projects takes seconds, so everything else is measured meanwhile.
+        std::thread::scope(|s| {
+            let slow = s.spawn(|| {
+                let g = projects(extra_roots, stop);
+                timing("projects found");
+                let homes: Vec<PathBuf> = g
+                    .items
+                    .iter()
+                    .map(|i| i.path.parent().unwrap_or(&i.path).to_path_buf())
+                    .collect();
+                let ages = s.spawn(move || {
+                    let ages = last_worked_on(&homes, stop);
+                    timing("project ages");
+                    ages
+                });
+                let mut done = measure(vec![g]);
+                for (i, used) in done[0].items.iter_mut().zip(ages.join().unwrap()) {
+                    i.used = used.max(i.size.newest);
+                }
+                done
+            });
+            let sims = s.spawn(|| measure(vec![xcode()]));
+            let mut all = measure(vec![developer(&running)]);
+            timing("the rest measured");
+            all.extend(sims.join().unwrap_or_default());
+            all.extend(slow.join().unwrap_or_default());
+            all
+        })
+    };
     timing("measured");
     // Packages inside a listed download folder would be counted twice.
     let tools: Vec<PathBuf> = groups
@@ -219,6 +231,14 @@ pub fn scan(
         }
         for i in &mut g.items {
             i.used = i.used.max(i.size.newest);
+            // An app in use this week would only be slower tomorrow.
+            let cache = g.id == "caches" || g.id == "appdata";
+            if cache && i.safe && now() - i.used < 7 * 86_400 {
+                i.safe = false;
+                if i.note.is_empty() {
+                    i.note = "Used this week. It helps the app open faster.".into();
+                }
+            }
         }
         g.items.sort_by_key(|i| std::cmp::Reverse(i.size.bytes));
     }
@@ -419,6 +439,15 @@ fn user_caches(running: &procs::Running, fda: bool) -> Group {
         "CocoaPods",
         "ms-playwright",
         "pnpm",
+        "typescript",
+        "node-gyp",
+        "electron",
+        "electron-builder",
+        "Cypress",
+        "deno",
+        "composer",
+        "org.swift.swiftpm",
+        "com.apple.dt.Xcode",
         // Keeps the undo history of your files in here.
         "JetBrains",
     ];
@@ -585,6 +614,30 @@ fn developer(running: &procs::Running) -> Group {
             "Library/Caches/go-build",
             true,
             "Rebuilt by the next build.",
+        ),
+        ("TypeScript types", "Library/Caches/typescript", true, again),
+        ("node-gyp headers", "Library/Caches/node-gyp", true, again),
+        ("Electron downloads", "Library/Caches/electron", true, again),
+        (
+            "Electron Builder tools",
+            "Library/Caches/electron-builder",
+            true,
+            again,
+        ),
+        ("Cypress versions", "Library/Caches/Cypress", false, again),
+        ("Deno packages", "Library/Caches/deno", true, again),
+        ("Composer packages", "Library/Caches/composer", true, again),
+        (
+            "Swift packages",
+            "Library/Caches/org.swift.swiftpm",
+            true,
+            again,
+        ),
+        (
+            "Xcode cache",
+            "Library/Caches/com.apple.dt.Xcode",
+            true,
+            again,
         ),
         (
             "Playwright browsers",
