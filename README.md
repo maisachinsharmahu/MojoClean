@@ -17,6 +17,7 @@
   <a href="#fast-with-numbers">Benchmarks</a> ·
   <a href="#mojoclean-vs-cleanmymac">Compare</a> ·
   <a href="#safe-by-design">Safety</a> ·
+  <a href="#questions">Questions</a> ·
   <a href="CONTRIBUTING.md">Contribute</a>
 </p>
 
@@ -24,42 +25,123 @@
 
 **No account. No tracking. No subscription.**
 
-<p align="center"><img src="docs/images/result.webp" alt="Smart Scan result: 10.4 GB can go today, with five cards" width="88%"></p>
+<p align="center"><img src="docs/images/result.webp" alt="Smart Scan result with five cards" width="88%"></p>
 
 | 4.7 MB | 11 MB | 0.3 s | 0 |
 |:---:|:---:|:---:|:---:|
 | the whole app | memory in the menu bar | to map a home folder again | things removed without your click |
 
+## Why another cleaner?
+
+Mac cleaners tend to be large, paid by the month and closed: you cannot see what they delete, or why. MojoClean takes the other road.
+
+- **You can read every rule.** What is offered, what is ticked and what is refused is all in this repository, with tests.
+- **It is small enough to forget.** One native program of 3.4 MB. The window is a separate process, so closing it gives its memory back.
+- **It knows how developers fill a disk.** Not only caches, but old `node_modules`, Rust targets, simulators, tool versions and dev servers left running.
+- **It would rather leave something than break something.** When MojoClean is not sure, it says so and leaves the box empty.
+
 ## What it does
 
 ### Smart Scan
-Five checks in one click: junk, protection, speed, apps and copies. Each card shows the very file it is reading. It is made for every day, so it never offers anything that would slow down your tomorrow.
+
+Five checks in one click: junk, protection, speed, apps and copies. Each card shows the very file it is reading, how many it has seen and how fast.
+
+It is made for **every day**. Build folders and package downloads are left out on purpose, because clearing them would only make tomorrow's work slower. They have their own page.
 
 <p align="center"><img src="docs/images/scanning.webp" alt="Smart Scan at work, with the file being read inside the card" width="80%"></p>
 
-### Everything on its own page
+### Cleanup
+
+Everything in one list you can sort, search and filter by age, size and safety. Each disk is counted on its own, so you see what it will have free afterwards.
+
+<p align="center"><img src="docs/images/cleanup.webp" alt="Cleanup page with filters" width="80%"></p>
+
+| What it finds | Ticked for you? |
+|---|---|
+| Caches of apps you have not used for a week | Yes, apps make them again |
+| Caches of apps you used this week | No, they help the app open faster |
+| Browser-style caches inside app data (settings and logins stay) | Yes, if the app is closed and was not used this week |
+| Logs and crash reports | Yes |
+| Shared caches outside your home folder | Yes, except Apple's |
+| Installers in Downloads (`.dmg`, `.pkg`, `.xip`) | No, and they go to the Trash |
+| Trash, on this Mac and on external disks | No, look inside first |
+
+### Space Map
+
+Your home folder or a whole external disk as bubbles, each as big as what it holds. Walk in, tick things as you go, and look over the full list before anything moves. The first read takes seconds. After that MojoClean asks macOS which folders changed and reads only those.
+
+<p align="center"><img src="docs/images/space.webp" alt="Space Map with bubbles for each folder" width="80%"></p>
+
+### Applications and Clutter
 
 | | |
 |:---:|:---:|
-| <img src="docs/images/cleanup.webp" alt="Cleanup page"><br>**Cleanup**<br>Caches, logs, old installers and Trash, with filters for age, size and safety | <img src="docs/images/space.webp" alt="Space Map page"><br>**Space Map**<br>Your whole disk as bubbles. Walk in, pick, review, remove |
-| <img src="docs/images/applications.webp" alt="Applications page"><br>**Applications**<br>Uninstall with the leftovers, find apps nobody opens | <img src="docs/images/clutter.webp" alt="Clutter page"><br>**Clutter**<br>Copies, huge files, old downloads and screenshots |
-| <img src="docs/images/protection.webp" alt="Protection page"><br>**Protection**<br>macOS's own guards, what starts by itself, apps by unknown makers | <img src="docs/images/speed.webp" alt="Speed page"><br>**Speed**<br>What really uses your memory, helpers included |
+| <img src="docs/images/applications.webp" alt="Applications page"> | <img src="docs/images/clutter.webp" alt="Clutter page"> |
+
+**Applications** shows the true size of each app: the app plus what it keeps in nine places of your Library. It finds apps nobody opened for half a year, and files left behind by apps that are long gone.
+
+**Clutter** finds copies of the same file (5 MB and larger, compared byte by byte), files over 100 MB, downloads nobody touched for three months, and old screenshots. Of each set of copies the oldest always stays. Files inside code projects are never offered as copies.
+
+### Protection and Speed
+
+| | |
+|:---:|:---:|
+| <img src="docs/images/protection.webp" alt="Protection page"> | <img src="docs/images/speed.webp" alt="Speed page"> |
+
+**Protection** checks FileVault, the firewall, Gatekeeper, System Integrity Protection and updates, with a button to the right settings page. It lists what starts by itself and who signed it, and apps by unknown makers. It is not an antivirus and does not pretend to be one.
+
+**Speed** shows what really uses your memory. Helpers are counted with the app that started them, so a browser with 14 processes is one honest number. Quit asks the app politely, so it can save first.
 
 ### Made for people who write code
 
 | | |
 |:---:|:---:|
-| <img src="docs/images/dev.webp" alt="Work at risk"><br>**Work at risk**<br>Git projects with commits that exist only on this Mac, and dev servers you forgot | <img src="docs/images/online.webp" alt="Updates and safety"><br>**Known problems**<br>Checks your packages with [osv.dev](https://osv.dev), and Homebrew and npm for updates, only after you say yes |
+| <img src="docs/images/dev.webp" alt="Work at risk"> | <img src="docs/images/online.webp" alt="Updates and safety"> |
 
-**Build leftovers** gathers `node_modules`, `.next`, Cargo `target`, Flutter, Gradle, Python environments, Xcode data and simulators, one row per project, with the date you last worked on it. Files you committed to Git are never offered.
+- **Work at risk.** Git projects with changed files, stashes or commits that exist only on this Mac.
+- **Running servers.** Forgotten dev servers, their port and folder, and whether other devices on your network can reach them.
+- **Tool versions.** Old Node (nvm, fnm, Volta), Python (pyenv, uv), Ruby, Rust, Flutter (fvm), Java, Go, Bun and Android SDK versions. The newest one and the one in use always stay.
+- **Known problems.** Compares the packages in `package-lock.json`, `Cargo.lock`, `uv.lock` and `poetry.lock` with [osv.dev](https://osv.dev), and asks Homebrew and npm for updates. Only after you say yes.
+
+**Build leftovers** puts everything a project can make again on one row per project, with the date you last worked on it and a filter by language.
 
 <p align="center"><img src="docs/images/builds-light.webp" alt="Build leftovers in the light look" width="80%"></p>
 
+<details>
+<summary><b>Everything it knows how to find</b></summary>
+<br>
+
+| Language or tool | In your projects | Shared downloads |
+|---|---|---|
+| JavaScript | `node_modules`, `.next`, `.turbo` | npm, npx, Yarn, pnpm, Bun, Deno, TypeScript, node-gyp, Electron, Cypress, Playwright |
+| Rust | `target` | Cargo registry |
+| Python | virtual environments | pip, uv |
+| Flutter and Dart | `build`, `.dart_tool` | pub cache |
+| Android and Java | `.gradle` | Gradle caches, versions and logs, Maven |
+| iOS and Mac | `Pods` | Derived Data, device files, archives, simulators, CocoaPods, Swift packages |
+| Go, PHP | | Go build cache, Composer |
+| AI models | | Hugging Face, PyTorch, Ollama |
+| Mac tools | | Homebrew downloads |
+
+A folder counts as build output only with proof beside it: `target` needs a `Cargo.toml`, `node_modules` needs a `package.json`. If even one file inside was committed to Git, it is your work and is never listed. A Python environment without a package list, or a build folder holding a finished app, is marked **Look first**.
+
+</details>
+
 ### Always there in the menu bar
 
-Disks, memory, every processor core, heat, network, connected devices, a speed test in about two seconds, and one useful suggestion.
-
 <p align="center"><img src="docs/images/menu.webp" alt="The menu bar panel and its four detail pages, dark" width="100%"></p>
+
+- **Disks:** free space, the biggest folders, health and temperature, and a button to eject
+- **Memory:** what apps, macOS and compression use, pressure, swap, and a button that frees memory
+- **Processor:** every core, chip temperature, and who is working the hardest
+- **Network:** live traffic and an internet speed test that takes about two seconds
+- **One suggestion**, only when something is really worth doing
+
+It draws with AppKit alone and reads nothing while it is closed.
+
+### Light or dark
+
+Every page has its own colour in both. One switch with a sun and a moon changes all of them.
 
 <details>
 <summary><b>See the light look</b></summary>
@@ -77,7 +159,7 @@ Disks, memory, every processor core, heat, network, connected devices, a speed t
 
 ## Install
 
-You need macOS 13 or newer, the Xcode command line tools (`xcode-select --install`) and [Rust](https://rustup.rs).
+You need macOS 13 or newer, the Xcode command line tools (`xcode-select --install`) and [Rust](https://rustup.rs). Building takes about two minutes.
 
 ```bash
 git clone https://github.com/maisachinsharmahu/MojoClean.git
@@ -134,22 +216,56 @@ CleanMyMac is a polished product by a professional team, and it does some things
 
 ## Safe by design
 
-- **Looks first, asks, then removes.** Each item shows its place, size and age.
-- **Ticked by default: only what comes back by itself.** Caches of apps you used this week stay unticked.
-- **Things you pick by hand go to the Trash**, with a Put back button.
-- **Checked twice.** Open apps, running projects and protected folders are refused again right before removing.
-- **Of every set of copies, the oldest stays.**
-- **Everything is written down** in a history file on your Mac.
+What happens between your click and a file going away:
+
+```mermaid
+flowchart LR
+  A["Scan finds it"] --> B{"Can it be<br>made again?"}
+  B -->|yes| C["Shown, maybe ticked"]
+  B -->|no| D["Shown, never ticked"]
+  C --> E["You click Clean"]
+  D --> E
+  E --> F{"Checked again:<br>app open? project running?<br>protected?"}
+  F -->|problem| G["Refused, with the reason"]
+  F -->|fine| H["Removed, or moved to the Trash"]
+  H --> I["Written to the history"]
+```
+
+- **Things you pick by hand only ever go to the Trash**, with a Put back button.
+- **Some places are locked for good:** keychains, SSH and cloud keys, iCloud Drive, Mail, Messages, Safari, calendars, contacts, iPhone backups and app settings.
+- **Links are followed first.** If something on your Mac points into a folder on another disk, that folder stays.
+- **No administrator rights.** MojoClean never asks for your password, so it cannot touch macOS itself.
+- **Everything is written down** in `~/Library/Application Support/MojoClean/history.log`.
+- **Look without touching:** `MojoClean audit` in the terminal lists every single thing a scan would offer and removes nothing.
 
 It is young software that removes files. Keep a backup, as you should anyway, and read the list before you click.
 
 ## Private
 
-MojoClean collects nothing. It goes online only when you click: the speed test uses Apple's servers, and the package check sends package names and versions, never your code or file names. Details are in [SECURITY.md](SECURITY.md).
+MojoClean collects nothing. There is no account, no analytics and no server of ours. It goes online only when you click:
+
+| When you click | It talks to | It sends |
+|---|---|---|
+| Test speed | Apple's speed test servers | nothing about you |
+| Yes, check now (Developer page) | osv.dev | names and versions of public packages, never private ones, code, files or paths |
+| | Homebrew and npm | what those tools send themselves |
+
+More in [SECURITY.md](SECURITY.md).
+
+## Questions
+
+<details><summary><b>Is it really free?</b></summary><br>Yes. No trial, no paid version, no ads. The code is open under the Apache License 2.0.</details>
+<details><summary><b>Why does it ask for Full Disk Access?</b></summary><br>macOS hides the Trash, some app caches and parts of Desktop, Documents and Downloads from every app until you allow it. MojoClean works without it and tells you what it could not see.</details>
+<details><summary><b>Does it remove viruses?</b></summary><br>No. It checks macOS's own guards and shows who made your apps. For malware, use a tool made for that.</details>
+<details><summary><b>Will my apps be slower after cleaning?</b></summary><br>Caches make apps open faster, so MojoClean leaves the ones you used this week. A cleaned app makes its cache again the next time it opens.</details>
+<details><summary><b>Can it clean by itself?</b></summary><br>No. Nothing is removed without your click.</details>
+<details><summary><b>Does it work with external disks?</b></summary><br>Yes. Scans, Space Map and Trash cover connected disks that can be written to. Network disks are left alone.</details>
+<details><summary><b>How do I remove MojoClean?</b></summary><br>Quit it from the menu bar and throw the app away. Its own files are in <code>~/Library/Application Support/MojoClean</code> and <code>~/Library/Caches/MojoClean</code>.</details>
+<details><summary><b>Who is Mojo?</b></summary><br>The little robot who looks after your Mac. Made in Blender for this project, code included: <a href="art/render.py">art/render.py</a>.</details>
 
 ## What comes next
 
-App updates, similar photos, more languages for build leftovers, Docker, startup items, and a signed download. The full list is in [docs/PLAN.md](docs/PLAN.md).
+App updates, similar photos, more languages for build leftovers, Docker, startup items, and notarization by Apple. The full list is in [docs/PLAN.md](docs/PLAN.md).
 
 ## Take part
 

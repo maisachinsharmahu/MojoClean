@@ -68,10 +68,10 @@ daily = scan(1, [
           item('Fernweh Maps', C + 'com.example.fernweh', 688 * MB, 19, app='Fernweh Maps'),
           item('Tidepool', C + 'com.example.tidepool', 402 * MB, 268, app='Tidepool'),
           item('Harbor', C + 'com.example.harbor', 96 * MB, 44, app='Harbor')),
-    group('trash', 'Trash', 'Already thrown away.', item('Trash', H + '/.Trash', 3.72 * GB, 12, files=318)),
+    group('trash', 'Trash', 'Already thrown away.', item('Trash', H + '/.Trash', 3.72 * GB, 12, False, 'Look inside first if you are not sure.', files=318)),
     group('installers', 'Old installers', 'Their apps are already installed.',
-          item('Studio North 4.2.dmg', H + '/Downloads/Studio North 4.2.dmg', 1.26 * GB, 214, trash=True, files=1),
-          item('Drumline.pkg', H + '/Downloads/Drumline.pkg', 610 * MB, 405, trash=True, files=1)),
+          item('Studio North 4.2.dmg', H + '/Downloads/Studio North 4.2.dmg', 1.26 * GB, 214, False, trash=True, files=1),
+          item('Drumline.pkg', H + '/Downloads/Drumline.pkg', 610 * MB, 405, False, trash=True, files=1)),
     group('logs', 'Logs', 'Notes that programs leave behind.',
           item('Diagnostic reports', H + '/Library/Logs/DiagnosticReports', 118 * MB, 9),
           item('Orbit Mail', H + '/Library/Logs/Orbit Mail', 64 * MB, 8, app='Orbit Mail')),
@@ -80,7 +80,7 @@ K = H + '/Code/'
 
 
 def project(name, *parts, days=200, root=K):
-    return [item(n, f'{root}{name}/{n}', size, days, days > 60, note, logo, project=(name, root + name), files=files)
+    return [item(n, f'{root}{name}/{n}', size, days, False, note, logo, project=(name, root + name), files=files)
             for n, size, note, logo, files in parts]
 
 
