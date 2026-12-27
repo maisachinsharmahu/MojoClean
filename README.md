@@ -212,7 +212,7 @@ CleanMyMac is a polished product by a professional team, and it does some things
 | Cloud storage and mail attachments | ❌ | ✅ |
 | Notarized by Apple | not yet | ✅ |
 
-<sub>From MacPaw's [product page](https://macpaw.com/cleanmymac) and [feature list](https://macpaw.com/support/cleanmymac/knowledgebase/feature-plans), 28 December 2026. "Not listed" means it is not mentioned there. Speed and memory were not compared. CleanMyMac is a trademark of MacPaw; MojoClean is not connected to MacPaw. Something wrong? Please open an issue.</sub>
+<sub>From MacPaw's [product page](https://macpaw.com/cleanmymac) and [feature list](https://macpaw.com/support/cleanmymac/knowledgebase/feature-plans), 28 December 2026. "Not listed" means it is not mentioned there. Speed and memory were not compared. See the <a href="#disclaimer">disclaimer</a>.</sub>
 
 ## Safe by design
 
@@ -278,3 +278,15 @@ Made by **Sachin Sharma** · [sachinsharma.dev](https://sachinsharma.dev) · [@m
 [Apache License 2.0](LICENSE). Use it, change it, share it, even sell what you build with it. In return, **keep the credit**: the [NOTICE](NOTICE) file with my name has to travel with your version. Please give that version its own name and icon.
 
 Thanks to the projects MojoClean stands on: [THIRD-PARTY.md](THIRD-PARTY.md).
+
+## Disclaimer
+
+**Names and trademarks.** CleanMyMac and MacPaw are trademarks of MacPaw Way Ltd. Apple, Mac and macOS are trademarks of Apple Inc. All other names and logos belong to their owners. They appear here only to say what MojoClean works with, and to compare it fairly with a product people already know. MojoClean is an independent project. It is **not made, sponsored, approved or supported by MacPaw or Apple**, and is not connected to them.
+
+**Our own work.** MojoClean contains no code, artwork or text from CleanMyMac. The program, the design, Mojo and the 3D objects were made for this project. Work by others is listed with its license in [THIRD-PARTY.md](THIRD-PARTY.md).
+
+**The comparison.** Prices, sizes and features of CleanMyMac come from MacPaw's public pages and its public installer, read on 28 December 2026. They can change at any time, so please check [macpaw.com](https://macpaw.com/cleanmymac) before you decide. If something is wrong or out of date, [open an issue](https://github.com/maisachinsharmahu/MojoClean/issues) and it will be corrected.
+
+**No warranty.** MojoClean is free software, provided "as is", without warranty of any kind, as sections 7 and 8 of the [Apache License 2.0](LICENSE) explain. It removes files that you choose. As far as the law allows, the authors are not liable for lost data or any other damage. Keep a backup, and use it only on a Mac you own or are allowed to manage.
+
+**Rights holders.** If you believe something here uses your name or work in a way it should not, please write through [sachinsharma.dev](https://sachinsharma.dev) or open an issue. It will be looked at quickly.
