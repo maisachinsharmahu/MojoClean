@@ -1,0 +1,364 @@
+//! The window: a web view showing `ui/index.html`, and the commands the page
+//! may ask for. Runs in its own process, so closing it frees everything.
+
+use crate::junk::{self, Item};
+use crate::{clean, home, mac, procs, size};
+use objc2::rc::Retained;
+use objc2::runtime::ProtocolObject;
+use objc2::{define_class, msg_send, MainThreadMarker, MainThreadOnly};
+use objc2_app_kit::*;
+use objc2_foundation::*;
+use objc2_web_kit::*;
+use serde_json::{json, Value};
+use std::cell::RefCell;
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering::Relaxed};
+use std::sync::Mutex;
+use std::time::Duration;
+
+const PAGE: &str = include_str!("../ui/index.html");
+
+thread_local! {
+    static WEB: RefCell<Option<Retained<WKWebView>>> = const { RefCell::new(None) };
+}
+static STOP: AtomicBool = AtomicBool::new(false);
+static SCANNING: AtomicBool = AtomicBool::new(false);
+/// What the last scan found. The page refers to items by position.
+static FOUND: Mutex<(u64, Vec<Item>)> = Mutex::new((0, Vec::new()));
+
+define_class!(
+    #[unsafe(super(NSObject))]
+    #[thread_kind = MainThreadOnly]
+    #[name = "MojoBridge"]
+    struct Bridge;
+
+    unsafe impl NSObjectProtocol for Bridge {}
+
+    unsafe impl WKScriptMessageHandler for Bridge {
+        #[unsafe(method(userContentController:didReceiveScriptMessage:))]
+        fn message(&self, _c: &WKUserContentController, m: &WKScriptMessage) {
+            let body = unsafe { m.body() };
+            let Ok(text) = body.downcast::<NSString>() else {
+                return;
+            };
+            let Ok(v) = serde_json::from_str::<Value>(&text.to_string()) else {
+                return;
+            };
+            std::thread::spawn(move || {
+                let result = command(&v);
+                send("reply", &json!({"id": v["id"], "result": result}));
+            });
+        }
+    }
+
+    unsafe impl NSApplicationDelegate for Bridge {
+        #[unsafe(method(applicationShouldTerminateAfterLastWindowClosed:))]
+        fn last_window(&self, _app: &NSApplication) -> bool {
+            true
+        }
+    }
+);
+
+/// Calls `mojo.<function>(value)` in the page, from any thread.
+fn send(function: &'static str, value: &Value) {
+    // JSON is valid JavaScript, so names of files cannot become code.
+    let js = format!("mojo.{function}({value})");
+    dispatch2::DispatchQueue::main().exec_async(move || {
+        WEB.with_borrow(|w| {
+            if let Some(w) = w {
+                unsafe { w.evaluateJavaScript_completionHandler(&NSString::from_str(&js), None) };
+            }
+        });
+    });
+}
+
+fn command(v: &Value) -> Value {
+    let path = || PathBuf::from(v["path"].as_str().unwrap_or_default());
+    match v["cmd"].as_str().unwrap_or_default() {
+        "health" => {
+            let apps = procs::heavy(Duration::from_millis(500));
+            json!({"health": procs::health().json(), "apps": apps})
+        }
+        "scan" => scan(),
+        "stop" => {
+            STOP.store(true, Relaxed);
+            Value::Null
+        }
+        "clean" => clean(v),
+        "quit" => json!(mac::quit(&path())),
+        "reveal" => {
+            let _ = std::process::Command::new("/usr/bin/open")
+                .arg("-R")
+                .arg(path())
+                .status();
+            Value::Null
+        }
+        "access" => {
+            let page = "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles";
+            let _ = std::process::Command::new("/usr/bin/open")
+                .arg(page)
+                .status();
+            Value::Null
+        }
+        "space" => space(if v["path"].is_string() {
+            path()
+        } else {
+            home()
+        }),
+        _ => Value::Null,
+    }
+}
+
+fn scan() -> Value {
+    if SCANNING.swap(true, Relaxed) {
+        return Value::Null;
+    }
+    STOP.store(false, Relaxed);
+    let seen = AtomicU64::new(0);
+    let done = AtomicBool::new(false);
+    let start = std::time::Instant::now();
+    let groups = std::thread::scope(|s| {
+        s.spawn(|| {
+            while !done.load(Relaxed) {
+                send("progress", &json!({"bytes": seen.load(Relaxed)}));
+                std::thread::sleep(Duration::from_millis(200));
+            }
+        });
+        let g = junk::scan(&STOP, &seen, &[]);
+        done.store(true, Relaxed);
+        g
+    });
+    let mut out = junk::to_json(&groups);
+    let mut found = FOUND.lock().unwrap();
+    found.0 += 1;
+    found.1 = groups.into_iter().flat_map(|g| g.items).collect();
+    out["scan"] = json!(found.0);
+    out["seconds"] = json!(start.elapsed().as_secs_f64());
+    out["stopped"] = json!(STOP.load(Relaxed));
+    SCANNING.store(false, Relaxed);
+    out
+}
+
+fn clean(v: &Value) -> Value {
+    let items: Vec<(u64, Item)> = {
+        let found = FOUND.lock().unwrap();
+        if v["scan"].as_u64() != Some(found.0) {
+            return json!({"freed": 0, "errors": ["The list is out of date. Scan again."], "done": []});
+        }
+        v["ids"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|i| Some((i.as_u64()?, found.1.get(i.as_u64()? as usize)?.clone())))
+            .collect()
+    };
+    let (mut freed, mut trashed, mut errors, mut done) = (0, 0, Vec::new(), Vec::new());
+    for (n, (id, item)) in items.iter().enumerate() {
+        send(
+            "cleaning",
+            &json!({"name": item.name, "at": n, "of": items.len(), "freed": freed}),
+        );
+        let (bytes, mut problems) = clean::remove(item);
+        // Things in the Trash still take up space.
+        if item.action == junk::Action::Trash {
+            trashed += bytes;
+        } else {
+            freed += bytes;
+        }
+        if problems.is_empty() {
+            done.push(id);
+        }
+        errors.append(&mut problems);
+    }
+    let failed = errors.len();
+    errors.truncate(50);
+    json!({"freed": freed, "trashed": trashed, "errors": errors, "failed": failed, "done": done})
+}
+
+/// What is inside one folder, biggest first.
+fn space(dir: PathBuf) -> Value {
+    let paths: Vec<PathBuf> = std::fs::read_dir(&dir)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|e| e.path())
+        .collect();
+    let sizes = size::measure(&paths, &AtomicBool::new(false), &AtomicU64::new(0));
+    let mut list: Vec<_> = paths
+        .iter()
+        .zip(sizes)
+        .filter(|(_, s)| s.bytes > 0)
+        .collect();
+    list.sort_by_key(|(_, s)| std::cmp::Reverse(s.bytes));
+    let total: u64 = list.iter().map(|(_, s)| s.bytes).sum();
+    let items: Vec<Value> = list
+        .iter()
+        .take(200)
+        .map(|(p, s)| {
+            json!({"name": junk::name_of(p), "path": p, "bytes": s.bytes, "files": s.files,
+                   "folder": p.is_dir() && !p.is_symlink()})
+        })
+        .collect();
+    json!({"path": dir, "home": home(), "bytes": total, "items": items, "more": list.len().saturating_sub(200)})
+}
+
+pub fn run() {
+    let mtm = MainThreadMarker::new().expect("starts on the main thread");
+    let app = NSApplication::sharedApplication(mtm);
+    app.setActivationPolicy(NSApplicationActivationPolicy::Regular);
+    let bridge: Retained<Bridge> = unsafe { msg_send![Bridge::alloc(mtm), init] };
+    app.setDelegate(Some(ProtocolObject::from_ref(&*bridge)));
+    menus(&app, mtm);
+
+    let frame = NSRect::new(NSPoint::new(0., 0.), NSSize::new(1160., 760.));
+    let window = unsafe {
+        NSWindow::initWithContentRect_styleMask_backing_defer(
+            NSWindow::alloc(mtm),
+            frame,
+            NSWindowStyleMask::Titled
+                | NSWindowStyleMask::Closable
+                | NSWindowStyleMask::Miniaturizable
+                | NSWindowStyleMask::Resizable
+                | NSWindowStyleMask::FullSizeContentView,
+            NSBackingStoreType::Buffered,
+            false,
+        )
+    };
+    unsafe { window.setReleasedWhenClosed(false) };
+    window.setTitle(&NSString::from_str("MojoClean"));
+    window.setTitlebarAppearsTransparent(true);
+    window.setTitleVisibility(NSWindowTitleVisibility::Hidden);
+    window.setMinSize(NSSize::new(960., 640.));
+    window.setBackgroundColor(Some(&NSColor::colorWithSRGBRed_green_blue_alpha(
+        0.06, 0.05, 0.11, 1.,
+    )));
+
+    let config = unsafe { WKWebViewConfiguration::new(mtm) };
+    unsafe {
+        config.userContentController().addScriptMessageHandler_name(
+            ProtocolObject::from_ref(&*bridge),
+            &NSString::from_str("mojo"),
+        );
+        config.setWebsiteDataStore(&WKWebsiteDataStore::nonPersistentDataStore(mtm));
+    }
+    let web =
+        unsafe { WKWebView::initWithFrame_configuration(WKWebView::alloc(mtm), frame, &config) };
+    unsafe { web.loadHTMLString_baseURL(&NSString::from_str(PAGE), None) };
+    window.setContentView(Some(&web));
+    WEB.with_borrow_mut(|w| *w = Some(web));
+    window.center();
+
+    #[cfg(debug_assertions)]
+    if test_shots(&window) {
+        app.run();
+        return;
+    }
+    window.makeKeyAndOrderFront(None);
+    #[allow(deprecated)]
+    app.activateIgnoringOtherApps(true);
+    app.run();
+}
+
+/// Cmd+Q, Cmd+W, Cmd+C and friends come from the menu bar.
+fn menus(app: &NSApplication, mtm: MainThreadMarker) {
+    use objc2::sel;
+    let bar = NSMenu::new(mtm);
+    for (title, items) in [
+        (
+            "MojoClean",
+            vec![
+                ("Hide MojoClean", sel!(hide:), "h"),
+                ("Quit MojoClean", sel!(terminate:), "q"),
+            ],
+        ),
+        (
+            "Edit",
+            vec![
+                ("Copy", sel!(copy:), "c"),
+                ("Paste", sel!(paste:), "v"),
+                ("Select All", sel!(selectAll:), "a"),
+            ],
+        ),
+        (
+            "Window",
+            vec![
+                ("Minimize", sel!(performMiniaturize:), "m"),
+                ("Close", sel!(performClose:), "w"),
+            ],
+        ),
+    ] {
+        let menu = NSMenu::initWithTitle(NSMenu::alloc(mtm), &NSString::from_str(title));
+        for (name, action, key) in items {
+            unsafe {
+                menu.addItemWithTitle_action_keyEquivalent(
+                    &NSString::from_str(name),
+                    Some(action),
+                    &NSString::from_str(key),
+                )
+            };
+        }
+        let holder = NSMenuItem::new(mtm);
+        holder.setSubmenu(Some(&menu));
+        bar.addItem(&holder);
+    }
+    app.setMainMenu(Some(&bar));
+}
+
+/// Development only: `MOJO_SHOTS="name=javascript;;..."` runs each step in a
+/// window that never takes focus, waits until the page is idle and saves a
+/// picture into `MOJO_SHOT_DIR`.
+#[cfg(debug_assertions)]
+fn test_shots(window: &NSWindow) -> bool {
+    let (Ok(steps), Ok(dir)) = (std::env::var("MOJO_SHOTS"), std::env::var("MOJO_SHOT_DIR")) else {
+        return false;
+    };
+    window.orderBack(None);
+    std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_secs(2));
+        for step in steps.split(";;") {
+            let (name, js) = step.split_once('=').unwrap_or((step, ""));
+            let js = js.to_string();
+            dispatch2::DispatchQueue::main().exec_async(move || {
+                WEB.with_borrow(|w| unsafe {
+                    w.as_ref()
+                        .unwrap()
+                        .evaluateJavaScript_completionHandler(&NSString::from_str(&js), None)
+                });
+            });
+            std::thread::sleep(Duration::from_millis(1500));
+            while SCANNING.load(Relaxed) && !name.starts_with("during") {
+                std::thread::sleep(Duration::from_millis(200));
+            }
+            std::thread::sleep(Duration::from_millis(1800));
+            let file = format!("{dir}/{name}.png");
+            dispatch2::DispatchQueue::main().exec_async(move || {
+                let save = block2::RcBlock::new(move |image: *mut NSImage, _e: *mut NSError| {
+                    let Some(image) = (unsafe { image.as_ref() }) else {
+                        return;
+                    };
+                    let Some(tiff) = image.TIFFRepresentation() else {
+                        return;
+                    };
+                    let Some(rep) = NSBitmapImageRep::imageRepWithData(&tiff) else {
+                        return;
+                    };
+                    let png = unsafe {
+                        rep.representationUsingType_properties(
+                            NSBitmapImageFileType::PNG,
+                            &NSDictionary::new(),
+                        )
+                    };
+                    let _ = std::fs::write(&file, png.unwrap().to_vec());
+                });
+                WEB.with_borrow(|w| unsafe {
+                    w.as_ref()
+                        .unwrap()
+                        .takeSnapshotWithConfiguration_completionHandler(None, &save)
+                });
+            });
+            std::thread::sleep(Duration::from_millis(700));
+        }
+        std::process::exit(0);
+    });
+    true
+}
