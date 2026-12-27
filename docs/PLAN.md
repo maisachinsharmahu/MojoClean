@@ -11,24 +11,28 @@ Everything asked for, and what is done. A feature is done only when it is tested
 
 ## CleanMyMac parity
 - [x] Smart Scan, cleanup with review, simulators, heavy apps with quit, space map
-- [ ] Applications: uninstall with leftovers, updates
-- [ ] Clutter: large and old files, duplicates, similar downloads
+- [x] Applications: uninstall with leftovers, unused apps, left-behind files
+- [ ] Applications: updates
+- [x] Clutter: large files, copies (byte for byte), old downloads, screenshots
+- [ ] Clutter: similar photos
 - [ ] Startup items, maintenance tasks
-- [ ] Protection: privacy clean-up, app permissions, startup item checks. Say plainly that it is not an antivirus
+- [x] Protection: macOS guards, what starts by itself, apps by unknown makers. Says plainly that it is not an antivirus
+- [ ] Protection: privacy clean-up, app permissions
 - [ ] Mail attachments, unused languages, universal binaries
-- [ ] Menu bar panel: disk, memory, processor and temperature, network speed, connected devices with eject, heaviest apps, one suggestion a day
+- [x] Menu bar panel: disk, memory, processor and temperature, network speed, connected devices with eject, heaviest apps, one suggestion a day
 - [ ] Runs all day: target under 30 MB. Automatic cleaning is off until the user turns it on, and touches only safe items
 
 ## Developer Care
 - [x] Old node_modules and build output for JavaScript, Rust, Flutter, iOS, Gradle, Python
 - [ ] More languages: Go, Java (Maven), .NET, PHP, Ruby, Swift, C++ (CMake), Elixir, Haskell, Zig, Unity, Unreal
-- [ ] Old tool versions: node (nvm, fnm, volta), Python (pyenv, uv), Ruby, Java, Rust toolchains, Android SDK and emulators
-- [ ] Known vulnerabilities from lock files, checked live with OSV.dev
+- [x] Old tool versions, the newest and the one in use always stay
+- [x] Known vulnerabilities from lock files, checked live with OSV.dev, only after a yes
 - [ ] Outdated global packages: npm, pip, cargo, Homebrew
 - [ ] Homebrew: outdated, unused dependencies, old downloads, doctor
 - [ ] Docker: unused images, volumes and build cache
-- [ ] Forgotten dev servers holding a port
-- [ ] Git: repositories with work not pushed, huge .git folders
+- [x] Forgotten dev servers holding a port
+- [x] Git: repositories with work not pushed
+- [ ] Huge .git folders
 
 ### Going online
 Nothing is sent until the user agrees. The request goes from their own Mac straight to the package
@@ -52,7 +56,15 @@ names, paths or anything about the user. Private package names can be left out. 
 - [x] Work pages have a slim sidebar with icons only. A scan opens the review directly, Back leads to the summary
 - [x] Opening: a mango drop falls and becomes the sun, then the Mac and Mojo land
 - [x] Space Map: ring with the biggest folders, list with everything, live count while measuring
-- [ ] New pages appear in the sidebar only when they work: Applications, Clutter, Protection, Developer Care
+- [x] Every page has Back, its name, Find and Sort by in one bar
+
+## Smart Scan (28 Dec 2026)
+
+- It is for every day, so it never offers what must be built or downloaded again. Build folders, npm, Gradle and Xcode live only on the Developer page, under Build leftovers.
+- Caches of apps used in the last 7 days are shown but not picked: clearing them makes the app slower.
+- It looks for copies only in Downloads and Desktop. The Clutter page can look everywhere.
+- Cards: waiting is brown and dim, working is larger with half its colour, done is full colour. The 3D toys (`art/render.py t-<page> 320 40 14`) turn while their card works.
+- The line below shows the file being read and the files a second (`src/now.rs`).
 
 ## Safety rules (tested, see `src/clean.rs` and `src/guard.rs`)
 
