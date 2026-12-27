@@ -52,11 +52,12 @@ fn theme_file() -> PathBuf {
     home().join("Library/Application Support/MojoClean/theme")
 }
 
-/// A theme name is only small letters, so it can never break the page.
+/// A theme is a name or a list of colours. No other characters are let
+/// through, so it can never break the page.
 fn plain(name: &str) -> String {
     name.chars()
-        .filter(char::is_ascii_lowercase)
-        .take(20)
+        .filter(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || "#,:|".contains(*c))
+        .take(80)
         .collect()
 }
 
@@ -414,4 +415,14 @@ fn test_shots(window: &NSWindow) -> bool {
         std::process::exit(0);
     });
     true
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn themes_cannot_carry_code() {
+        let own = "own:#0067c7,#00998f,#19e3c2,#2a5bff,#ffe14d,120|hills|135";
+        assert_eq!(super::plain(own), own);
+        assert_eq!(super::plain("a';alert(1)//</script>\n"), "aalert1script");
+    }
 }
