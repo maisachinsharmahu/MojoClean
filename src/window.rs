@@ -18,7 +18,7 @@ use std::time::Duration;
 
 const PAGE: &str = include_str!("../ui/index.html");
 const ART: [(&str, &[u8]); 9] = [
-    ("hero", include_bytes!("../ui/art/hero.png")),
+    ("mac", include_bytes!("../ui/art/mac.png")),
     ("mojo", include_bytes!("../ui/art/mojo.png")),
     ("mojo-search", include_bytes!("../ui/art/mojo-search.png")),
     ("mojo-party", include_bytes!("../ui/art/mojo-party.png")),
@@ -344,6 +344,12 @@ pub fn run() {
     web.addSubview(&strip);
     WEB.with_borrow_mut(|w| *w = Some(web));
     window.center();
+    // A test run must never show on the screen.
+    #[cfg(debug_assertions)]
+    if std::env::var_os("MOJO_SHOTS").is_some() {
+        window.setAlphaValue(0.);
+        window.setIgnoresMouseEvents(true);
+    }
 
     #[cfg(debug_assertions)]
     if test_shots(&window) {

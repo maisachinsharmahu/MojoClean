@@ -423,7 +423,7 @@ else:
     {'hero': hero, 'mac': mac, 'disk': disk, 'logo': logo, 'g-xcode': g_xcode, 'g-installers': g_installers, 'g-cleanup': g_cleanup, 'g-performance': g_performance, 'g-space': g_space, 'g-apps': g_apps, 'g-clutter': g_clutter, 'g-protection': g_protection, 'g-developer': g_developer, 'cleanup': cleanup, 'performance': performance, 'space': space, 'apps': apps, 'clutter': clutter, 'protection': protection}[name]()
 
 lamp((-3.2, -3.6, 4.4), 3, 300 if name.startswith('mojo') else 420)
-warm = name in ('hero', 'logo') or name.startswith('mojo')  # white light, so the orange stays orange
+warm = name in ('hero', 'mac', 'logo') or name.startswith('mojo')  # white light, so the orange stays orange
 side = lamp((4, -2.4, 1.2), 2.4, 170, '#ffe2c4' if warm else '#ff9ed0')
 side.visible_glossy = False  # else flat glass mirrors a hard square
 lamp((0, 4, 2.6), 4, 520, '#ffd3a8' if warm else '#9f7bff')
