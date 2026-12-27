@@ -56,10 +56,10 @@ h1{font-size:32px;line-height:1.15;letter-spacing:-.7px;font-weight:720}
 .soft{background:var(--sel);padding:9px 17px;border-radius:20px;font-weight:600}
 .soft:hover{box-shadow:inset 0 0 0 1.5px var(--edge)}.soft:disabled{opacity:.4}
 .row{display:flex;align-items:center;gap:12px}.grow{flex:1;min-width:0}.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hero{flex:1;min-height:0;position:relative;display:grid;grid-template-columns:.85fr 1fr;align-items:center;gap:20px;padding:0 14px 14px}
+.hero{flex:1;min-height:0;position:relative;display:grid;grid-template-columns:.8fr 1fr;align-items:center;gap:20px;padding:0 14px 14px}
 .hero h1{font-size:54px;line-height:1.02;letter-spacing:-1.8px;font-weight:800}.hero .sub{margin:16px 0 30px;font-size:18px;max-width:30ch}
 .hero .go{font-size:18px;padding:17px 40px}
-.who{height:min(72vh,580px);display:grid;place-items:center}.who .mojo{animation:float 4.5s ease-in-out infinite}
+.who{display:grid;place-items:center}.who .mojo{height:auto;width:min(100%,72vh);animation:float 4.5s ease-in-out infinite}
 .shade{filter:drop-shadow(0 34px 30px rgba(0,10,60,.34));min-width:0}
 .stats{display:flex;gap:34px;margin-top:46px}.stats button{text-align:left}.stats b{display:block;font:750 25px/1.15 ui-rounded,-apple-system;letter-spacing:-.6px}
 @keyframes float{50%{transform:translateY(-13px)}}
@@ -80,11 +80,21 @@ dialog .live{padding:0;margin-top:14px;text-align:left}dialog .lrow{padding:6px 
 .cardx:hover img{transform:scale(1.07) rotate(-5deg)}
 .cardx b{font-size:30px;letter-spacing:-.9px;line-height:1.1}.cardx .k{position:absolute;left:22px;top:20px;font-weight:650}.cardx small{font-size:13px;margin-top:4px}
 .w2{grid-column:span 2}.w3{grid-column:span 3}
+/* Cleanup: one card per disk, then the filters, then the list. */
+.drives{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:16px;margin-top:12px}
+.drive{border-radius:24px;padding:14px 18px 13px;text-align:left}.drive.on{box-shadow:inset 0 0 0 2px var(--text)}.drive .row{gap:13px}.drive .chip{width:42px;height:42px;border-radius:14px}
+.drive b{font-size:16px}.drive .free{font:750 21px ui-rounded,-apple-system;white-space:nowrap}.drive small{display:block}
+.fill{display:flex;gap:2px;height:11px;border-radius:9px;overflow:hidden;background:var(--track);margin:11px 0 8px}.fill i{transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.key{display:flex;gap:16px;font-size:12.5px;color:var(--dim)}.key span::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:6px}.key em{margin-left:auto;font-style:normal;font-weight:650;color:var(--text)}
+.filters{display:flex;align-items:center;gap:12px;margin-top:12px}.filters .seg{flex:1}.filters input{width:170px;padding:10px 15px;border-radius:16px;border:0;background:var(--track);color:var(--text);font:inherit;font-size:14px}.filters input::placeholder{color:var(--dim)}
+.item .show{display:none}.item:hover .show,.item:focus-within .show{display:block}.item:hover .age,.item:focus-within .age{display:none}
+.key span,.key em{white-space:nowrap}.cols .item{padding:9px 14px;contain-intrinsic-size:0 56px}.cols .g{padding:9px 10px}.cols .g .chip{width:40px;height:40px;border-radius:13px}.cols .g .ic{width:21px;height:21px}
+.age{width:104px;text-align:right;flex:none}.disk{font-size:11px;font-weight:650;padding:2px 9px;border-radius:20px;background:var(--track);flex:none;max-width:110px}
 .foot{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-top:16px}
 .big{font-size:36px;line-height:1.1;font-weight:740;letter-spacing:-1.2px}
 .note{background:rgba(255,214,92,.2);border:1px solid rgba(255,214,92,.45);border-radius:15px;padding:10px 15px;margin-top:14px;font-size:13px}
 .top{display:flex;align-items:center;gap:16px}.top img{height:112px;margin:-22px 0 -18px -14px;filter:drop-shadow(0 12px 14px rgba(0,0,40,.35))}
-.cols{flex:1;min-height:0;display:grid;grid-template-columns:286px 1fr;gap:20px;margin-top:24px}
+.cols{flex:1;min-height:0;display:grid;grid-template-columns:286px 1fr;gap:16px;margin-top:14px}
 .list{overflow:auto;min-height:0;border-radius:26px;padding:10px}
 .g{width:100%;display:flex;align-items:center;gap:13px;padding:13px 12px;border-radius:18px;text-align:left;font-weight:600}
 .g.on{background:var(--sel)}.g:hover:not(.on){background:var(--hover)}
@@ -161,6 +171,7 @@ const ICONS={
   space:'M12 6.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11M7 14.6c-3 1.9-4.8 3.6-4.2 4.5.9 1.3 6.400-1.300 11.400-4.900s8.300-7.100 7.400-8.400c-.6-.9-2.900-.3-5.600.9',
   code:'M8.500 7.500 4 12l4.500 4.500M15.500 7.500 20 12l-4.500 4.500M13.300 5l-2.600 14',
   tools:'M12 3.600 19.500 7.800v8.400L12 20.400l-7.500-4.200V7.800zM4.800 8 12 12l7.200-4M12 12v8.200',
+  drive:'M4 14.500 6.300 6.800A1.800 1.800 0 0 1 8 5.500h8a1.800 1.800 0 0 1 1.700 1.300L20 14.500M5.600 13h12.800A1.600 1.600 0 0 1 20 14.600v2.300a1.600 1.600 0 0 1-1.600 1.600H5.600A1.600 1.600 0 0 1 4 16.900v-2.300A1.600 1.600 0 0 1 5.600 13M16.500 15.800h.010',
   xcode:'M13.500 9.800 5.600 17.700a1.700 1.700 0 0 0 2.400 2.400l7.900-7.900M11 6.300c2.300-2.400 5.600-2.700 7.500-1.700l-1.200 2.300 1 1.700 2.200-.6c.5 2.200-1.500 4.600-3.500 4.200L10.800 6.500z',
   caches:'M12 4 20 8l-8 4-8-4zM4 12l8 4 8-4M4 16l8 4 8-4',
   installers:'M12 4v10.500M7.800 10.700 12 14.800l4.200-4.100M4.500 16.500v1.800a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-1.800',
@@ -233,7 +244,7 @@ function show(){
   b.dataset.style=look.style;b.style.setProperty('--a',look.angle+'deg');document.body.toggleAttribute('data-flat',!['glow','melt'].includes(look.style));
 }
 night.onchange=()=>{if(look.follow){show();if(!$('#lab').hidden)lab()}};
-function paint(e,[x,y,g1,g2,btn,hue]){for(const[k,v]of Object.entries({x,y,g1,g2,btn,btnt:light(btn)>.3?'#10182e':'#ffffff',hue:hue+'deg'}))e.style.setProperty('--'+k,v);e.style.setProperty('--light',`color-mix(in oklab,${btn} ${light(btn)>.3?92:58}%,#fff)`)}
+function paint(e,[x,y,g1,g2,btn,hue]){for(const[k,v]of Object.entries({x,y,g1,g2,btn,btnt:light(btn)>.3?'#10182e':'#ffffff',hue:hue+'deg'}))e.style.setProperty('--'+k,v);e.style.setProperty('--light',light(btn)<.08?'#ffdf6b':`color-mix(in oklab,${btn} ${light(btn)>.3?92:58}%,#fff)`)}
 let saving;const save=()=>{clearTimeout(saving);saving=setTimeout(()=>ask('theme',{name:[look.mode,look.follow?1:0,look.light,look.dark,look.vivid,look.style,look.angle].join(';')}),400)};
 function hsl(H,s,l){const f=n=>{const k=(n+H/30)%12;return Math.round(255*(l-s*Math.min(l,1-l)*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')};return'#'+f(0)+f(8)+f(4)}
 /** Random, but related: a deep base, neighbours for the glows, an opposite for Mojo and the button. */
@@ -263,7 +274,7 @@ function lab(open=true){
   check();e.hidden=false;e.scrollTop=y;
 }
 
-let view='smart',scan=null,scanning=false,picked=new Set(),group=null,health=null,place=null,waiting=new Map(),next=1;
+let view='smart',scan=null,scanning=false,picked=new Set(),group=null,health=null,filter={drive:null,age:0,find:'',oldest:false},place=null,waiting=new Map(),next=1;
 const ask=(cmd,data)=>new Promise(done=>{const id=next++;waiting.set(id,done);webkit.messageHandlers.mojo.postMessage(JSON.stringify({...data,id,cmd}))});
 const mojo={
   reply({id,result}){waiting.get(id)?.(result);waiting.delete(id)},
@@ -291,6 +302,7 @@ function liveList(kinds,total){
   paint();return self;
 }
 const all=()=>scan?scan.groups.flatMap(g=>g.items):[];
+const sumOf=list=>list.reduce((t,i)=>t+i.bytes,0);
 const pickedBytes=()=>all().reduce((t,i)=>t+(picked.has(i.id)?i.bytes:0),0);
 
 function nav(){
@@ -303,7 +315,7 @@ function draw(){$('#main').replaceChildren({smart,cleanup,performance,space}[vie
 async function startScan(){
   if(scanning)return;scanning=true;scan=live=null;draw();
   const r=await ask('scan');scanning=false;live=null;if(!r)return draw();
-  scan=r;group=r.groups[0]?.id;picked=new Set(all().filter(i=>i.safe).map(i=>i.id));draw();
+  scan=r;group='all';filter={drive:null,age:0,find:'',oldest:false};picked=new Set(all().filter(i=>i.safe).map(i=>i.id));draw();
 }
 function smart(){
   const v=h('section',{class:'view'+(scanning?' busy':'')});
@@ -317,56 +329,80 @@ function smart(){
     requestAnimationFrame(stats);
     return fill(v,[h('div',{class:'hero'},h('div',null,h('h1',null,'Let’s make some room.'),h('p',{class:'sub'},'I look for junk everywhere. You decide what goes.'),h('button',{class:'go',onclick:startScan},'Start scan'),h('div',{class:'stats'},stat('s-disk','disk free','space'),stat('s-mem','memory used','performance'),stat('s-cpu','processor','performance'))),h('div',{class:'shade'},h('div',{class:'who'},pic('mojo'))))]);
   }
-  const of=id=>scan.groups.find(g=>g.id===id),look=id=>()=>{group=id;go('cleanup')},safe=pickedBytes(),app=health?.apps[0];
+  const of=id=>scan.groups.find(g=>g.id===id),look=(id,age=0)=>()=>{group=id;filter={drive:null,age,find:'',oldest:false};go('cleanup')},safe=pickedBytes(),app=health?.apps[0];
   const card=(w,bg,art,k,b,s,on)=>h('button',{class:'cardx glass '+w,style:'--k:'+bg,onclick:on},pic(art),h('span',{class:'k'},k),h('b',{class:'num'},b),h('small',null,s));
-  const p=of('projects'),t=of('trash');
+  const p=of('projects'),t=of('trash'),old=p?p.items.filter(i=>i.days>=365):[],oldBytes=sumOf(old);
   return fill(v,[h('h1',null,`I found ${size(scan.bytes)} you could clean`),
-    h('p',{class:'sub'},scan.stopped?'You stopped the scan early, so this is incomplete.':'Only safe things are picked. Open a card to see everything in it.'),!scan.fullDiskAccess&&access(),
+    h('p',{class:'sub'},scan.stopped?'You stopped the scan early, so this is incomplete.':(health?.drives.length>1?health.drives.map(d=>`${size(sumOf(all().filter(i=>i.drive===d.id)))} on ${d.name}`).join(' and ')+'. ':'')+'Only safe things are picked so far.'),!scan.fullDiskAccess&&access(),
     h('div',{class:'cards'},
-      card('w2','#00d79a','g-cleanup','Safe to clean',safe?size(safe):'Nothing','picked and ready',()=>go('cleanup')),
-      card('w2','#2aa8ff','g-developer','Old projects',p?size(p.bytes):'Nothing',p?`${p.items.length} dependency and build folders`:'no leftovers found',look('projects')),
+      card('w2','#00d79a','g-cleanup','Ready to clean',safe?size(safe):'Nothing','picked so far',look('all')),
+      card('w2','#2aa8ff','g-developer','Old projects',p?size(old.length?oldBytes:p.bytes):'Nothing',!p?'no leftovers found':old.length?`untouched for a year, of ${size(p.bytes)}`:`${p.items.length} dependency and build folders`,look('projects',old.length?365:0)),
       card('w2','#ff3f96','g-clutter','Trash',t?size(t.bytes):scan.trashLocked?'Locked':'Empty',t?'still taking up space':scan.trashLocked?'allow access to look inside':'nothing in it',t?look('trash'):scan.trashLocked?()=>ask('access'):null),
       card('w3','#ff8a1f','g-performance','Performance',app?size(app.memory):'Measuring',app?`used by ${app.name}, your heaviest app`:'one moment',()=>go('performance')),
-      card('w3','#4a6bff','g-space','Disk',health?size(health.diskFree)+' free':'Measuring',health?`of ${size(health.diskTotal)}. See what fills it`:'one moment',()=>go('space'))),
-    h('div',{class:'foot'},h('div',null,h('div',{class:'big num'},safe?size(safe):'Nothing'),h('small',null,'picked to clean')),h('div',{class:'row'},h('button',{class:'soft',onclick:startScan},'Scan again'),h('button',{class:'go',disabled:!picked.size,onclick:confirmClean},'Clean')))]);
+      card('w3','#4a6bff','g-space','Disks',health?size(health.diskFree)+' free':'Measuring',health?health.drives.map((d,n)=>n?`${size(d.free)} free on ${d.name}`:`of ${size(d.total)} on ${d.name}`).join(', '):'one moment',()=>go('space'))),
+    h('div',{class:'foot'},h('div',null,h('div',{class:'big num'},safe?size(safe):'Nothing'),h('small',null,'picked to clean')),h('div',{class:'row'},h('button',{class:'soft',onclick:startScan},'Scan again'),h('button',{class:'go',disabled:!picked.size,onclick:()=>confirmClean()},'Clean')))]);
 }
 /** Only the numbers change, so nothing on the page restarts. */
 function stats(){if(!$('#s-disk'))return;const H=health,put=(id,t)=>{$(id).textContent=H?t():'…'};put('#s-disk',()=>size(H.diskFree));put('#s-mem',()=>100-H.memoryFree+'%');put('#s-cpu',()=>H.cpu+'%')}
 const access=()=>h('div',{class:'note row'},h('span',{class:'grow'},'Some app folders were skipped. Give MojoClean Full Disk Access to check them too.'),h('button',{class:'soft',onclick:()=>ask('access')},'Open settings'));
 
+const AGES=[[0,'Any age'],[30,'1 month +'],[180,'6 months +'],[365,'1 year +'],[730,'2 years +']];
+const ago=d=>d==null?'Age unknown':d<1?'Today':d<2?'Yesterday':d<60?`${d} days ago`:d<730?`${Math.round(d/30.4)} months ago`:`${Math.floor(d/365)} years ago`;
+/** The folder it sits in, short enough to read. */
+const where=i=>{const p=i.path.split('/').slice(1,-1);return p.length>3?'… / '+p.slice(-3).join(' / '):p.join(' / ')};
+/** Things of unknown age never pass an age filter. */
+const fits=i=>(!filter.drive||i.drive===filter.drive)&&(!filter.age||i.days!=null&&i.days>=filter.age)&&(!filter.find||(i.name+' '+i.path).toLowerCase().includes(filter.find));
 function cleanup(){
   const v=h('section',{class:'view'});
   if(!scan){v.append(h('div',{class:'empty'},pic(scanning?'mojo-search':'g-cleanup'),h('h1',null,scanning?'Still scanning…':'Nothing scanned yet'),h('p',{class:'sub',style:'margin:8px auto 22px'},'A scan shows every item before anything is removed.'),!scanning&&h('button',{class:'go',onclick:()=>{go('smart');startScan()}},'Start scan')));return v}
-  const g=scan.groups.find(g=>g.id===group)||scan.groups[0];
-  if(!g){v.append(h('div',{class:'empty'},pic('mojo-party'),h('h1',null,'All clean!')));return v}
-  const left=h('div',{class:'list glass'}),right=h('div',{class:'list glass'}),sum=h('div',{class:'big num'}),clean=h('button',{class:'go',onclick:confirmClean},'Clean'),every=h('input',{type:'checkbox','aria-label':'Pick everything here'});
-  const marks=new Map();
-  const update=()=>{sum.textContent=size(picked.size?pickedBytes():0);if(!picked.size)sum.textContent='Nothing';clean.disabled=!picked.size;every.checked=g.items.every(i=>picked.has(i.id));
-    for(const[x,s]of marks){const b=x.items.reduce((t,i)=>t+(picked.has(i.id)?i.bytes:0),0);s.textContent=b?`${size(b)} picked of ${size(x.bytes)}`:size(x.bytes)}};
-  for(const x of scan.groups){const s=h('small',{class:'num'});marks.set(x,s);left.append(h('button',{class:'g'+(x===g?' on':''),onclick:()=>{group=x.id;draw()}},chip(iconOf(x.id)),h('span',{class:'grow'},x.title,s)))}
-  every.onchange=()=>{for(const i of g.items)every.checked?picked.add(i.id):picked.delete(i.id);draw()};
-  right.append(h('label',{class:'item'},every,h('span',{class:'grow'},'Pick everything here')));
-  for(const i of g.items){
-    const box=h('input',{type:'checkbox',onchange:()=>{box.checked?picked.add(i.id):picked.delete(i.id);update()}});box.checked=picked.has(i.id);
-    right.append(h('label',{class:'item',title:i.path},box,h('span',{class:'grow'},h('div',{class:'name'},i.name),h('small',null,i.note||i.path)),i.safe&&h('span',{class:'tag'},'Safe'),
-      i.path&&h('button',{class:'soft show',onclick:e=>{e.preventDefault();ask('reveal',{path:i.path})}},'Show'),h('b',{class:'num'},size(i.bytes))));
-  }
-  update();
-  v.append(h('div',{class:'top'},pic('g-cleanup'),h('div',null,h('h1',null,g.title),h('p',{class:'sub'},g.about))),h('div',{class:'cols'},left,right),h('div',{class:'foot'},h('div',null,sum,h('small',null,'picked in all sections')),clean));
+  if(!scan.groups.length){v.append(h('div',{class:'empty'},pic('mojo-party'),h('h1',null,'All clean!')));return v}
+  const title=h('h1'),about=h('p',{class:'sub'}),drives=h('div',{class:'drives'}),ages=h('div',{class:'seg'}),left=h('div',{class:'list glass'}),right=h('div',{class:'list glass'}),sum=h('div',{class:'big num'}),hidden=h('small'),clean=h('button',{class:'go',onclick:()=>confirmClean(all().filter(i=>picked.has(i.id)&&fits(i)))},'Clean'),none=h('button',{class:'soft',onclick:()=>{for(const i of all())if(fits(i))picked.delete(i.id);show()}},'Pick nothing');
+  const find=h('input',{type:'search',placeholder:'Find by name','aria-label':'Find by name',oninput:()=>{filter.find=find.value.trim().toLowerCase();show()}});find.value=filter.find;
+  let marks=[],every,shown=[];
+  const update=()=>{
+    const chosen=all().filter(i=>picked.has(i.id)),mine=chosen.filter(fits),out=sumOf(chosen)-sumOf(mine);
+    sum.textContent=mine.length?size(sumOf(mine)):'Nothing';hidden.textContent=out?`picked here. ${size(out)} outside this filter stays`:'picked to clean';clean.disabled=none.disabled=!mine.length;
+    const n=shown.filter(i=>picked.has(i.id)).length;every.checked=n>0&&n===shown.length;every.indeterminate=n>0&&n<shown.length;
+    for(const[list,s]of marks){const b=sumOf(list.filter(i=>picked.has(i.id)));s.textContent=!list.length?'Nothing here':b?`${size(b)} picked of ${size(sumOf(list))}`:size(sumOf(list))}
+    set(drives,(health?.drives||[]).map(d=>{
+      const junk=all().filter(i=>i.drive===d.id),go=junk.filter(i=>picked.has(i.id)&&fits(i)),J=sumOf(junk),P=sumOf(go),on=filter.drive===d.id,part=(c,n)=>h('i',{style:`background:${c};width:${100*n/d.total}%`});
+      return h('button',{class:'drive glass'+(on?' on':''),'aria-pressed':String(on),title:on?'Show every disk':'Show only this disk',onclick:()=>{filter.drive=on?null:d.id;show()}},
+        h('div',{class:'row'},chip('drive'),h('span',{class:'grow'},h('b',null,d.name),h('small',null,`${size(d.total-d.free)} used of ${size(d.total)}`)),h('span',{class:'free num'},size(d.free)+' free')),
+        h('div',{class:'fill'},part('var(--dim)',Math.max(0,d.total-d.free-J)),part('var(--sun)',J-P),part('var(--mint)',P)),
+        h('div',{class:'key num'},h('span',{style:'--c:var(--sun)'},size(J)+' junk'),h('span',{style:'--c:var(--mint)'},(P?size(P):'Nothing')+' picked'),P>0&&h('em',null,`${size(d.free+sumOf(go.filter(i=>!i.trash)))} free after`)));
+    }));
+  };
+  const show=()=>{
+    const g=scan.groups.find(g=>g.id===group),many=health?.drives.length>1&&!filter.drive;
+    title.textContent=g?g.title:'Everything';about.textContent=g?g.about:'All junk in one list. Choose a disk or an age, then pick it all at once.';
+    set(ages,AGES.map(([d,name])=>h('button',{class:d===filter.age?'on':'','aria-pressed':String(d===filter.age),onclick:()=>{filter.age=d;show()}},name)));
+    marks=[];set(left,[{id:'all',title:'Everything',items:all()},...scan.groups].map(x=>{const s=h('small',{class:'num'}),on=x.id===(g?.id||'all');marks.push([x.items.filter(fits),s]);return h('button',{class:'g'+(on?' on':''),onclick:()=>{group=x.id;show()}},chip(x.id==='all'?'scan':iconOf(x.id)),h('span',{class:'grow'},x.title,s))}));
+    shown=(g?g.items:all()).filter(fits).sort((a,b)=>filter.oldest?(b.days??-1)-(a.days??-1):b.bytes-a.bytes);
+    every=h('input',{type:'checkbox','aria-label':'Pick all shown',onchange:()=>{for(const i of shown)every.checked?picked.add(i.id):picked.delete(i.id);show()}});
+    set(right,shown.length?h('label',{class:'item'},every,h('b',{class:'grow num'},`Pick all ${shown.length}, ${size(sumOf(shown))}`),h('button',{class:'soft',onclick:e=>{e.preventDefault();filter.oldest=!filter.oldest;show()}},filter.oldest?'Oldest first':'Biggest first')):h('p',{class:'sub',style:'padding:40px;text-align:center'},'Nothing matches. Try a shorter time or another disk.'),
+      shown.map(i=>{const box=h('input',{type:'checkbox',onchange:()=>{box.checked?picked.add(i.id):picked.delete(i.id);update()}});box.checked=picked.has(i.id);
+        return h('label',{class:'item',title:i.path},box,h('span',{class:'grow'},h('div',{class:'name'},i.name),h('small',{class:'cut',style:'display:block'},where(i),i.note&&' · '+i.note)),i.safe&&h('span',{class:'tag'},'Safe'),many&&h('span',{class:'disk cut'},health.drives.find(d=>d.id===i.drive)?.name||'Other disk'),
+          i.path&&h('button',{class:'soft show',onclick:e=>{e.preventDefault();ask('reveal',{path:i.path})}},'Show'),h('small',{class:'age num'},ago(i.days)),h('b',{class:'num'},size(i.bytes)))}));
+    update();
+  };
+  show();
+  v.append(h('div',null,title,about),drives,h('div',{class:'filters'},h('small',null,'Untouched for'),ages,find),h('div',{class:'cols'},left,right),h('div',{class:'foot'},h('div',null,sum,hidden),h('div',{class:'row'},none,clean)));
   return v;
 }
 
-function confirmClean(){
-  const items=all().filter(i=>picked.has(i.id)),toTrash=items.filter(i=>i.trash),risky=items.filter(i=>!i.safe),d=$('#dlg');
-  set(d,pic('mojo'),h('h2',null,`Clean ${items.length} item${items.length===1?'':'s'}, ${size(pickedBytes())}?`),
+function confirmClean(items=all().filter(i=>picked.has(i.id))){
+  const toTrash=items.filter(i=>i.trash),risky=items.filter(i=>!i.safe),fresh=risky.filter(i=>i.days!=null&&i.days<14),split=(health?.drives||[]).map(d=>[d.name,sumOf(items.filter(i=>i.drive===d.id))]).filter(x=>x[1]),d=$('#dlg');
+  set(d,pic('mojo'),h('h2',null,`Clean ${items.length} item${items.length===1?'':'s'}, ${size(sumOf(items))}?`),
     h('p',{class:'sub'},toTrash.length===items.length?'They go to the Trash, so you can still get them back.':'Caches and build files are deleted for good and made again when needed.'+(toTrash.length?` ${toTrash.length} go to the Trash instead.`:'')),
+    split.length>1&&h('p',{class:'sub'},split.map(([n,b])=>`${size(b)} on ${n}`).join(' and ')+'.'),
+    fresh.length>0&&h('div',{class:'note'},`${fresh.length} of these changed in the last two weeks, so you may still be using them.`),
     risky.length>0&&h('div',{class:'note'},`You added ${risky.length} that MojoClean did not pick itself: `+risky.slice(0,4).map(i=>i.name).join(', ')+(risky.length>4?` and ${risky.length-4} more.`:'.')),
     h('div',{class:'foot'},h('button',{class:'soft',onclick:()=>d.close(),autofocus:true},'Cancel'),h('button',{class:'go',onclick:()=>doClean(items)},'Clean now')));
   d.showModal();
 }
 async function doClean(items){
   const d=$('#dlg'),hold=e=>e.preventDefault();d.addEventListener('cancel',hold);
-  const kinds=KINDS.map(([art,title,groups])=>{const mine=scan.groups.filter(g=>groups.includes(g.id)).flatMap(g=>g.items).filter(i=>picked.has(i.id));return[art,title,groups,new Set(mine.map(i=>i.id)),mine.reduce((t,i)=>t+i.bytes,0)]}).filter(k=>k[3].size);
+  const kinds=KINDS.map(([art,title,groups])=>{const mine=scan.groups.filter(g=>groups.includes(g.id)).flatMap(g=>g.items).filter(i=>items.includes(i));return[art,title,groups,new Set(mine.map(i=>i.id)),mine.reduce((t,i)=>t+i.bytes,0)]}).filter(k=>k[3].size);
   // Clean in the order of the rows, so they tick off from top to bottom.
   const order=kinds.flatMap(k=>[...k[3]]);
   live=liveList(kinds);set(d,h('h2',{class:'num',id:'freed'},'Cleaning…'),h('p',{class:'sub cut',id:'doing'},'Getting started'),live.box);
