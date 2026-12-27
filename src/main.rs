@@ -2,6 +2,7 @@
 
 mod bulk;
 mod clean;
+mod guard;
 mod junk;
 mod mac;
 mod procs;
@@ -26,6 +27,32 @@ fn main() {
         let r = size::measure(&roots, &AtomicBool::new(false), &AtomicU64::new(0));
         let (files, bytes) = r.iter().fold((0, 0), |t, s| (t.0 + s.files, t.1 + s.bytes));
         println!("{files} files, {bytes} bytes, {:.2?}", start.elapsed());
+        return;
+    }
+    // `MojoClean audit` lists everything a scan offers, one line each. Removes nothing.
+    if args.first().is_some_and(|a| a == "audit") {
+        let running = procs::running();
+        for g in junk::scan(&AtomicBool::new(false), &AtomicU64::new(0), &[], None) {
+            for i in &g.items {
+                println!(
+                    "{}\t{}\t{}\t{}\t{:?}\t{}\t{}\t{}",
+                    g.id,
+                    if i.safe {
+                        "ticked"
+                    } else if i.care {
+                        "care"
+                    } else {
+                        "-"
+                    },
+                    i.size.bytes,
+                    if running.blocks(i) { "in-use" } else { "-" },
+                    i.action,
+                    clean::verdict(i),
+                    i.name,
+                    i.path.display()
+                );
+            }
+        }
         return;
     }
     if args.first().is_none_or(|a| a != "report") {

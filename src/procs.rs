@@ -30,6 +30,26 @@ pub fn list() -> Vec<Proc> {
         .collect()
 }
 
+fn working_folder(pid: i32) -> Option<PathBuf> {
+    let mut info: libc::proc_vnodepathinfo = unsafe { zeroed() };
+    let size = size_of::<libc::proc_vnodepathinfo>() as i32;
+    let n = unsafe {
+        libc::proc_pidinfo(
+            pid,
+            libc::PROC_PIDVNODEPATHINFO,
+            0,
+            (&raw mut info).cast(),
+            size,
+        )
+    };
+    if n < size {
+        return None;
+    }
+    let path = unsafe { std::ffi::CStr::from_ptr(info.pvi_cdir.vip_path.as_ptr().cast()) };
+    let path = PathBuf::from(path.to_string_lossy().into_owned());
+    (path.components().count() > 1).then_some(path)
+}
+
 /// The outermost .app a program belongs to, or the program itself.
 pub fn owner(path: &Path) -> PathBuf {
     let mut out = PathBuf::new();
@@ -44,12 +64,16 @@ pub fn owner(path: &Path) -> PathBuf {
 
 pub struct Running {
     paths: Vec<PathBuf>,
+    /// The folder each program works in, for example a dev server's project.
+    folders: Vec<PathBuf>,
     /// Lower-case app names and bundle ids.
     names: Vec<String>,
 }
 
 pub fn running() -> Running {
-    let paths: Vec<PathBuf> = list().into_iter().map(|p| p.path).collect();
+    let all = list();
+    let folders = all.iter().filter_map(|p| working_folder(p.pid)).collect();
+    let paths: Vec<PathBuf> = all.into_iter().map(|p| p.path).collect();
     let mut names = crate::mac::running_ids();
     for p in &paths {
         let o = owner(p);
@@ -64,7 +88,11 @@ pub fn running() -> Running {
     }
     names.sort();
     names.dedup();
-    Running { paths, names }
+    Running {
+        paths,
+        folders,
+        names,
+    }
 }
 
 impl Running {
@@ -84,6 +112,15 @@ impl Running {
     }
     pub fn uses(&self, folder: &Path) -> bool {
         self.paths.iter().any(|p| p.starts_with(folder))
+    }
+    /// Must this item be left alone because something is using it?
+    pub fn blocks(&self, item: &crate::junk::Item) -> bool {
+        let project = crate::guard::is_build_folder(&item.path)
+            .then(|| item.path.parent())
+            .flatten();
+        self.uses(&item.path)
+            || (!item.app.is_empty() && self.has(&item.app))
+            || project.is_some_and(|p| self.folders.iter().any(|f| f.starts_with(p)))
     }
 }
 
@@ -306,6 +343,7 @@ mod tests {
     fn open_apps_are_recognised() {
         let r = Running {
             paths: vec!["/h/.cache/uv/bin/x".into()],
+            folders: vec![],
             names: vec!["brave browser".into(), "com.app".into(), "code".into()],
         };
         assert!(r.has("BraveSoftware") && r.has("com.app.helper") && r.has("Code"));

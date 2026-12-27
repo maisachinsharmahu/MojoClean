@@ -2,7 +2,7 @@
 //! automatically, and how it would be removed. Nothing is removed here.
 
 use crate::size::{self, Size};
-use crate::{home, procs};
+use crate::{guard, home, procs};
 use serde_json::{json, Value};
 use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
@@ -30,7 +30,13 @@ pub struct Item {
     pub action: Action,
     /// Picked by default. Only for things that are rebuilt by themselves.
     pub safe: bool,
+    /// Look first: never picked together with others, only on its own.
+    pub care: bool,
     pub note: String,
+    /// Which logo to show, for example "node".
+    pub logo: String,
+    /// The project it belongs to: its name and folder.
+    pub project: Option<(String, PathBuf)>,
     /// The app that must be closed before this may be removed.
     pub app: String,
     pub size: Size,
@@ -67,14 +73,19 @@ impl Group {
             path,
             action,
             safe,
+            care: false,
             note: note.into(),
+            logo: String::new(),
+            project: None,
             app: String::new(),
             size: Size::default(),
             used: 0,
         });
     }
     /// Adds a folder only if it is there.
+    /// Some people keep it on another disk behind a link: then the real place counts.
     fn known(&mut self, name: &str, path: PathBuf, safe: bool, note: &str) {
+        let path = path.canonicalize().unwrap_or(path);
         if path.is_dir() {
             self.add(name, path, Action::Empty, safe, note);
         }
@@ -170,8 +181,30 @@ pub fn scan(
         all
     });
     timing("measured");
+    // Packages inside a listed download folder would be counted twice.
+    let tools: Vec<PathBuf> = groups
+        .iter()
+        .filter(|g| g.id != "projects")
+        .flat_map(|g| g.items.iter().map(|i| i.path.clone()))
+        .filter(|p| p.is_absolute())
+        .collect();
     for g in &mut groups {
-        g.items.retain(|i| i.size.bytes >= 100_000);
+        let projects = g.id == "projects";
+        g.items.retain(|i| {
+            i.size.bytes >= 100_000
+                // What the guard would refuse is not offered in the first place.
+                && crate::clean::offered(i)
+                && !(projects && tools.iter().any(|t| i.path.starts_with(t)))
+        });
+        for i in &mut g.items {
+            if running.blocks(i) {
+                i.safe = false;
+                i.care = true;
+                if projects {
+                    i.note = "This project is running right now.".into();
+                }
+            }
+        }
         for i in &mut g.items {
             i.used = i.used.max(i.size.newest);
         }
@@ -333,7 +366,10 @@ fn push_sized(
         path: path.unwrap_or_default().into(),
         action,
         safe: false,
+        care: true,
         note: note.into(),
+        logo: "xcode".into(),
+        project: None,
         app: String::new(),
         size: Size {
             bytes: bytes.unwrap_or(0),
@@ -359,6 +395,8 @@ fn user_caches(running: &procs::Running, fda: bool) -> Group {
         "CocoaPods",
         "ms-playwright",
         "pnpm",
+        // Keeps the undo history of your files in here.
+        "JetBrains",
     ];
     for p in children(&home().join("Library/Caches")) {
         let name = name_of(&p);
@@ -378,23 +416,37 @@ fn user_caches(running: &procs::Running, fda: bool) -> Group {
     g
 }
 
+const BROWSERS: [&str; 6] = [
+    "Google",
+    "BraveSoftware",
+    "Firefox",
+    "Mozilla",
+    "Microsoft Edge",
+    "Arc",
+];
+
 fn cache_item(g: &mut Group, id: &str, path: PathBuf, running: &procs::Running) {
     let open = running.has(id);
     let apple = id.starts_with("com.apple.");
+    // macOS and some tools use plain names. Only real app ids are sure to be apps.
+    let sure = id.contains('.') || BROWSERS.contains(&id);
     let note = if open {
         "Quit the app first, then this can be cleaned."
-    } else if apple {
-        "Belongs to macOS. Usually fine to leave."
+    } else if apple || !sure {
+        "Belongs to macOS or a background tool. Usually fine to leave."
     } else {
         ""
     };
-    g.add(id, path, Action::Empty, !open && !apple, note);
+    g.add(id, path, Action::Empty, !open && !apple && sure, note);
+    if let Some(i) = g.items.last_mut() {
+        i.care = apple || !sure;
+    }
     g.owned_by(id);
 }
 
 /// Chrome-style apps (Slack, VS Code, Brave...) hide caches in their data.
 fn app_caches(running: &procs::Running) -> Group {
-    const CACHES: [&str; 11] = [
+    const CACHES: [&str; 10] = [
         "Cache",
         "Code Cache",
         "GPUCache",
@@ -405,7 +457,6 @@ fn app_caches(running: &procs::Running) -> Group {
         "DawnWebGPUCache",
         "ShaderCache",
         "GrShaderCache",
-        "Crashpad",
     ];
     fn walk(app: &str, dir: &Path, depth: usize, open: bool, g: &mut Group) {
         for p in children(dir) {
@@ -419,8 +470,15 @@ fn app_caches(running: &procs::Running) -> Group {
                 } else {
                     ""
                 };
-                g.add(format!("{app} · {name}"), p, Action::Empty, !open, note);
-                g.owned_by(app);
+                // Plain "Cache" can mean anything, unless browser files sit next to it.
+                let browser = name != "Cache"
+                    || ["GPUCache", "Code Cache", "Local Storage"]
+                        .iter()
+                        .any(|s| dir.join(s).exists());
+                if browser {
+                    g.add(format!("{app} · {name}"), p, Action::Empty, !open, note);
+                    g.owned_by(app);
+                }
             } else if depth > 0 {
                 walk(app, &p, depth - 1, open, g);
             }
@@ -533,6 +591,10 @@ fn developer(running: &procs::Running) -> Group {
         let used = running.uses(&path);
         let note = if used { "In use right now." } else { note };
         g.known(name, path, safe && !used, note);
+        if let Some(i) = g.items.last_mut().filter(|i| i.name == name) {
+            i.logo = name.split(' ').next().unwrap_or("").to_lowercase();
+            i.care = name.ends_with("models");
+        }
     }
     for p in children(&h.join(".cache")) {
         let name = name_of(&p);
@@ -543,6 +605,16 @@ fn developer(running: &procs::Running) -> Group {
     g
 }
 
+/// Empties folders instead of removing them, because some apps never make them again.
+fn clear(g: &mut Group, p: PathBuf) {
+    let action = if p.is_dir() {
+        Action::Empty
+    } else {
+        Action::Delete
+    };
+    g.add(name_of(&p), p, action, true, "");
+}
+
 fn logs() -> Group {
     let mut g = Group::new(
         "logs",
@@ -550,11 +622,11 @@ fn logs() -> Group {
         "Diaries that apps write. Useful only when something breaks.",
     );
     for p in children(&home().join("Library/Logs")) {
-        g.add(name_of(&p), p, Action::Delete, true, "");
+        clear(&mut g, p);
     }
     for p in children(Path::new("/Library/Logs")) {
         if writable_parent(&p) {
-            g.add(name_of(&p), p, Action::Delete, true, "");
+            clear(&mut g, p);
         }
     }
     g
@@ -568,7 +640,7 @@ fn system_caches() -> Group {
     );
     for p in children(Path::new("/Library/Caches")) {
         if writable_parent(&p) && !name_of(&p).starts_with("com.apple.") {
-            g.add(name_of(&p), p, Action::Delete, true, "");
+            clear(&mut g, p);
         }
     }
     g
@@ -624,12 +696,12 @@ fn trash() -> Group {
     g
 }
 
-/// External disks that are really mounted.
+/// External disks that can be cleaned: no network, read-only or hidden ones.
 pub fn volumes() -> Vec<PathBuf> {
-    let root = Path::new("/").metadata().map_or(0, |m| m.dev());
-    children(Path::new("/Volumes"))
+    procs::drives()
         .into_iter()
-        .filter(|p| !p.is_symlink() && p.metadata().is_ok_and(|m| m.dev() != root))
+        .filter(|d| d.mount != "/")
+        .map(|d| d.mount.into())
         .collect()
 }
 
@@ -663,7 +735,7 @@ fn projects(extra: &[PathBuf], stop: &AtomicBool) -> Group {
             roots.push(p);
         }
     }
-    let found: Mutex<Vec<(PathBuf, &'static str, &'static str)>> = Mutex::default();
+    let found: Mutex<Vec<PathBuf>> = Mutex::default();
     let queue = Mutex::new(roots.into_iter().map(|r| (r, 0)).collect::<Vec<_>>());
     let busy = AtomicU64::new(0);
     std::thread::scope(|s| {
@@ -691,42 +763,109 @@ fn projects(extra: &[PathBuf], stop: &AtomicBool) -> Group {
             });
         }
     });
-    for (path, kind, note) in found.into_inner().unwrap() {
-        let project = path.parent().unwrap_or(&path);
-        g.add(
-            format!("{} · {kind}", name_of(project)),
-            path.clone(),
-            Action::Delete,
-            false,
-            note,
-        );
+    let mut repos: std::collections::HashMap<PathBuf, Option<Vec<u8>>> = Default::default();
+    for path in found.into_inner().unwrap() {
+        let folder = path.parent().unwrap_or(&path).to_path_buf();
+        let repo = guard::repo_of(&path);
+        if let Some((top, git)) = &repo {
+            let index = repos
+                .entry(top.clone())
+                .or_insert_with(|| std::fs::read(git.join("index")).ok());
+            let inside = path.strip_prefix(top).unwrap_or(&path).to_string_lossy();
+            if index.as_ref().is_some_and(|i| guard::index_has(i, &inside)) {
+                continue;
+            }
+        }
+        let dir = name_of(&path);
+        let python = path.join("pyvenv.cfg").is_file();
+        let (kind, note) = guard::BUILD_DIRS
+            .iter()
+            .find(|b| !python && b.0 == dir)
+            .map_or(
+                (
+                    "Python packages",
+                    "Recreate it from your requirements file.",
+                ),
+                |b| (b.2, b.3),
+            );
+        let top = repo.map_or_else(|| project_top(&folder), |r| r.0);
+        g.add(kind, path.clone(), Action::Delete, false, note);
+        let Some(i) = g.items.last_mut() else {
+            continue;
+        };
+        i.logo = if python {
+            "python".into()
+        } else {
+            dir.trim_start_matches('.').into()
+        };
+        i.project = Some((name_of(&top), top));
+        const LISTS: [&str; 7] = [
+            "requirements.txt",
+            "pyproject.toml",
+            "Pipfile",
+            "environment.yml",
+            "setup.py",
+            "uv.lock",
+            "poetry.lock",
+        ];
+        if python && !LISTS.iter().any(|f| folder.join(f).is_file()) {
+            i.care = true;
+            i.note =
+                "No list of its packages was found, so you would have to remember them.".into();
+        } else if dir == "build" || dir == "target" {
+            if let Some(app) = guard::finished_app(&path) {
+                i.care = true;
+                i.note = format!("Holds a finished app: {app}. Keep a copy if you need it.");
+            }
+        }
     }
     g
 }
 
-/// (folder, file that proves what it is, how to get it back)
-const BUILD_DIRS: [(&str, &str, &str); 8] = [
-    (
-        "node_modules",
-        "package.json",
-        "Run your install command to get it back.",
-    ),
-    (".next", "package.json", "Rebuilt by the next build."),
-    (".turbo", "package.json", "Rebuilt by the next build."),
-    ("target", "Cargo.toml", "Rebuilt by the next build."),
-    ("build", "pubspec.yaml", "Rebuilt by the next build."),
-    (".dart_tool", "pubspec.yaml", "Rebuilt by the next build."),
-    ("Pods", "Podfile", "Run 'pod install' to get it back."),
-    (".gradle", "settings.gradle", "Rebuilt by the next build."),
-];
+/// Without Git, the project is the first folder upwards with a telling name.
+fn project_top(folder: &Path) -> PathBuf {
+    const VAGUE: [&str; 24] = [
+        "ios",
+        "android",
+        "macos",
+        "app",
+        "apps",
+        "web",
+        "website",
+        "server",
+        "client",
+        "backend",
+        "frontend",
+        "api",
+        "admin",
+        "src",
+        "old",
+        "new",
+        "test",
+        "testing",
+        "example",
+        "examples",
+        "packages",
+        "functions",
+        "project",
+        "code",
+    ];
+    let mut top = folder;
+    while let Some(up) = top.parent() {
+        let name = name_of(top).to_lowercase();
+        let vague = VAGUE.contains(&&*name)
+            || name.starts_with("new folder")
+            || name.starts_with("untitled");
+        if !vague || up.components().count() < 4 {
+            break;
+        }
+        top = up;
+    }
+    top.to_path_buf()
+}
 
 type Queue = Mutex<Vec<(PathBuf, usize)>>;
-fn look(
-    dir: &Path,
-    depth: usize,
-    queue: &Queue,
-    found: &Mutex<Vec<(PathBuf, &'static str, &'static str)>>,
-) {
+fn look(dir: &Path, depth: usize, queue: &Queue, found: &Mutex<Vec<PathBuf>>) {
     let mut names = Vec::new();
     let mut dirs = Vec::new();
     for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
@@ -739,20 +878,18 @@ fn look(
     }
     let mut deeper = Vec::new();
     for (name, path) in dirs {
-        if let Some(&(kind, _, note)) = BUILD_DIRS
+        if guard::BUILD_DIRS
             .iter()
-            .find(|(d, proof, _)| *d == name && names.iter().any(|n| n == proof))
+            .any(|(d, proof, ..)| *d == name && names.iter().any(|n| n == proof))
+            || path.join("pyvenv.cfg").is_file()
         {
-            found.lock().unwrap().push((path, kind, note));
-        } else if path.join("pyvenv.cfg").is_file() {
-            found.lock().unwrap().push((
-                path,
-                "Python environment",
-                "Recreate it from your requirements file.",
-            ));
+            found.lock().unwrap().push(path);
         } else if depth < 9
             && !name.starts_with('.')
-            && name != "node_modules"
+            // Also renamed copies: what is inside belongs to the copy.
+            && !name.contains("node_modules")
+            // A Flutter or Dart installation, not a project.
+            && !path.join("bin/internal/engine.version").is_file()
             && !name.ends_with(".app")
             && !name.ends_with(".photoslibrary")
         {
@@ -843,7 +980,9 @@ pub fn to_json(groups: &[Group]) -> Value {
                     id += 1;
                     json!({
                         "id": id - 1, "name": i.name, "path": i.path, "bytes": i.size.bytes,
-                        "files": i.size.files, "safe": i.safe, "note": i.note,
+                        "files": i.size.files, "safe": i.safe, "care": i.care, "note": i.note,
+                        "logo": i.logo, "app": i.app,
+                        "project": i.project.as_ref().map(|p| &p.0), "top": i.project.as_ref().map(|p| &p.1),
                         "trash": i.action == Action::Trash, "days": days(i),
                         "drive": procs::drive_of(&drives, &i.path),
                     })
@@ -920,11 +1059,6 @@ mod tests {
             let Some((d, n)) = job else { break };
             look(&d, n, &queue, &found);
         }
-        found
-            .into_inner()
-            .unwrap()
-            .into_iter()
-            .map(|f| f.0)
-            .collect()
+        found.into_inner().unwrap()
     }
 }

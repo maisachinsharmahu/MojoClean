@@ -53,6 +53,19 @@ fn allowed(path: &Path, home: &Path) -> Result<(), String> {
             ".ssh",
             ".gnupg",
             ".aws",
+            ".kube",
+            ".docker",
+            ".config",
+            ".claude",
+            ".codex",
+            "Library/Mail",
+            "Library/Messages",
+            "Library/Safari",
+            "Library/Preferences",
+            "Library/Accounts",
+            "Library/Calendars",
+            "Library/Application Support/MobileSync",
+            "Library/Application Support/AddressBook",
         ]
         .iter()
         .any(|s| Path::new(&*rest).starts_with(s));
@@ -74,13 +87,134 @@ fn allowed(path: &Path, home: &Path) -> Result<(), String> {
     }
 }
 
+/// What the guard says about an item, for the audit list.
+pub fn verdict(item: &Item) -> String {
+    match item.action {
+        Action::SimRuntime(_) | Action::SimDevice(_) => "simctl".into(),
+        Action::Trash => allowed(&item.path, &home()).map_or_else(|why| why, |()| "ok".into()),
+        _ if !rebuildable(&item.path, &home()) => "NOT REBUILDABLE".into(),
+        _ => allowed(&item.path, &home()).map_or_else(|why| why, |()| "ok".into()),
+    }
+}
+
+/// Removing for good is only allowed in places made of things that can be made
+/// again. Anything else can at most go to the Trash.
+fn rebuildable(path: &Path, home: &Path) -> bool {
+    if crate::guard::is_build_folder(path) {
+        return !crate::guard::committed(path);
+    }
+    const TOOLS: [&str; 13] = [
+        ".npm",
+        ".bun/install/cache",
+        ".gradle/caches",
+        ".gradle/daemon",
+        ".gradle/wrapper/dists",
+        ".m2/repository",
+        ".pub-cache/hosted",
+        ".cocoapods/repos",
+        ".cache",
+        ".cargo/registry",
+        ".ollama/models",
+        "Library/pnpm/store",
+        ".Trash",
+    ];
+    const XCODE: [&str; 3] = [
+        "Library/Developer/Xcode/DerivedData",
+        "Library/Developer/Xcode/iOS DeviceSupport",
+        "Library/Developer/CoreSimulator/Caches",
+    ];
+    let listed = TOOLS.iter().chain(&XCODE).any(|t| {
+        let t = home.join(t);
+        // The same folder may live on another disk behind a link.
+        path.starts_with(&t) || t.canonicalize().is_ok_and(|real| path.starts_with(real))
+    });
+    let inside = |dir: PathBuf| path != dir && path.starts_with(dir);
+    let app_data = inside(home.join("Library/Application Support"))
+        && path
+            .file_name()
+            .is_some_and(|n| n.to_string_lossy().contains("Cache"));
+    let sandboxed =
+        inside(home.join("Library/Containers")) && path.ends_with("Data/Library/Caches");
+    listed
+        || app_data
+        || sandboxed
+        || inside(home.join("Library/Caches"))
+        || inside(home.join("Library/Logs"))
+        || inside("/Library/Caches".into())
+        || inside("/Library/Logs".into())
+        || (path.starts_with("/Volumes") && path.components().any(|c| c.as_os_str() == ".Trashes"))
+}
+
+/// Would the guard let this item go? If not, it is never shown.
+pub fn offered(item: &Item) -> bool {
+    match item.action {
+        Action::SimRuntime(_) | Action::SimDevice(_) => true,
+        Action::Trash => allowed(&item.path, &home()).is_ok(),
+        _ => allowed(&item.path, &home()).is_ok() && rebuildable(&item.path, &home()),
+    }
+}
+
+/// Everything ever removed is written down, one line each.
+pub fn history() -> PathBuf {
+    home().join("Library/Application Support/MojoClean/history.log")
+}
+
+fn write_down(item: &Item, bytes: u64, errors: &[String]) {
+    use std::io::Write;
+    let file = history();
+    let _ = std::fs::create_dir_all(file.parent().unwrap_or(&file));
+    let mut when: libc::tm = unsafe { std::mem::zeroed() };
+    unsafe { libc::localtime_r(&crate::junk::now(), &mut when) };
+    let how = match item.action {
+        Action::Trash => "to Trash",
+        Action::Empty => "emptied",
+        _ => "deleted",
+    };
+    if let Ok(mut f) = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(file)
+    {
+        let _ = writeln!(
+            f,
+            "{:04}-{:02}-{:02} {:02}:{:02}:{:02}\t{how}\t{bytes} bytes\t{}\t{}\t{}",
+            when.tm_year + 1900,
+            when.tm_mon + 1,
+            when.tm_mday,
+            when.tm_hour,
+            when.tm_min,
+            when.tm_sec,
+            item.name,
+            item.path.display(),
+            if errors.is_empty() {
+                "ok".into()
+            } else {
+                format!("{} problems, first: {}", errors.len(), errors[0])
+            }
+        );
+    }
+}
+
 /// Returns the bytes really freed, and what could not be removed.
 pub fn remove(item: &Item) -> (u64, Vec<String>) {
-    // An app may have been opened since the scan.
-    let running = crate::procs::running();
-    let open = !item.app.is_empty() && running.has(&item.app);
-    if open || running.uses(&item.path) {
+    let result = remove_now(item);
+    write_down(item, result.0, &result.1);
+    result
+}
+
+fn remove_now(item: &Item) -> (u64, Vec<String>) {
+    // Much can have changed since the scan, so everything is checked again.
+    if crate::procs::running().blocks(item) {
         return (0, vec![format!("{}: in use, close it first", item.name)]);
+    }
+    if !offered(item) {
+        return (
+            0,
+            vec![format!(
+                "{}: not something that can be made again",
+                item.name
+            )],
+        );
     }
     match &item.action {
         Action::SimRuntime(id) => simctl(&["runtime", "delete", id], item),
@@ -90,6 +224,13 @@ pub fn remove(item: &Item) -> (u64, Vec<String>) {
 }
 
 fn simctl(args: &[&str], item: &Item) -> (u64, Vec<String>) {
+    let booted = Command::new("/usr/bin/xcrun")
+        .args(["simctl", "list", "devices", "booted"])
+        .output()
+        .is_ok_and(|o| String::from_utf8_lossy(&o.stdout).contains("(Booted)"));
+    if booted {
+        return (0, vec![format!("{}: close the Simulator first", item.name)]);
+    }
     match Command::new("/usr/bin/xcrun")
         .arg("simctl")
         .args(args)
@@ -219,6 +360,41 @@ mod tests {
                 allowed(Path::new(bad), &home).is_err(),
                 "{bad} must be refused"
             );
+        }
+    }
+
+    #[test]
+    fn deletes_only_what_can_be_made_again() {
+        let t = TestDir::new("again");
+        let home = t.path("").components().collect::<PathBuf>();
+        t.file("code/app/package.json", 5);
+        t.file("code/app/node_modules/x.js", 5);
+        t.file("code/plain/node_modules/x.js", 5);
+        t.file("code/app/src/main.js", 5);
+        let ok = |p: &str| rebuildable(&home.join(p), &home);
+        for good in [
+            "code/app/node_modules",
+            "Library/Caches/some.app",
+            "Library/Logs/x",
+            ".npm/_cacache",
+            "Library/Application Support/App/GPUCache",
+            "Library/Containers/app/Data/Library/Caches",
+        ] {
+            assert!(ok(good), "{good} can go");
+        }
+        for bad in [
+            "code/app",
+            "code/app/src",
+            "code/plain/node_modules",
+            "Documents/work",
+            "Library/Caches",
+            "Library/Application Support/App",
+            "Library/Application Support/App/Local Storage",
+            "Library/Containers/app/Data/Documents",
+            ".cargo/bin",
+            ".gradle",
+        ] {
+            assert!(!ok(bad), "{bad} must stay");
         }
     }
 
