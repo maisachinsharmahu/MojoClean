@@ -6,6 +6,8 @@ mod bulk;
 mod changes;
 mod clean;
 mod clutter;
+#[cfg(debug_assertions)]
+mod demo;
 mod dev;
 mod guard;
 mod junk;
@@ -86,6 +88,10 @@ fn main() {
         let start = std::time::Instant::now();
         let v = match what {
             "apps" => apps::scan(),
+            "daily" => {
+                let (stop, seen) = (AtomicBool::new(false), AtomicU64::new(0));
+                junk::to_json(&junk::scan(junk::Kind::Daily, &stop, &seen, &[], None))
+            }
             "speed" => {
                 let t = std::time::Instant::now();
                 let s = sense::speed_test(|s| eprintln!("{:.0} {:.0}", s.down, s.up));
@@ -95,7 +101,7 @@ fn main() {
             "clutter" => clutter::scan(args.get(1).is_some_and(|a| a == "quick")),
             "dev" => dev::scan(),
             "osv" => return dev::try_osv(),
-            "pop" => return pop::picture(&args[1].to_string_lossy(), "Scan"),
+            "pop" => return pop::picture(&args[1].to_string_lossy(), &args[2].to_string_lossy()),
             _ => serde_json::Value::Null,
         };
         if !v.is_null() {
@@ -120,8 +126,14 @@ fn main() {
     if args.first().is_some_and(|a| a == "window") || std::env::var_os("MOJO_SHOTS").is_some() {
         return window::run();
     }
-    if args.first().is_none_or(|a| a != "report") {
-        return bar::run();
+    match args.first().and_then(|a| a.to_str()) {
+        Some("report") => {}
+        // macOS and Xcode add arguments of their own, all starting with a dash.
+        Some(word) if !word.starts_with('-') => {
+            eprintln!("Unknown command. Try report, audit, bench or map.");
+            std::process::exit(2);
+        }
+        _ => return bar::run(),
     }
     // Read-only report for the terminal.
     let start = std::time::Instant::now();

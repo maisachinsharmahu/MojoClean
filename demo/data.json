@@ -1,0 +1,1424 @@
+{
+ "health": {
+  "health": {
+   "memoryTotal": 17179869184,
+   "memoryFree": 41,
+   "swapUsed": 1100000000,
+   "diskTotal": 494000000000,
+   "diskFree": 112000000000,
+   "cpu": 18,
+   "cores": 10,
+   "fullDiskAccess": true,
+   "drives": [
+    {
+     "name": "Macintosh HD",
+     "id": "/",
+     "total": 494000000000,
+     "free": 112000000000
+    },
+    {
+     "name": "Backup",
+     "id": "/Volumes/Backup",
+     "total": 1000000000000,
+     "free": 418000000000
+    }
+   ]
+  },
+  "apps": [
+   {
+    "name": "Safari",
+    "path": "/Applications/Safari.app",
+    "memory": 2640000000,
+    "count": 14,
+    "cpu": 11.2,
+    "canQuit": true
+   },
+   {
+    "name": "Photos",
+    "path": "/System/Applications/Photos.app",
+    "memory": 1380000000,
+    "count": 4,
+    "cpu": 22.7,
+    "canQuit": true
+   },
+   {
+    "name": "Music",
+    "path": "/System/Applications/Music.app",
+    "memory": 710000000,
+    "count": 3,
+    "cpu": 3.1,
+    "canQuit": true
+   },
+   {
+    "name": "Mail",
+    "path": "/System/Applications/Mail.app",
+    "memory": 520000000,
+    "count": 3,
+    "cpu": 0.6,
+    "canQuit": true
+   },
+   {
+    "name": "Maps",
+    "path": "/System/Applications/Maps.app",
+    "memory": 440000000,
+    "count": 2,
+    "cpu": 1.4,
+    "canQuit": true
+   },
+   {
+    "name": "Calendar",
+    "path": "/System/Applications/Calendar.app",
+    "memory": 210000000,
+    "count": 2,
+    "cpu": 0.1,
+    "canQuit": true
+   },
+   {
+    "name": "Notes",
+    "path": "/System/Applications/Notes.app",
+    "memory": 180000000,
+    "count": 1,
+    "cpu": 0.2,
+    "canQuit": true
+   },
+   {
+    "name": "Preview",
+    "path": "/System/Applications/Preview.app",
+    "memory": 150000000,
+    "count": 1,
+    "cpu": 0,
+    "canQuit": true
+   }
+  ]
+ },
+ "daily": {
+  "groups": [
+   {
+    "id": "caches",
+    "title": "App caches",
+    "about": "Apps make these again by themselves.",
+    "items": [
+     {
+      "id": 0,
+      "name": "Studio North",
+      "path": "/Users/maya/Library/Caches/com.example.studionorth",
+      "bytes": 2310000000,
+      "files": 1200,
+      "safe": true,
+      "care": false,
+      "note": "",
+      "logo": "",
+      "app": "/Applications/Studio North.app",
+      "project": null,
+      "top": null,
+      "trash": false,
+      "days": 211,
+      "drive": "/"
+     },
+     {
+      "id": 1,
+      "name": "Drumline",
+      "path": "/Users/maya/Library/Caches/com.example.drumline",
+      "bytes": 1120000000,
+      "files": 1200,
+      "safe": true,
+      "care": false,
+      "note": "",
+      "logo": "",
+      "app": "/Applications/Drumline.app",
+      "project": null,
+      "top": null,
+      "trash": false,
+      "days": 402,
+      "drive": "/"
+     },
+     {
+      "id": 2,
+      "name": "Pixel Loft",
+      "path": "/Users/maya/Library/Caches/com.example.pixelloft",
+      "bytes": 940000000,
+      "files": 1200,
+      "safe": false,
+      "care": false,
+      "note": "Used this week",
+      "logo": "",
+      "app": "/Applications/Pixel Loft.app",
+      "project": null,
+      "top": null,
+      "trash": false,
+      "days": 3,
+      "drive": "/"
+     },
+     {
+      "id": 3,
+      "name": "Fernweh Maps",
+      "path": "/Users/maya/Library/Caches/com.example.fernweh",
+      "bytes": 688000000,
+      "files": 1200,
+      "safe": true,
+      "care": false,
+      "note": "",
+      "logo": "",
+      "app": "/Applications/Fernweh Maps.app",
+      "project": null,
+      "top": null,
+      "trash": false,
+      "days": 19,
+      "drive": "/"
+     },
+     {
+      "id": 4,
+      "name": "Tidepool",
+      "path": "/Users/maya/Library/Caches/com.example.tidepool",
+      "bytes": 402000000,
+      "files": 1200,
+      "safe": true,
+      "care": false,
+      "note": "",
+      "logo": "",
+      "app": "/Applications/Tidepool.app",
+      "project": null,
+      "top": null,
+      "trash": false,
+      "days": 268,
+      "drive": "/"
+     },
+     {
+      "id": 5,
+      "name": "Harbor",
+      "path": "/Users/maya/Library/Caches/com.example.harbor",
+      "bytes": 96000000,
+      "files": 1200,
+      "safe": true,
+      "care": false,
+      "note": "",
+      "logo": "",
+      "app": "/Applications/Harbor.app",
+      "project": null,
+      "top": null,
+      "trash": false,
+      "days": 44,
+      "drive": "/"
+     }
+    ],
+    "bytes": 5556000000
+   },
+   {
+    "id": "trash",
+    "title": "Trash",
+    "about": "Already thrown away.",
+    "items": [
+     {
+      "id": 6,
+      "name": "Trash",
+      "path": "/Users/maya/.Trash",
+      "bytes": 3720000000,
+      "files": 318,
+      "safe": true,
+      "care": false,
+      "note": "",
+      "logo": "",
+      "app": "",
+      "project": null,
+      "top": null,
+      "trash": false,
+      "days": 12,
+      "drive": "/"
+     }
+    ],
+    "bytes": 3720000000
+   },
+   {
+    "id": "installers",
+    "title": "Old installers",
+    "about": "Their apps are already installed.",
+    "items": [
+     {
+      "id": 7,
+      "name": "Studio North 4.2.dmg",
+      "path": "/Users/maya/Downloads/Studio North 4.2.dmg",
+      "bytes": 1260000000,
+      "files": 1,
+      "safe": true,
+      "care": false,
+      "note": "",
+      "logo": "",
+      "app": "",
+      "project": null,
+      "top": null,
+      "trash": true,
+      "days": 214,
+      "drive": "/"
+     },
+     {
+      "id": 8,
+      "name": "Drumline.pkg",
+      "path": "/Users/maya/Downloads/Drumline.pkg",
+      "bytes": 610000000,
+      "files": 1,
+      "safe": true,
+      "care": false,
+      "note": "",
+      "logo": "",
+      "app": "",
+      "project": null,
+      "top": null,
+      "trash": true,
+      "days": 405,
+      "drive": "/"
+     }
+    ],
+    "bytes": 1870000000
+   },
+   {
+    "id": "logs",
+    "title": "Logs",
+    "about": "Notes that programs leave behind.",
+    "items": [
+     {
+      "id": 9,
+      "name": "Diagnostic reports",
+      "path": "/Users/maya/Library/Logs/DiagnosticReports",
+      "bytes": 118000000,
+      "files": 1200,
+      "safe": true,
+      "care": false,
+      "note": "",
+      "logo": "",
+      "app": "",
+      "project": null,
+      "top": null,
+      "trash": false,
+      "days": 9,
+      "drive": "/"
+     },
+     {
+      "id": 10,
+      "name": "Orbit Mail",
+      "path": "/Users/maya/Library/Logs/Orbit Mail",
+      "bytes": 64000000,
+      "files": 1200,
+      "safe": true,
+      "care": false,
+      "note": "",
+      "logo": "",
+      "app": "/Applications/Orbit Mail.app",
+      "project": null,
+      "top": null,
+      "trash": false,
+      "days": 8,
+      "drive": "/"
+     }
+    ],
+    "bytes": 182000000
+   }
+  ],
+  "bytes": 11328000000,
+  "safeBytes": 10388000000,
+  "fullDiskAccess": true,
+  "trashLocked": false,
+  "scan": 1,
+  "seconds": 6.4,
+  "stopped": false
+ },
+ "developer": {
+  "groups": [
+   {
+    "id": "projects",
+    "title": "Project leftovers",
+    "about": "Built again when you need them.",
+    "items": [
+     {
+      "id": 0,
+      "name": "node_modules",
+      "path": "/Users/maya/Code/garden-planner/node_modules",
+      "bytes": 1620000000,
+      "files": 84210,
+      "safe": true,
+      "care": false,
+      "note": "npm install brings it back",
+      "logo": "node_modules",
+      "app": "",
+      "project": "garden-planner",
+      "top": "/Users/maya/Code/garden-planner",
+      "trash": false,
+      "days": 236,
+      "drive": "/"
+     },
+     {
+      "id": 1,
+      "name": ".next",
+      "path": "/Users/maya/Code/garden-planner/.next",
+      "bytes": 780000000,
+      "files": 5120,
+      "safe": true,
+      "care": false,
+      "note": "Next build",
+      "logo": "next",
+      "app": "",
+      "project": "garden-planner",
+      "top": "/Users/maya/Code/garden-planner",
+      "trash": false,
+      "days": 236,
+      "drive": "/"
+     },
+     {
+      "id": 2,
+      "name": "target",
+      "path": "/Users/maya/Code/tiny-raytracer/target",
+      "bytes": 4179999999,
+      "files": 21800,
+      "safe": true,
+      "care": false,
+      "note": "cargo build brings it back",
+      "logo": "target",
+      "app": "",
+      "project": "tiny-raytracer",
+      "top": "/Users/maya/Code/tiny-raytracer",
+      "trash": false,
+      "days": 131,
+      "drive": "/"
+     },
+     {
+      "id": 3,
+      "name": "build",
+      "path": "/Users/maya/Code/recipe-box/build",
+      "bytes": 1340000000,
+      "files": 7400,
+      "safe": true,
+      "care": false,
+      "note": "Flutter build",
+      "logo": "build",
+      "app": "",
+      "project": "recipe-box",
+      "top": "/Users/maya/Code/recipe-box",
+      "trash": false,
+      "days": 318,
+      "drive": "/"
+     },
+     {
+      "id": 4,
+      "name": ".dart_tool",
+      "path": "/Users/maya/Code/recipe-box/.dart_tool",
+      "bytes": 412000000,
+      "files": 910,
+      "safe": true,
+      "care": false,
+      "note": "Dart cache",
+      "logo": "dart_tool",
+      "app": "",
+      "project": "recipe-box",
+      "top": "/Users/maya/Code/recipe-box",
+      "trash": false,
+      "days": 318,
+      "drive": "/"
+     },
+     {
+      "id": 5,
+      "name": ".venv",
+      "path": "/Users/maya/Code/weather-notebook/.venv",
+      "bytes": 1080000000,
+      "files": 30200,
+      "safe": true,
+      "care": false,
+      "note": "Python packages",
+      "logo": "python",
+      "app": "",
+      "project": "weather-notebook",
+      "top": "/Users/maya/Code/weather-notebook",
+      "trash": false,
+      "days": 74,
+      "drive": "/"
+     },
+     {
+      "id": 6,
+      "name": "node_modules",
+      "path": "/Volumes/Backup/Archive/old-portfolio/node_modules",
+      "bytes": 690000000,
+      "files": 41200,
+      "safe": true,
+      "care": false,
+      "note": "npm install brings it back",
+      "logo": "node_modules",
+      "app": "",
+      "project": "old-portfolio",
+      "top": "/Volumes/Backup/Archive/old-portfolio",
+      "trash": false,
+      "days": 702,
+      "drive": "/Volumes/Backup"
+     }
+    ],
+    "bytes": 10101999999
+   },
+   {
+    "id": "developer",
+    "title": "Developer tools",
+    "about": "Downloaded again when needed.",
+    "items": [
+     {
+      "id": 7,
+      "name": "npm",
+      "path": "/Users/maya/.npm/_cacache",
+      "bytes": 2440000000,
+      "files": 90120,
+      "safe": false,
+      "care": false,
+      "note": "Downloaded packages",
+      "logo": "npm",
+      "app": "",
+      "project": null,
+      "top": null,
+      "trash": false,
+      "days": 5,
+      "drive": "/"
+     },
+     {
+      "id": 8,
+      "name": "Gradle",
+      "path": "/Users/maya/.gradle/caches",
+      "bytes": 3050000000,
+      "files": 40110,
+      "safe": true,
+      "care": false,
+      "note": "Downloaded packages",
+      "logo": "gradle",
+      "app": "",
+      "project": null,
+      "top": null,
+      "trash": false,
+      "days": 96,
+      "drive": "/"
+     },
+     {
+      "id": 9,
+      "name": "Cargo",
+      "path": "/Users/maya/.cargo/registry/cache",
+      "bytes": 820000000,
+      "files": 960,
+      "safe": false,
+      "care": false,
+      "note": "Downloaded packages",
+      "logo": "target",
+      "app": "",
+      "project": null,
+      "top": null,
+      "trash": false,
+      "days": 11,
+      "drive": "/"
+     },
+     {
+      "id": 10,
+      "name": "Homebrew",
+      "path": "/Users/maya/Library/Caches/Homebrew",
+      "bytes": 640000000,
+      "files": 88,
+      "safe": true,
+      "care": false,
+      "note": "Old downloads",
+      "logo": "homebrew",
+      "app": "",
+      "project": null,
+      "top": null,
+      "trash": false,
+      "days": 33,
+      "drive": "/"
+     }
+    ],
+    "bytes": 6950000000
+   },
+   {
+    "id": "xcode",
+    "title": "Xcode and simulators",
+    "about": "Made again by Xcode.",
+    "items": [
+     {
+      "id": 11,
+      "name": "DerivedData",
+      "path": "/Users/maya/Library/Developer/Xcode/DerivedData",
+      "bytes": 5700000000,
+      "files": 61000,
+      "safe": true,
+      "care": false,
+      "note": "Build results",
+      "logo": "xcode",
+      "app": "",
+      "project": null,
+      "top": null,
+      "trash": false,
+      "days": 62,
+      "drive": "/"
+     },
+     {
+      "id": 12,
+      "name": "iOS 17 simulator",
+      "path": "/Library/Developer/CoreSimulator/iOS17",
+      "bytes": 7100000000,
+      "files": 1200,
+      "safe": false,
+      "care": true,
+      "note": "Can be downloaded again",
+      "logo": "xcode",
+      "app": "",
+      "project": null,
+      "top": null,
+      "trash": false,
+      "days": 390,
+      "drive": "/"
+     }
+    ],
+    "bytes": 12800000000
+   }
+  ],
+  "bytes": 29851999999,
+  "safeBytes": 19491999999,
+  "fullDiskAccess": true,
+  "trashLocked": false,
+  "scan": 2,
+  "seconds": 6.4,
+  "stopped": false
+ },
+ "clutter": {
+  "copies": [
+   {
+    "name": "lake sunset (1).mov",
+    "path": "/Users/maya/Downloads/lake sunset (1).mov",
+    "bytes": 1840000000,
+    "days": 97,
+    "folder": false,
+    "keep": "/Users/maya/Movies/lake sunset.mov",
+    "project": false
+   },
+   {
+    "name": "IMG_2041 copy.heic",
+    "path": "/Users/maya/Desktop/IMG_2041 copy.heic",
+    "bytes": 6200000,
+    "days": 61,
+    "folder": false,
+    "keep": "/Users/maya/Pictures/IMG_2041.heic",
+    "project": false
+   },
+   {
+    "name": "guitar take 3 (1).wav",
+    "path": "/Users/maya/Downloads/guitar take 3 (1).wav",
+    "bytes": 212000000,
+    "days": 148,
+    "folder": false,
+    "keep": "/Users/maya/Music/guitar take 3.wav",
+    "project": false
+   },
+   {
+    "name": "city map (2).pdf",
+    "path": "/Users/maya/Downloads/city map (2).pdf",
+    "bytes": 38000000,
+    "days": 205,
+    "folder": false,
+    "keep": "/Users/maya/Documents/city map.pdf",
+    "project": false
+   },
+   {
+    "name": "city map (1).pdf",
+    "path": "/Users/maya/Downloads/city map (1).pdf",
+    "bytes": 38000000,
+    "days": 206,
+    "folder": false,
+    "keep": "/Users/maya/Documents/city map.pdf",
+    "project": false
+   }
+  ],
+  "large": [
+   {
+    "name": "mountain trip 4K.mov",
+    "path": "/Users/maya/Movies/mountain trip 4K.mov",
+    "bytes": 9400000000,
+    "days": 344,
+    "folder": false,
+    "project": false
+   },
+   {
+    "name": "photo library 2023.zip",
+    "path": "/Volumes/Backup/Archive/photo library 2023.zip",
+    "bytes": 7800000000,
+    "days": 611,
+    "folder": false,
+    "project": false
+   },
+   {
+    "name": "lake sunset.mov",
+    "path": "/Users/maya/Movies/lake sunset.mov",
+    "bytes": 1840000000,
+    "days": 98,
+    "folder": false,
+    "project": false
+   },
+   {
+    "name": "piano lessons.mp4",
+    "path": "/Users/maya/Movies/piano lessons.mp4",
+    "bytes": 1200000000,
+    "days": 52,
+    "folder": false,
+    "project": false
+   },
+   {
+    "name": "sound pack.zip",
+    "path": "/Users/maya/Downloads/sound pack.zip",
+    "bytes": 890000000,
+    "days": 133,
+    "folder": false,
+    "project": false
+   },
+   {
+    "name": "poster layers.psd",
+    "path": "/Users/maya/Documents/Posters/poster layers.psd",
+    "bytes": 640000000,
+    "days": 27,
+    "folder": false,
+    "project": false
+   },
+   {
+    "name": "field recording.wav",
+    "path": "/Users/maya/Music/field recording.wav",
+    "bytes": 480000000,
+    "days": 240,
+    "folder": false,
+    "project": false
+   }
+  ],
+  "downloads": [
+   {
+    "name": "sound pack.zip",
+    "path": "/Users/maya/Downloads/sound pack.zip",
+    "bytes": 890000000,
+    "days": 133,
+    "folder": false
+   },
+   {
+    "name": "guitar take 3 (1).wav",
+    "path": "/Users/maya/Downloads/guitar take 3 (1).wav",
+    "bytes": 212000000,
+    "days": 148,
+    "folder": false
+   },
+   {
+    "name": "brochure.pdf",
+    "path": "/Users/maya/Downloads/brochure.pdf",
+    "bytes": 24000000,
+    "days": 301,
+    "folder": false
+   }
+  ],
+  "shots": [
+   {
+    "name": "Screenshot 1.png",
+    "path": "/Users/maya/Desktop/Screenshot 1.png",
+    "bytes": 3000000,
+    "days": 379,
+    "folder": false,
+    "project": false
+   },
+   {
+    "name": "Screenshot 2.png",
+    "path": "/Users/maya/Desktop/Screenshot 2.png",
+    "bytes": 4000000,
+    "days": 358,
+    "folder": false,
+    "project": false
+   },
+   {
+    "name": "Screenshot 3.png",
+    "path": "/Users/maya/Desktop/Screenshot 3.png",
+    "bytes": 5000000,
+    "days": 337,
+    "folder": false,
+    "project": false
+   },
+   {
+    "name": "Screenshot 4.png",
+    "path": "/Users/maya/Desktop/Screenshot 4.png",
+    "bytes": 2000000,
+    "days": 316,
+    "folder": false,
+    "project": false
+   },
+   {
+    "name": "Screenshot 5.png",
+    "path": "/Users/maya/Desktop/Screenshot 5.png",
+    "bytes": 3000000,
+    "days": 295,
+    "folder": false,
+    "project": false
+   },
+   {
+    "name": "Screenshot 6.png",
+    "path": "/Users/maya/Desktop/Screenshot 6.png",
+    "bytes": 4000000,
+    "days": 274,
+    "folder": false,
+    "project": false
+   },
+   {
+    "name": "Screenshot 7.png",
+    "path": "/Users/maya/Desktop/Screenshot 7.png",
+    "bytes": 5000000,
+    "days": 253,
+    "folder": false,
+    "project": false
+   },
+   {
+    "name": "Screenshot 8.png",
+    "path": "/Users/maya/Desktop/Screenshot 8.png",
+    "bytes": 2000000,
+    "days": 232,
+    "folder": false,
+    "project": false
+   },
+   {
+    "name": "Screenshot 9.png",
+    "path": "/Users/maya/Desktop/Screenshot 9.png",
+    "bytes": 3000000,
+    "days": 211,
+    "folder": false,
+    "project": false
+   },
+   {
+    "name": "Screenshot 10.png",
+    "path": "/Users/maya/Desktop/Screenshot 10.png",
+    "bytes": 4000000,
+    "days": 190,
+    "folder": false,
+    "project": false
+   },
+   {
+    "name": "Screenshot 11.png",
+    "path": "/Users/maya/Desktop/Screenshot 11.png",
+    "bytes": 5000000,
+    "days": 169,
+    "folder": false,
+    "project": false
+   },
+   {
+    "name": "Screenshot 12.png",
+    "path": "/Users/maya/Desktop/Screenshot 12.png",
+    "bytes": 2000000,
+    "days": 148,
+    "folder": false,
+    "project": false
+   }
+  ],
+  "stopped": false
+ },
+ "protect": {
+  "guards": [
+   {
+    "name": "Disk lock (FileVault)",
+    "note": "Nobody can read your disk without your password.",
+    "on": true,
+    "pane": "vault"
+   },
+   {
+    "name": "Firewall",
+    "note": "Any program may receive connections from outside.",
+    "on": false,
+    "pane": "wall"
+   },
+   {
+    "name": "App check (Gatekeeper)",
+    "note": "New apps are checked before they first open.",
+    "on": true,
+    "pane": "gate"
+   },
+   {
+    "name": "System lock (SIP)",
+    "note": "Nothing can change macOS itself.",
+    "on": true,
+    "pane": ""
+   },
+   {
+    "name": "Security updates",
+    "note": "Urgent fixes install by themselves.",
+    "on": true,
+    "pane": "updates"
+   },
+   {
+    "name": "macOS updates",
+    "note": "New versions install by themselves.",
+    "on": true,
+    "pane": "updates"
+   }
+  ],
+  "starters": [
+   {
+    "name": "Old Printer Helper",
+    "note": "Its program is gone.",
+    "state": "broken",
+    "path": "/Users/maya/Library/LaunchAgents/Old Printer Helper.plist",
+    "program": "/Applications/Old Printer Helper",
+    "bytes": 1200,
+    "folder": false,
+    "lock": null
+   },
+   {
+    "name": "com.example.sync",
+    "note": "Nobody signed this program.",
+    "state": "unknown",
+    "path": "/Users/maya/Library/LaunchAgents/com.example.sync.plist",
+    "program": "/Applications/com.example.sync",
+    "bytes": 1200,
+    "folder": false,
+    "lock": null
+   },
+   {
+    "name": "backup-photos",
+    "note": "Runs a script on this Mac.",
+    "state": "script",
+    "path": "/Users/maya/Library/LaunchAgents/backup-photos.plist",
+    "program": "/Applications/backup-photos",
+    "bytes": 1200,
+    "folder": false,
+    "lock": null
+   },
+   {
+    "name": "Orbit Mail",
+    "note": "From Orbit Mail GmbH",
+    "state": "known",
+    "path": "/Users/maya/Library/LaunchAgents/Orbit Mail.plist",
+    "program": "/Applications/Orbit Mail",
+    "bytes": 1200,
+    "folder": false,
+    "lock": null
+   }
+  ],
+  "unsigned": [
+   {
+    "name": "Sundial",
+    "path": "/Applications/Sundial.app"
+   }
+  ]
+ },
+ "installed": {
+  "apps": [
+   {
+    "id": "com.example.studionorth",
+    "name": "Studio North.app",
+    "title": "Studio North",
+    "path": "/Applications/Studio North.app",
+    "version": "4.2.1",
+    "bytes": 3100000000,
+    "days": 211,
+    "folder": true,
+    "extra": 0,
+    "with": [
+     {
+      "path": "/Users/maya/Library/Application Support/Studio North",
+      "bytes": 2400000000
+     }
+    ]
+   },
+   {
+    "id": "com.example.pixelloft",
+    "name": "Pixel Loft.app",
+    "title": "Pixel Loft",
+    "path": "/Applications/Pixel Loft.app",
+    "version": "12.0.3",
+    "bytes": 2200000000,
+    "days": 3,
+    "folder": true,
+    "extra": 0,
+    "with": [
+     {
+      "path": "/Users/maya/Library/Application Support/Pixel Loft",
+      "bytes": 1700000000
+     }
+    ]
+   },
+   {
+    "id": "com.example.drumline",
+    "name": "Drumline.app",
+    "title": "Drumline",
+    "path": "/Applications/Drumline.app",
+    "version": "2.8",
+    "bytes": 1400000000,
+    "days": 402,
+    "folder": true,
+    "extra": 0,
+    "with": [
+     {
+      "path": "/Users/maya/Library/Application Support/Drumline",
+      "bytes": 920000000
+     }
+    ]
+   },
+   {
+    "id": "com.example.fernwehmaps",
+    "name": "Fernweh Maps.app",
+    "title": "Fernweh Maps",
+    "path": "/Applications/Fernweh Maps.app",
+    "version": "7.1",
+    "bytes": 860000000,
+    "days": 19,
+    "folder": true,
+    "extra": 0,
+    "with": [
+     {
+      "path": "/Users/maya/Library/Application Support/Fernweh Maps",
+      "bytes": 610000000
+     }
+    ]
+   },
+   {
+    "id": "com.example.orbitmail",
+    "name": "Orbit Mail.app",
+    "title": "Orbit Mail",
+    "path": "/Applications/Orbit Mail.app",
+    "version": "5.5.2",
+    "bytes": 420000000,
+    "days": 0,
+    "folder": true,
+    "extra": 0,
+    "with": [
+     {
+      "path": "/Users/maya/Library/Application Support/Orbit Mail",
+      "bytes": 980000000
+     }
+    ]
+   },
+   {
+    "id": "com.example.paperkite",
+    "name": "Paperkite.app",
+    "title": "Paperkite",
+    "path": "/Applications/Paperkite.app",
+    "version": "1.9.4",
+    "bytes": 510000000,
+    "days": 0,
+    "folder": true,
+    "extra": 0,
+    "with": [
+     {
+      "path": "/Users/maya/Library/Application Support/Paperkite",
+      "bytes": 330000000
+     }
+    ]
+   },
+   {
+    "id": "com.example.tidepool",
+    "name": "Tidepool.app",
+    "title": "Tidepool",
+    "path": "/Applications/Tidepool.app",
+    "version": "3.0",
+    "bytes": 380000000,
+    "days": 268,
+    "folder": true,
+    "extra": 0,
+    "with": [
+     {
+      "path": "/Users/maya/Library/Application Support/Tidepool",
+      "bytes": 290000000
+     }
+    ]
+   },
+   {
+    "id": "com.example.lumennotes",
+    "name": "Lumen Notes.app",
+    "title": "Lumen Notes",
+    "path": "/Applications/Lumen Notes.app",
+    "version": "6.3",
+    "bytes": 290000000,
+    "days": 1,
+    "folder": true,
+    "extra": 0,
+    "with": [
+     {
+      "path": "/Users/maya/Library/Application Support/Lumen Notes",
+      "bytes": 240000000
+     }
+    ]
+   },
+   {
+    "id": "com.example.harbor",
+    "name": "Harbor.app",
+    "title": "Harbor",
+    "path": "/Applications/Harbor.app",
+    "version": "2.2.6",
+    "bytes": 210000000,
+    "days": 44,
+    "folder": true,
+    "extra": 0,
+    "with": [
+     {
+      "path": "/Users/maya/Library/Application Support/Harbor",
+      "bytes": 80000000
+     }
+    ]
+   },
+   {
+    "id": "com.example.sundial",
+    "name": "Sundial.app",
+    "title": "Sundial",
+    "path": "/Applications/Sundial.app",
+    "version": "1.4",
+    "bytes": 120000000,
+    "days": 8,
+    "folder": true,
+    "extra": 0,
+    "with": [
+     {
+      "path": "/Users/maya/Library/Application Support/Sundial",
+      "bytes": 30000000
+     }
+    ]
+   }
+  ],
+  "lost": [
+   {
+    "name": "com.example.oldchat",
+    "path": "/Users/maya/Library/Containers/com.example.oldchat",
+    "bytes": 742000000,
+    "note": "Containers",
+    "folder": true
+   },
+   {
+    "name": "Sketchpad 2",
+    "path": "/Users/maya/Library/Application Support/Sketchpad 2",
+    "bytes": 318000000,
+    "note": "Application Support",
+    "folder": true
+   },
+   {
+    "name": "com.example.gamehub",
+    "path": "/Users/maya/Library/Caches/com.example.gamehub",
+    "bytes": 96000000,
+    "note": "Caches",
+    "folder": true
+   }
+  ]
+ },
+ "dev": {
+  "count": 23,
+  "online": false,
+  "servers": [
+   {
+    "name": "Node",
+    "app": "/usr/local/bin/node",
+    "path": "/usr/local/bin/node",
+    "folder": "/Users/maya/Code/garden-planner",
+    "pid": 4121,
+    "ports": [
+     3000
+    ],
+    "open": true
+   },
+   {
+    "name": "Python",
+    "app": "/usr/bin/python3",
+    "path": "/usr/bin/python3",
+    "folder": "/Users/maya/Code/weather-notebook",
+    "pid": 5310,
+    "ports": [
+     8888
+    ],
+    "open": false
+   }
+  ],
+  "projects": [
+   {
+    "name": "tiny-raytracer",
+    "path": "/Users/maya/Code/tiny-raytracer",
+    "remote": false,
+    "ahead": 0,
+    "changed": 6,
+    "stashed": 0,
+    "days": 131
+   },
+   {
+    "name": "garden-planner",
+    "path": "/Users/maya/Code/garden-planner",
+    "remote": true,
+    "ahead": 4,
+    "changed": 12,
+    "stashed": 1,
+    "days": 236
+   },
+   {
+    "name": "recipe-box",
+    "path": "/Users/maya/Code/recipe-box",
+    "remote": true,
+    "ahead": 1,
+    "changed": 0,
+    "stashed": 0,
+    "days": 318
+   },
+   {
+    "name": "weather-notebook",
+    "path": "/Users/maya/Code/weather-notebook",
+    "remote": true,
+    "ahead": 0,
+    "changed": 3,
+    "stashed": 0,
+    "days": 74
+   }
+  ],
+  "versions": [
+   {
+    "title": "Rust 1.94",
+    "logo": "target",
+    "name": "Rust 1.94",
+    "path": "/Users/maya/.rustup/toolchains/1.94",
+    "bytes": 1310000000,
+    "folder": true,
+    "lock": "the newest"
+   },
+   {
+    "title": "Rust 1.81",
+    "logo": "target",
+    "name": "Rust 1.81",
+    "path": "/Users/maya/.rustup/toolchains/1.81",
+    "bytes": 1220000000,
+    "folder": true,
+    "lock": null
+   },
+   {
+    "title": "Node 24",
+    "logo": "node_modules",
+    "name": "Node 24",
+    "path": "/Users/maya/.nvm/versions/node/v24",
+    "bytes": 190000000,
+    "folder": true,
+    "lock": "the newest"
+   },
+   {
+    "title": "Node 18",
+    "logo": "node_modules",
+    "name": "Node 18",
+    "path": "/Users/maya/.nvm/versions/node/v18",
+    "bytes": 170000000,
+    "folder": true,
+    "lock": null
+   },
+   {
+    "title": "Python 3.10",
+    "logo": "python",
+    "name": "Python 3.10",
+    "path": "/Users/maya/.pyenv/versions/3.10",
+    "bytes": 340000000,
+    "folder": true,
+    "lock": null
+   }
+  ]
+ },
+ "servers": [
+  {
+   "name": "Node",
+   "app": "/usr/local/bin/node",
+   "path": "/usr/local/bin/node",
+   "folder": "/Users/maya/Code/garden-planner",
+   "pid": 4121,
+   "ports": [
+    3000
+   ],
+   "open": true
+  },
+  {
+   "name": "Python",
+   "app": "/usr/bin/python3",
+   "path": "/usr/bin/python3",
+   "folder": "/Users/maya/Code/weather-notebook",
+   "pid": 5310,
+   "ports": [
+    8888
+   ],
+   "open": false
+  }
+ ],
+ "online": {
+  "asked": 1842,
+  "error": null,
+  "problems": [
+   {
+    "name": "garden-planner",
+    "path": "/Users/maya/Code/garden-planner",
+    "hits": [
+     {
+      "name": "example-parser",
+      "version": "2.1.0"
+     },
+     {
+      "name": "demo-router",
+      "version": "0.9.4"
+     }
+    ]
+   }
+  ],
+  "brew": [
+   {
+    "name": "example-tool",
+    "old": "7.1.0",
+    "new": "8.0.1"
+   },
+   {
+    "name": "demo-cli",
+    "old": "2.60.0",
+    "new": "2.63.2"
+   }
+  ],
+  "npm": [
+   {
+    "name": "example-cli",
+    "old": "5.4.0",
+    "new": "5.9.1"
+   }
+  ]
+ },
+ "space": {
+  "path": "/Users/maya",
+  "home": "/Users/maya",
+  "root": "/Users/maya",
+  "bytes": 228200000000,
+  "items": [
+   {
+    "name": "Movies",
+    "path": "/Users/maya/Movies",
+    "bytes": 61400000000,
+    "files": 412,
+    "folder": true,
+    "open": false,
+    "lock": null
+   },
+   {
+    "name": "Pictures",
+    "path": "/Users/maya/Pictures",
+    "bytes": 48200000000,
+    "files": 18230,
+    "folder": true,
+    "open": false,
+    "lock": null
+   },
+   {
+    "name": "Library",
+    "path": "/Users/maya/Library",
+    "bytes": 37900000000,
+    "files": 402110,
+    "folder": true,
+    "open": false,
+    "lock": "macOS and your apps need it"
+   },
+   {
+    "name": "Code",
+    "path": "/Users/maya/Code",
+    "bytes": 29600000000,
+    "files": 611040,
+    "folder": true,
+    "open": false,
+    "lock": null
+   },
+   {
+    "name": "Music",
+    "path": "/Users/maya/Music",
+    "bytes": 18300000000,
+    "files": 2210,
+    "folder": true,
+    "open": false,
+    "lock": null
+   },
+   {
+    "name": "Documents",
+    "path": "/Users/maya/Documents",
+    "bytes": 12700000000,
+    "files": 5120,
+    "folder": true,
+    "open": false,
+    "lock": null
+   },
+   {
+    "name": "Downloads",
+    "path": "/Users/maya/Downloads",
+    "bytes": 9800000000,
+    "files": 640,
+    "folder": true,
+    "open": false,
+    "lock": null
+   },
+   {
+    "name": ".gradle",
+    "path": "/Users/maya/.gradle",
+    "bytes": 3400000000,
+    "files": 40900,
+    "folder": true,
+    "open": false,
+    "lock": null
+   },
+   {
+    "name": ".rustup",
+    "path": "/Users/maya/.rustup",
+    "bytes": 2900000000,
+    "files": 41200,
+    "folder": true,
+    "open": false,
+    "lock": null
+   },
+   {
+    "name": ".npm",
+    "path": "/Users/maya/.npm",
+    "bytes": 2400000000,
+    "files": 90120,
+    "folder": true,
+    "open": false,
+    "lock": null
+   },
+   {
+    "name": "Desktop",
+    "path": "/Users/maya/Desktop",
+    "bytes": 1600000000,
+    "files": 88,
+    "folder": true,
+    "open": false,
+    "lock": null
+   }
+  ],
+  "more": 0,
+  "done": true,
+  "seen": 228200000000,
+  "files": 1212000,
+  "reading": false
+ },
+ "icons": {
+  "/Applications/Studio North.app": [
+   "Studio North",
+   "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"
+  ],
+  "/Applications/Pixel Loft.app": [
+   "Pixel Loft",
+   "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"
+  ],
+  "/Applications/Drumline.app": [
+   "Drumline",
+   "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"
+  ],
+  "/Applications/Fernweh Maps.app": [
+   "Fernweh Maps",
+   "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"
+  ],
+  "/Applications/Orbit Mail.app": [
+   "Orbit Mail",
+   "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"
+  ],
+  "/Applications/Paperkite.app": [
+   "Paperkite",
+   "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"
+  ],
+  "/Applications/Tidepool.app": [
+   "Tidepool",
+   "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"
+  ],
+  "/Applications/Lumen Notes.app": [
+   "Lumen Notes",
+   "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"
+  ],
+  "/Applications/Harbor.app": [
+   "Harbor",
+   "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"
+  ],
+  "/Applications/Sundial.app": [
+   "Sundial",
+   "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"
+  ]
+ }
+}

@@ -419,10 +419,10 @@ mod tests {
         assert!(same(&a, &b) && !same(&a, &c));
 
         *STAYS.lock().unwrap() = vec![(b.clone(), a.clone())];
-        assert_eq!(copy_problem(&b, &[b.clone()]), None);
+        assert_eq!(copy_problem(&b, std::slice::from_ref(&b)), None);
         assert!(copy_problem(&b, &[a.clone(), b.clone()]).is_some());
         std::fs::write(&a, "changed").unwrap();
-        assert!(copy_problem(&b, &[b.clone()]).is_some());
+        assert!(copy_problem(&b, std::slice::from_ref(&b)).is_some());
     }
 
     #[test]

@@ -203,7 +203,15 @@ pub fn picture(to: &str, word: &str) {
     let mtm = MainThreadMarker::new().unwrap();
     let _app = NSApplication::sharedApplication(mtm);
     let v = view(mtm, word, Box::new(|| {}));
-    let rep = v.bitmapImageRepForCachingDisplayInRect(v.bounds()).unwrap();
+    let side = SIDE as isize * 2;
+    let rep = unsafe {
+        NSBitmapImageRep::initWithBitmapDataPlanes_pixelsWide_pixelsHigh_bitsPerSample_samplesPerPixel_hasAlpha_isPlanar_colorSpaceName_bytesPerRow_bitsPerPixel(
+            NSBitmapImageRep::alloc(), std::ptr::null_mut(), side, side,
+            8, 4, true, false, NSDeviceRGBColorSpace, 0, 0,
+        )
+    }
+    .unwrap();
+    rep.setSize(v.bounds().size);
     v.cacheDisplayInRect_toBitmapImageRep(v.bounds(), &rep);
     let png = unsafe {
         rep.representationUsingType_properties(NSBitmapImageFileType::PNG, &NSDictionary::new())

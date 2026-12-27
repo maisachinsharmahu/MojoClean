@@ -222,6 +222,18 @@ fn paths(v: &Value) -> Vec<PathBuf> {
 }
 
 fn command(v: &Value) -> Value {
+    #[cfg(debug_assertions)]
+    if crate::demo::on() {
+        if v["cmd"] == "watch" {
+            watch(v["on"] == true);
+            return Value::Null;
+        }
+        let scan = v["cmd"] == "scan";
+        SCANNING.fetch_or(scan, Relaxed);
+        let answer = crate::demo::answer(v);
+        SCANNING.fetch_and(!scan, Relaxed);
+        return answer;
+    }
     let path = || PathBuf::from(v["path"].as_str().unwrap_or_default());
     match v["cmd"].as_str().unwrap_or_default() {
         "health" => {
@@ -572,10 +584,15 @@ fn test_shots(window: &NSWindow) -> bool {
                     };
                     let _ = std::fs::write(&file, png.unwrap().to_vec());
                 });
+                // Twice the window's width, so the pictures are sharp everywhere.
+                let sharp = unsafe {
+                    objc2_web_kit::WKSnapshotConfiguration::new(MainThreadMarker::new().unwrap())
+                };
+                unsafe { sharp.setSnapshotWidth(Some(&NSNumber::new_f64(2480.))) };
                 WEB.with_borrow(|w| unsafe {
                     w.as_ref()
                         .unwrap()
-                        .takeSnapshotWithConfiguration_completionHandler(None, &save)
+                        .takeSnapshotWithConfiguration_completionHandler(Some(&sharp), &save)
                 });
             });
             std::thread::sleep(Duration::from_millis(700));

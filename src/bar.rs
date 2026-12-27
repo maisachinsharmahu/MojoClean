@@ -2,6 +2,8 @@
 //! by AppKit alone, holds no web page, and reads nothing until it is clicked.
 //! The big window is a second process that gives everything back when closed.
 
+#[cfg(debug_assertions)]
+use crate::demo;
 use crate::sense::{self, About, Heat, Memory, Speed};
 use crate::{home, mac, procs, settings};
 use block2::RcBlock;
@@ -1993,6 +1995,71 @@ fn network_page(pen: &mut Pen, all: NSRect, now: &Now) {
     pen.button(text, rect(PAD, y, INNER, 43.), true, c);
 }
 
+/// Readings of the invented Mac, for pictures that can be shared.
+#[cfg(debug_assertions)]
+fn invented(s: &mut State) {
+    let d = &demo::data()["health"];
+    let wave = |n: usize, k: f64| ((n as f64 * k).sin() + 1.) / 2.;
+    for n in 0..PAST {
+        take_in(
+            s,
+            Now {
+                drives: vec![
+                    (
+                        "Macintosh HD".into(),
+                        "/".into(),
+                        494_000_000_000,
+                        112_000_000_000,
+                    ),
+                    (
+                        "Backup".into(),
+                        "/Volumes/Backup".into(),
+                        1_000_000_000_000,
+                        418_000_000_000,
+                    ),
+                ],
+                memory: Memory {
+                    total: 17_179_869_184,
+                    apps: 6_900_000_000,
+                    wired: 2_100_000_000,
+                    squeezed: 1_200_000_000,
+                },
+                memory_left: 41,
+                swap: 1_100_000_000,
+                cpu: 0.12 + 0.22 * wave(n, 0.31) * wave(n, 0.07),
+                cores: (0..10).map(|c| 0.08 + 0.6 * wave(c * 3 + n, 0.9)).collect(),
+                chip_heat: Some(46.),
+                disk_heat: Some(34.),
+                apps: d["apps"].as_array().cloned().unwrap_or_default(),
+                net: Some(("en0".into(), "192.0.2.24".into())),
+                down: 2_400_000. * wave(n, 0.23),
+                up: 380_000. * wave(n, 0.41),
+                awake: 93_600,
+            },
+        );
+    }
+    s.about = Some(About {
+        model: "MacBook Air".into(),
+        chip: "Apple M4".into(),
+        devices: vec![],
+        ports: vec![("en0".into(), "Wi-Fi".into())],
+        disk_ok: Some(true),
+    });
+    let gb = |n: f64| (n * 1e9) as u64;
+    s.top = Some((
+        "/".into(),
+        [
+            ("Movies", 61.4),
+            ("Pictures", 48.2),
+            ("Library", 37.9),
+            ("Code", 29.6),
+            ("Music", 18.3),
+        ]
+        .map(|(name, n)| (name.to_string(), gb(n)))
+        .to_vec(),
+    ));
+}
+
 /// Development only: saves every panel as a picture, twice as large.
 #[cfg(debug_assertions)]
 pub fn picture(dir: &str) {
@@ -2001,11 +2068,15 @@ pub fn picture(dir: &str) {
     let mut r = Reader::new();
     let h = height(procs::drives().len());
     STATE.with_borrow_mut(|s| {
-        for _ in 0..12 {
-            take_in(s, r.read(Duration::from_millis(300)));
+        if demo::on() {
+            invented(s);
+        } else {
+            for _ in 0..12 {
+                take_in(s, r.read(Duration::from_millis(300)));
+            }
+            s.about = Some(sense::about());
+            s.top = Some(("/".into(), biggest("/")));
         }
-        s.about = Some(sense::about());
-        s.top = Some(("/".into(), biggest("/")));
         s.speed = Some(Some(Speed {
             down: 212.,
             up: 96.,
