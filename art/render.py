@@ -386,7 +386,7 @@ def mac():
     box((0, .12, -.72), (.56, .06, .62), metal, .03, (-.16, 0, 0))
     box((0, .0, -1.02), (1.0, .6, .05), metal, .024)
     group_turn((0, 0, -.42))
-    halo = ramp(material('#ffffff', .2, 0), ['#ff5a1f', '#ff7a1a', '#ff8a1f'], glow=.55)
+    halo = ramp(material('#ffffff', .2, 0), ['#ffffff', '#fff1d6', '#ffffff'], glow=.6)
     bpy.ops.mesh.primitive_torus_add(major_radius=1.72, minor_radius=.016, major_segments=240, minor_segments=20, location=(0, 0, .12), rotation=(.2, -.2, 0))
     finish(halo)
 
