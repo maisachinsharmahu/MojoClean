@@ -176,6 +176,62 @@ pub struct Health {
     pub cores: u32,
 }
 
+pub struct Drive {
+    pub name: String,
+    pub mount: String,
+    pub total: u64,
+    pub free: u64,
+}
+
+/// The Mac's own disk first, then every other disk that can be written to.
+/// Uses what macOS already knows, so a sleeping network disk cannot block it.
+pub fn drives() -> Vec<Drive> {
+    let mut list: Vec<libc::statfs> = vec![unsafe { zeroed() }; 64];
+    let bytes = std::mem::size_of_val(&list[..]) as i32;
+    let n = unsafe { libc::getfsstat(list.as_mut_ptr(), bytes, libc::MNT_NOWAIT) };
+    list.truncate(n.max(0) as usize);
+    let own = std::fs::read_dir("/Volumes")
+        .into_iter()
+        .flatten()
+        .flatten()
+        .find(|e| std::fs::read_link(e.path()).is_ok_and(|to| to.as_os_str() == "/"))
+        .map_or("Macintosh HD".into(), |e| {
+            e.file_name().to_string_lossy().into_owned()
+        });
+    let mut out = Vec::new();
+    for fs in &list {
+        let mount = unsafe { std::ffi::CStr::from_ptr(fs.f_mntonname.as_ptr()) }.to_string_lossy();
+        let is_own = mount == "/System/Volumes/Data";
+        let flags = fs.f_flags as i32;
+        let usable = flags & libc::MNT_LOCAL != 0
+            && flags & (libc::MNT_RDONLY | libc::MNT_DONTBROWSE) == 0
+            && mount.starts_with("/Volumes/");
+        if !is_own && !usable {
+            continue;
+        }
+        let drive = Drive {
+            name: if is_own {
+                own.clone()
+            } else {
+                mount["/Volumes/".len()..].into()
+            },
+            mount: if is_own { "/".into() } else { mount.into() },
+            total: fs.f_blocks * fs.f_bsize as u64,
+            free: fs.f_bavail * fs.f_bsize as u64,
+        };
+        out.insert(if is_own { 0 } else { out.len() }, drive);
+    }
+    out
+}
+
+/// The mount point of the disk that holds this path.
+pub fn drive_of<'a>(drives: &'a [Drive], path: &std::path::Path) -> &'a str {
+    drives
+        .iter()
+        .find(|d| d.mount != "/" && path.starts_with(&d.mount))
+        .map_or("/", |d| &d.mount)
+}
+
 /// Cheap enough to call every minute all day.
 pub fn health() -> Health {
     let swap: Option<libc::xsw_usage> = sysctl(c"vm.swapusage");
@@ -225,6 +281,9 @@ impl Health {
             "memoryTotal": self.memory_total, "memoryFree": self.memory_free_percent,
             "swapUsed": self.swap_used, "diskTotal": self.disk_total, "diskFree": self.disk_free,
             "cpu": cpu_percent(), "cores": self.cores,
+            "drives": drives().iter().map(|d| json!({
+                "name": d.name, "id": d.mount, "total": d.total, "free": d.free,
+            })).collect::<Vec<_>>(),
         })
     }
 }
@@ -252,6 +311,24 @@ mod tests {
         assert!(r.has("BraveSoftware") && r.has("com.app.helper") && r.has("Code"));
         assert!(!r.has("Slack") && !r.has("com.apple.mail"));
         assert!(r.uses(Path::new("/h/.cache/uv")) && !r.uses(Path::new("/h/.cache/uvx")));
+    }
+
+    #[test]
+    fn own_disk_comes_first_and_paths_find_their_disk() {
+        let mut d = drives();
+        assert_eq!(d[0].mount, "/");
+        assert!(d[0].total > d[0].free && d[0].free > 0);
+        d.push(Drive {
+            name: "Test".into(),
+            mount: "/Volumes/Test disk".into(),
+            total: 2,
+            free: 1,
+        });
+        let of = |p: &str| drive_of(&d, std::path::Path::new(p)).to_string();
+        assert_eq!(of("/Volumes/Test disk/a/b"), "/Volumes/Test disk");
+        assert_eq!(of("/Volumes/Test disk 2/a"), "/");
+        assert_eq!(of("/Users/me"), "/");
+        assert_eq!(of(""), "/");
     }
 
     #[test]

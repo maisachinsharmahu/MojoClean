@@ -34,6 +34,8 @@ pub struct Item {
     /// The app that must be closed before this may be removed.
     pub app: String,
     pub size: Size,
+    /// Newest sign of use, in seconds since 1970. Zero when nobody knows.
+    pub used: i64,
 }
 
 pub struct Group {
@@ -68,6 +70,7 @@ impl Group {
             note: note.into(),
             app: String::new(),
             size: Size::default(),
+            used: 0,
         });
     }
     /// Adds a folder only if it is there.
@@ -133,9 +136,23 @@ pub fn scan(
     // Finding projects takes seconds, so everything else is measured meanwhile.
     let mut groups: Vec<Group> = std::thread::scope(|s| {
         let slow = s.spawn(|| {
-            let g = vec![projects(extra_roots, stop)];
+            let g = projects(extra_roots, stop);
             timing("projects found");
-            measure(g)
+            let homes: Vec<PathBuf> = g
+                .items
+                .iter()
+                .map(|i| i.path.parent().unwrap_or(&i.path).to_path_buf())
+                .collect();
+            let ages = s.spawn(move || {
+                let ages = last_worked_on(&homes, stop);
+                timing("project ages");
+                ages
+            });
+            let mut done = measure(vec![g]);
+            for (i, used) in done[0].items.iter_mut().zip(ages.join().unwrap()) {
+                i.used = used.max(i.size.newest);
+            }
+            done
         });
         let sims = s.spawn(|| measure(vec![xcode()]));
         let mut all = measure(vec![
@@ -155,6 +172,9 @@ pub fn scan(
     timing("measured");
     for g in &mut groups {
         g.items.retain(|i| i.size.bytes >= 100_000);
+        for i in &mut g.items {
+            i.used = i.used.max(i.size.newest);
+        }
         g.items.sort_by_key(|i| std::cmp::Reverse(i.size.bytes));
     }
     groups.retain(|g| !g.items.is_empty());
@@ -320,6 +340,7 @@ fn push_sized(
             files: 0,
             newest: 0,
         },
+        used: 0,
     });
 }
 
@@ -672,18 +693,12 @@ fn projects(extra: &[PathBuf], stop: &AtomicBool) -> Group {
     });
     for (path, kind, note) in found.into_inner().unwrap() {
         let project = path.parent().unwrap_or(&path);
-        let days = (now() - last_worked_on(project)) / 86_400;
-        let age = match days {
-            0 => "Worked on today.".into(),
-            1..=1 => "Last worked on yesterday.".into(),
-            _ => format!("Last worked on {days} days ago."),
-        };
         g.add(
             format!("{} · {kind}", name_of(project)),
             path.clone(),
             Action::Delete,
             false,
-            &format!("{age} {note}"),
+            note,
         );
     }
     g
@@ -749,21 +764,75 @@ fn look(
     }
 }
 
-/// Newest change among the project's own files, one level down.
-fn last_worked_on(project: &Path) -> i64 {
-    children(project)
+/// Newest change among each project's own files, however deep. Installed
+/// packages do not count. Stops early at projects that are clearly in use.
+fn last_worked_on(projects: &[PathBuf], stop: &AtomicBool) -> Vec<i64> {
+    use std::sync::atomic::{AtomicI64, AtomicUsize, Ordering::Relaxed};
+    // Several leftovers often belong to one project.
+    let mut unique: Vec<&PathBuf> = projects.iter().collect();
+    unique.sort();
+    unique.dedup();
+    let ages: Vec<AtomicI64> = unique.iter().map(|_| AtomicI64::new(0)).collect();
+    let next = AtomicUsize::new(0);
+    std::thread::scope(|s| {
+        for _ in 0..4 {
+            s.spawn(|| {
+                let mut buf = Vec::new();
+                while let Some(p) = unique.get(next.fetch_add(1, Relaxed)) {
+                    let i = unique.binary_search(p).unwrap();
+                    ages[i].store(newest_own_file(p, &mut buf, stop), Relaxed);
+                }
+            });
+        }
+    });
+    projects
         .iter()
-        .filter(|p| !BUILD_DIRS.iter().any(|b| p.ends_with(b.0)))
-        .filter_map(|p| p.symlink_metadata().ok())
-        .map(|m| m.mtime())
-        .max()
-        .unwrap_or(0)
+        .map(|p| ages[unique.binary_search(&p).unwrap()].load(Relaxed))
+        .collect()
+}
+
+fn newest_own_file(project: &Path, buf: &mut Vec<u64>, stop: &AtomicBool) -> i64 {
+    let today = now() - 86_400;
+    // Commits, but not .git/index: editors touch that without any work done.
+    let mut newest = project
+        .join(".git/logs/HEAD")
+        .metadata()
+        .map_or(0, |m| m.mtime());
+    let mut todo = vec![project.to_path_buf()];
+    while let Some(dir) = todo.pop() {
+        if newest > today || stop.load(std::sync::atomic::Ordering::Relaxed) {
+            break;
+        }
+        let (mut here, mut deeper, mut python) = (0, Vec::new(), false);
+        crate::bulk::read(&dir, buf, |e| {
+            let name = e.name.to_string_lossy();
+            if !e.is_dir {
+                python |= name == "pyvenv.cfg";
+                if name != ".DS_Store" {
+                    here = here.max(e.modified);
+                }
+            } else if !e.is_mount
+                && !name.starts_with('.')
+                && !["node_modules", "target", "Pods"].contains(&&*name)
+            {
+                deeper.push(dir.join(e.name));
+            }
+        });
+        // A Python environment is installed, not written.
+        if !python || dir == project {
+            newest = newest.max(here);
+            todo.append(&mut deeper);
+        }
+    }
+    newest
 }
 
 /// For the window. Items are referred to by number, never by path, so the page
 /// can only ask for things this scan found.
 pub fn to_json(groups: &[Group]) -> Value {
     let mut id = 0;
+    let drives = procs::drives();
+    let days = |i: &Item| (i.used > 1_000_000_000).then(|| (now() - i.used).max(0) / 86_400);
     let list: Vec<Value> = groups
         .iter()
         .map(|g| {
@@ -775,7 +844,8 @@ pub fn to_json(groups: &[Group]) -> Value {
                     json!({
                         "id": id - 1, "name": i.name, "path": i.path, "bytes": i.size.bytes,
                         "files": i.size.files, "safe": i.safe, "note": i.note,
-                        "trash": i.action == Action::Trash,
+                        "trash": i.action == Action::Trash, "days": days(i),
+                        "drive": procs::drive_of(&drives, &i.path),
                     })
                 })
                 .collect();
@@ -796,6 +866,28 @@ pub fn to_json(groups: &[Group]) -> Value {
 mod tests {
     use super::*;
     use crate::testdir::TestDir;
+
+    #[test]
+    fn project_age_looks_deep_but_not_into_packages() {
+        let t = TestDir::new("ages");
+        let days_old = |file: &str, days: u64| {
+            t.file(file, 10);
+            let when = SystemTime::now() - std::time::Duration::from_secs(days * 86_400);
+            let f = std::fs::File::options().write(true).open(t.path(file));
+            f.unwrap().set_modified(when).unwrap();
+        };
+        days_old("old/package.json", 900);
+        days_old("old/src/deep/er/app.js", 800);
+        days_old("old/node_modules/x/new.js", 0);
+        days_old("old/env/pyvenv.cfg", 0);
+        days_old("old/.DS_Store", 0);
+        days_old("busy/package.json", 900);
+        days_old("busy/src/deep/er/app.js", 3);
+        let (old, busy) = (t.path("old"), t.path("busy"));
+        let ages = last_worked_on(&[old.clone(), busy, old], &AtomicBool::new(false));
+        let days: Vec<i64> = ages.iter().map(|a| (now() - a) / 86_400).collect();
+        assert_eq!(days, [800, 3, 800]);
+    }
 
     #[test]
     fn finds_only_proven_build_folders() {
