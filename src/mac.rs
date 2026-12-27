@@ -53,6 +53,16 @@ fn find_app(id: &str) -> Option<PathBuf> {
 pub fn app(id: &str) -> Option<(String, String)> {
     autoreleasepool(|_| {
         let path = find_app(id)?;
+        // Helpers without a picture of their own would show a blank page.
+        let has_icon = std::fs::read_dir(path.join("Contents/Resources")).is_ok_and(|files| {
+            files.flatten().any(|f| {
+                let name = f.file_name().to_string_lossy().to_lowercase();
+                name.ends_with(".icns") || name == "assets.car"
+            })
+        });
+        if !has_icon {
+            return None;
+        }
         let icon = NSWorkspace::sharedWorkspace()
             .iconForFile(&NSString::from_str(&path.to_string_lossy()));
         let side = 72;
