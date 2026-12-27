@@ -40,7 +40,24 @@ fn page() -> Retained<NSString> {
             format!("'{name}':'data:image/png;base64,{text}',")
         })
         .collect();
-    NSString::from_str(&PAGE.replace("/*ART*/", &art))
+    let theme = std::fs::read_to_string(theme_file()).unwrap_or_default();
+    NSString::from_str(
+        &PAGE
+            .replace("/*THEME*/", &plain(&theme))
+            .replace("/*ART*/", &art),
+    )
+}
+
+fn theme_file() -> PathBuf {
+    home().join("Library/Application Support/MojoClean/theme")
+}
+
+/// A theme name is only small letters, so it can never break the page.
+fn plain(name: &str) -> String {
+    name.chars()
+        .filter(char::is_ascii_lowercase)
+        .take(20)
+        .collect()
 }
 
 thread_local! {
@@ -110,6 +127,13 @@ fn command(v: &Value) -> Value {
             Value::Null
         }
         "clean" => clean(v),
+        "theme" => {
+            let file = theme_file();
+            let name = plain(v["name"].as_str().unwrap_or_default());
+            let saved = std::fs::create_dir_all(file.parent().unwrap())
+                .and_then(|()| std::fs::write(&file, name));
+            json!(saved.is_ok())
+        }
         "quit" => json!(mac::quit(&path())),
         "reveal" => {
             let _ = std::process::Command::new("/usr/bin/open")

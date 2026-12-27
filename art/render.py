@@ -78,7 +78,7 @@ def lamp(at, size, power, color='#ffffff', aim=(0, 0, 0)):
 
 
 def mojo(mood='happy'):
-    body = material('#ff7fb0', .22, 1, soft=.25, second='#8a4dff')
+    body = material('#ff8a34', .2, 1, soft=.2)
     white, black = material('#ffffff', .1), material('#160b2e', .04)
     b = ball((0, 0, 0), (1.12, 1, 1.02), body)
     for v in b.data.vertices:  # a heavy, cuddly bottom
@@ -98,7 +98,7 @@ def mojo(mood='happy'):
             ball((s * .36, -.86, .2), (.215, .12, .275), black, (.12, 0, s * .36))
             ball((s * .36 - .055 + look, -.985, .31), (.07, .035, .085), white, (0, 0, s * .3))
             ball((s * .36 + .06 + look, -.985, .1), .03, white)
-        ball((s * .69, -.71, -.07), (.15, .05, .085), material('#ff4f8f', .5, 0), (0, 0, s * .75))
+        ball((s * .69, -.71, -.07), (.15, .05, .085), material('#ff5a4a', .5, 0), (0, 0, s * .75))
         ball((s * (1.12 if up else 1.13), -.24, .42 if up else -.3), (.2, .19, .31), body, (0, s * (.75 if up else -.55), 0))
         ball((s * .46, -.4, -.94), (.33, .4, .19), body)
     if up:
@@ -225,13 +225,13 @@ else:
     {'cleanup': cleanup, 'performance': performance, 'space': space, 'apps': apps, 'clutter': clutter, 'protection': protection}[name]()
 
 lamp((-3.2, -3.6, 4.4), 3, 420)
-lamp((4, -2.4, 1.2), 2.4, 170, '#ff9ed0')
-lamp((0, 4, 2.6), 4, 520, '#9f7bff')
-lamp((0, -2.5, -3.6), 3, 70, '#5fd8ff')
+lamp((4, -2.4, 1.2), 2.4, 170, '#fff0dc')
+lamp((0, 4, 2.6), 4, 380, '#ffffff')
+lamp((0, -2.5, -3.6), 3, 60, '#ffe9d0')
 world = bpy.data.worlds.new('w')
 scene.world = world
 world.use_nodes = True
-world.node_tree.nodes['Background'].inputs[0].default_value = rgb('#c9b8ff')
+world.node_tree.nodes['Background'].inputs[0].default_value = rgb('#fff6ea')
 world.node_tree.nodes['Background'].inputs[1].default_value = .45
 
 cam = bpy.data.cameras.new('cam')
