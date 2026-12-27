@@ -25,7 +25,7 @@
 
 **No account. No tracking. No subscription.**
 
-<p align="center"><img src="docs/images/result.webp" alt="Smart Scan result with five cards" width="88%"></p>
+<p align="center"><img src="docs/images/poster-result.webp" alt="Smart Scan result with five cards" width="100%"></p>
 
 | 4.7 MB | 11 MB | 0.3 s | 0 |
 |:---:|:---:|:---:|:---:|
@@ -48,13 +48,13 @@ Five checks in one click: junk, protection, speed, apps and copies. Each card sh
 
 It is made for **every day**. Build folders and package downloads are left out on purpose, because clearing them would only make tomorrow's work slower. They have their own page.
 
-<p align="center"><img src="docs/images/scanning.webp" alt="Smart Scan at work, with the file being read inside the card" width="80%"></p>
+<p align="center"><img src="docs/images/poster-scanning.webp" alt="Smart Scan at work, with the file being read inside the card" width="100%"></p>
 
 ### Cleanup
 
 Everything in one list you can sort, search and filter by age, size and safety. Each disk is counted on its own, so you see what it will have free afterwards.
 
-<p align="center"><img src="docs/images/cleanup.webp" alt="Cleanup page with filters" width="80%"></p>
+<p align="center"><img src="docs/images/poster-cleanup.webp" alt="Cleanup page with filters" width="100%"></p>
 
 | What it finds | Ticked for you? |
 |---|---|
@@ -70,13 +70,13 @@ Everything in one list you can sort, search and filter by age, size and safety. 
 
 Your home folder or a whole external disk as bubbles, each as big as what it holds. Walk in, tick things as you go, and look over the full list before anything moves. The first read takes seconds. After that MojoClean asks macOS which folders changed and reads only those.
 
-<p align="center"><img src="docs/images/space.webp" alt="Space Map with bubbles for each folder" width="80%"></p>
+<p align="center"><img src="docs/images/poster-space.webp" alt="Space Map with bubbles for each folder" width="100%"></p>
 
 ### Applications and Clutter
 
 | | |
 |:---:|:---:|
-| <img src="docs/images/applications.webp" alt="Applications page"> | <img src="docs/images/clutter.webp" alt="Clutter page"> |
+| <img src="docs/images/poster-applications.webp" alt="Applications page"> | <img src="docs/images/poster-clutter.webp" alt="Clutter page"> |
 
 **Applications** shows the true size of each app: the app plus what it keeps in nine places of your Library. It finds apps nobody opened for half a year, and files left behind by apps that are long gone.
 
@@ -86,7 +86,7 @@ Your home folder or a whole external disk as bubbles, each as big as what it hol
 
 | | |
 |:---:|:---:|
-| <img src="docs/images/protection.webp" alt="Protection page"> | <img src="docs/images/speed.webp" alt="Speed page"> |
+| <img src="docs/images/poster-protection.webp" alt="Protection page"> | <img src="docs/images/poster-speed.webp" alt="Speed page"> |
 
 **Protection** checks FileVault, the firewall, Gatekeeper, System Integrity Protection and updates, with a button to the right settings page. It lists what starts by itself and who signed it, and apps by unknown makers. It is not an antivirus and does not pretend to be one.
 
@@ -96,7 +96,7 @@ Your home folder or a whole external disk as bubbles, each as big as what it hol
 
 | | |
 |:---:|:---:|
-| <img src="docs/images/dev.webp" alt="Work at risk"> | <img src="docs/images/online.webp" alt="Updates and safety"> |
+| <img src="docs/images/poster-dev.webp" alt="Work at risk"> | <img src="docs/images/poster-online.webp" alt="Updates and safety"> |
 
 - **Work at risk.** Git projects with changed files, stashes or commits that exist only on this Mac.
 - **Running servers.** Forgotten dev servers, their port and folder, and whether other devices on your network can reach them.
@@ -105,7 +105,7 @@ Your home folder or a whole external disk as bubbles, each as big as what it hol
 
 **Build leftovers** puts everything a project can make again on one row per project, with the date you last worked on it and a filter by language.
 
-<p align="center"><img src="docs/images/builds-light.webp" alt="Build leftovers in the light look" width="80%"></p>
+<p align="center"><img src="docs/images/poster-builds.webp" alt="Build leftovers in the light look" width="100%"></p>
 
 <details>
 <summary><b>Everything it knows how to find</b></summary>
@@ -129,7 +129,7 @@ A folder counts as build output only with proof beside it: `target` needs a `Car
 
 ### Always there in the menu bar
 
-<p align="center"><img src="docs/images/menu.webp" alt="The menu bar panel and its four detail pages, dark" width="100%"></p>
+<p align="center"><img src="docs/images/poster-menu.webp" alt="The menu bar panel and its four detail pages, dark" width="100%"></p>
 
 - **Disks:** free space, the biggest folders, health and temperature, and a button to eject
 - **Memory:** what apps, macOS and compression use, pressure, swap, and a button that frees memory
@@ -146,7 +146,7 @@ Every page has its own colour in both. One switch with a sun and a moon changes 
 <details>
 <summary><b>See the light look</b></summary>
 <br>
-<p align="center"><img src="docs/images/menu-light.webp" alt="The menu bar panel, light" width="100%"></p>
+<p align="center"><img src="docs/images/poster-menu-light.webp" alt="The menu bar panel, light" width="100%"></p>
 
 | | |
 |:---:|:---:|
