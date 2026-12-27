@@ -44,6 +44,25 @@ pub struct Item {
     pub used: i64,
 }
 
+impl Item {
+    /// Something the user picked, not a scan.
+    pub fn by_hand(name: String, path: PathBuf, action: Action) -> Self {
+        Self {
+            name,
+            path,
+            action,
+            safe: false,
+            care: false,
+            note: String::new(),
+            logo: String::new(),
+            project: None,
+            app: String::new(),
+            size: Size::default(),
+            used: 0,
+        }
+    }
+}
+
 pub struct Group {
     pub id: &'static str,
     pub title: &'static str,
@@ -69,17 +88,9 @@ impl Group {
         note: &str,
     ) {
         self.items.push(Item {
-            name: name.into(),
-            path,
-            action,
             safe,
-            care: false,
             note: note.into(),
-            logo: String::new(),
-            project: None,
-            app: String::new(),
-            size: Size::default(),
-            used: 0,
+            ..Item::by_hand(name.into(), path, action)
         });
     }
     /// Adds a folder only if it is there.

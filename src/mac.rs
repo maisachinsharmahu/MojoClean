@@ -101,12 +101,16 @@ pub fn app(id: &str) -> Option<(String, String)> {
     })
 }
 
-pub fn trash(path: &Path) -> Result<(), String> {
+/// Returns where it is now.
+pub fn trash(path: &Path) -> Result<PathBuf, String> {
     autoreleasepool(|_| {
         let url = NSURL::fileURLWithPath(&NSString::from_str(&path.to_string_lossy()));
+        let mut now = None;
         NSFileManager::defaultManager()
-            .trashItemAtURL_resultingItemURL_error(&url, None)
-            .map_err(|e| e.localizedDescription().to_string())
+            .trashItemAtURL_resultingItemURL_error(&url, Some(&mut now))
+            .map_err(|e| e.localizedDescription().to_string())?;
+        let now = now.and_then(|u| u.path());
+        Ok(now.map_or_else(PathBuf::new, |p| p.to_string().into()))
     })
 }
 

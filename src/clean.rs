@@ -32,7 +32,38 @@ const KEEP: [&str; 20] = [
     "Applications",
 ];
 
-fn allowed(path: &Path, home: &Path) -> Result<(), String> {
+/// Is this one of the places in the home folder that must stay? Only looks at names.
+pub fn protected(path: &Path, home: &Path) -> bool {
+    let Ok(rest) = path.strip_prefix(home) else {
+        return false;
+    };
+    let rest = rest.to_string_lossy();
+    let secret = [
+        "Library/Keychains",
+        "Library/Mobile Documents",
+        ".ssh",
+        ".gnupg",
+        ".aws",
+        ".kube",
+        ".docker",
+        ".config",
+        ".claude",
+        ".codex",
+        "Library/Mail",
+        "Library/Messages",
+        "Library/Safari",
+        "Library/Preferences",
+        "Library/Accounts",
+        "Library/Calendars",
+        "Library/Application Support/MobileSync",
+        "Library/Application Support/AddressBook",
+    ]
+    .iter()
+    .any(|s| Path::new(&*rest).starts_with(s));
+    KEEP.contains(&&*rest) || secret
+}
+
+pub fn allowed(path: &Path, home: &Path) -> Result<(), String> {
     let plain = path.is_absolute()
         && path
             .components()
@@ -45,31 +76,8 @@ fn allowed(path: &Path, home: &Path) -> Result<(), String> {
     if parent.canonicalize().map_err(|e| e.to_string())? != parent {
         return Err("reached through a link".into());
     }
-    if let Ok(rest) = path.strip_prefix(home) {
-        let rest = rest.to_string_lossy();
-        let secret = [
-            "Library/Keychains",
-            "Library/Mobile Documents",
-            ".ssh",
-            ".gnupg",
-            ".aws",
-            ".kube",
-            ".docker",
-            ".config",
-            ".claude",
-            ".codex",
-            "Library/Mail",
-            "Library/Messages",
-            "Library/Safari",
-            "Library/Preferences",
-            "Library/Accounts",
-            "Library/Calendars",
-            "Library/Application Support/MobileSync",
-            "Library/Application Support/AddressBook",
-        ]
-        .iter()
-        .any(|s| Path::new(&*rest).starts_with(s));
-        return if KEEP.contains(&&*rest) || secret {
+    if path.starts_with(home) {
+        return if protected(path, home) {
             Err("a protected folder".into())
         } else {
             Ok(())
@@ -159,7 +167,7 @@ pub fn history() -> PathBuf {
     home().join("Library/Application Support/MojoClean/history.log")
 }
 
-fn write_down(item: &Item, bytes: u64, errors: &[String]) {
+pub fn write_down(item: &Item, bytes: u64, errors: &[String]) {
     use std::io::Write;
     let file = history();
     let _ = std::fs::create_dir_all(file.parent().unwrap_or(&file));
@@ -309,7 +317,7 @@ fn delete(path: &Path, errors: &mut Vec<String>) {
 
 pub fn trash(path: &Path) -> Result<(), String> {
     allowed(path, &home())?;
-    crate::mac::trash(path)
+    crate::mac::trash(path).map(|_| ())
 }
 
 #[cfg(test)]

@@ -113,6 +113,10 @@ impl Running {
     pub fn uses(&self, folder: &Path) -> bool {
         self.paths.iter().any(|p| p.starts_with(folder))
     }
+    /// Is a program running from this folder, or working in it?
+    pub fn inside(&self, folder: &Path) -> bool {
+        self.uses(folder) || self.folders.iter().any(|f| f.starts_with(folder))
+    }
     /// Must this item be left alone because something is using it?
     pub fn blocks(&self, item: &crate::junk::Item) -> bool {
         let project = crate::guard::is_build_folder(&item.path)

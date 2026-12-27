@@ -2,7 +2,7 @@
 //! may ask for. Runs in its own process, so closing it frees everything.
 
 use crate::junk::{self, Item};
-use crate::{clean, home, mac, map, procs};
+use crate::{clean, home, mac, map, picked, procs};
 use objc2::rc::Retained;
 use objc2::runtime::ProtocolObject;
 use objc2::{define_class, msg_send, MainThreadMarker, MainThreadOnly};
@@ -147,6 +147,11 @@ fn send(function: &'static str, value: &Value) {
     });
 }
 
+fn paths(v: &Value) -> Vec<PathBuf> {
+    let list = v["paths"].as_array().into_iter().flatten();
+    list.filter_map(|p| Some(p.as_str()?.into())).collect()
+}
+
 fn command(v: &Value) -> Value {
     let path = || PathBuf::from(v["path"].as_str().unwrap_or_default());
     match v["cmd"].as_str().unwrap_or_default() {
@@ -199,6 +204,24 @@ fn command(v: &Value) -> Value {
                 home()
             };
             map::open(&path, v["start"] == true, v["again"] == true)
+        }
+        "check" => picked::check(&paths(v))
+            .iter()
+            .map(|c| json!({"path": c.path, "bytes": c.bytes, "refuse": c.refuse, "note": c.note}))
+            .collect(),
+        "trash" => {
+            let list = paths(v);
+            let r = picked::trash(&list, |n, name| {
+                send(
+                    "cleaning",
+                    &json!({"name": name, "at": n, "of": list.len(), "freed": 0}),
+                );
+            });
+            json!({"bytes": r.bytes, "gone": r.gone, "errors": r.errors})
+        }
+        "putback" => {
+            let (back, errors) = picked::put_back();
+            json!({"back": back, "errors": errors})
         }
         "leave" => {
             map::close();

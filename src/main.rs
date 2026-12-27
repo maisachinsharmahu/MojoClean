@@ -7,6 +7,7 @@ mod guard;
 mod junk;
 mod mac;
 mod map;
+mod picked;
 mod procs;
 mod size;
 #[cfg(test)]

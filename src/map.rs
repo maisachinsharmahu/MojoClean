@@ -4,7 +4,7 @@
 //! while it grows. Afterwards it is kept in a file, and macOS tells which
 //! folders have changed since, so only those are read again.
 
-use crate::{bulk, changes, home};
+use crate::{bulk, changes, home, picked};
 use serde_json::{json, Value};
 use std::collections::HashMap;
 use std::ffi::OsStr;
@@ -262,6 +262,31 @@ impl Map {
         self.walk();
     }
 
+    /// Looks into one known folder again. New folders in it are left for `walk`.
+    fn reread(&self, path: &Path, deep: bool, buf: &mut Vec<u64>) {
+        let t = self.tree.lock().unwrap();
+        // Folders that are new are read as part of their parent.
+        let Some(i) = t.find(&self.root, path) else {
+            return;
+        };
+        if t.nodes[i as usize].open > 0 && t.jobs.iter().any(|j| j.0 == i) {
+            return;
+        }
+        drop(t);
+        let Some(l) = look(path, buf) else {
+            return;
+        };
+        let mut t = self.tree.lock().unwrap();
+        t.climb(i, 0, 0, 1);
+        if deep {
+            // macOS lost count in here: forget it and read all of it.
+            for k in t.kids(i) {
+                t.nodes[k as usize].id = 0;
+            }
+        }
+        t.take(i, path, l);
+    }
+
     /// Reads only what changed. False if that is not possible.
     fn catch_up(&self) -> bool {
         let next = changes::now();
@@ -270,27 +295,7 @@ impl Map {
         };
         let mut buf = Vec::new();
         for (path, deep) in changed {
-            let t = self.tree.lock().unwrap();
-            // Folders that are new are read as part of their parent.
-            let Some(i) = t.find(&self.root, &path) else {
-                continue;
-            };
-            if t.nodes[i as usize].open > 0 && t.jobs.iter().any(|j| j.0 == i) {
-                continue;
-            }
-            drop(t);
-            let Some(l) = look(&path, &mut buf) else {
-                continue;
-            };
-            let mut t = self.tree.lock().unwrap();
-            t.climb(i, 0, 0, 1);
-            if deep {
-                // macOS lost count in here: forget it and read all of it.
-                for k in t.kids(i) {
-                    t.nodes[k as usize].id = 0;
-                }
-            }
-            t.take(i, &path, l);
+            self.reread(&path, deep, &mut buf);
         }
         self.walk();
         self.event.store(next, Relaxed);
@@ -439,13 +444,15 @@ impl Map {
         rows.sort_by_key(|r| std::cmp::Reverse(r.1));
         let total: u64 = rows.iter().map(|r| r.1).sum();
         let more = rows.len().saturating_sub(200);
+        let links = picked::links();
         let items: Vec<Value> = rows
             .iter()
             .take(200)
             .map(|(name, bytes, files, folder, open)| {
                 let p = path.join(OsStr::from_bytes(name));
                 json!({"name": String::from_utf8_lossy(name), "path": p, "bytes": bytes,
-                       "files": files, "folder": folder, "open": open})
+                       "files": files, "folder": folder, "open": open,
+                       "lock": picked::locked(&p, &links)})
             })
             .collect();
         json!({"path": path, "home": home(), "root": self.root, "bytes": total, "items": items,
@@ -500,6 +507,42 @@ pub fn open(path: &Path, start: bool, again: bool) -> Value {
         });
     }
     map.show(path)
+}
+
+fn holding(path: &Path) -> Option<Arc<Map>> {
+    let maps = MAPS.lock().unwrap();
+    maps.iter()
+        .filter(|m| path != m.root && path.starts_with(&m.root))
+        .max_by_key(|m| m.root.as_os_str().len())
+        .cloned()
+}
+
+/// The size of a file or folder that is in an open map.
+pub fn size_of(path: &Path) -> Option<u64> {
+    let map = holding(path)?;
+    let t = map.tree.lock().unwrap();
+    if t.nodes.is_empty() {
+        return None;
+    }
+    t.find(&map.root, path.parent()?)?;
+    if let Some(i) = t.find(&map.root, path) {
+        return Some(t.nodes[i as usize].bytes);
+    }
+    drop(t);
+    let m = path.symlink_metadata().ok()?;
+    (!m.is_dir()).then(|| m.blocks() * 512 / m.nlink().max(1))
+}
+
+/// Something was moved away from here or put back. While a map is still being
+/// read, its next look at the changes takes care of it.
+pub fn changed(path: &Path) {
+    if let (Some(map), Some(parent)) = (holding(path), path.parent()) {
+        if !map.busy.swap(true, Relaxed) {
+            map.reread(parent, false, &mut Vec::new());
+            map.walk();
+            map.busy.store(false, Relaxed);
+        }
+    }
 }
 
 /// Leaving the page: finished maps are on disk, so their memory can go.

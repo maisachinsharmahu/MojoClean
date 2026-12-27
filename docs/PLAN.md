@@ -73,3 +73,9 @@ names, paths or anything about the user. Private package names can be left out. 
 | SSD over USB | 759,356 | 6.1 million | 90 s | 0.6 s |
 
 Measured on an M4 while other programs were running.
+
+## Picking by hand in Space Map
+
+- `src/picked.rs`: hand-picked things only go to the Trash, and "Put back" returns the last ones without replacing anything. Every pick is checked again just before it moves.
+- Locked: protected home folders, macOS's hidden folders on a disk, MojoClean itself, folders that a link on this Mac leads into, anything a running program uses.
+- Not yet tried for real: the final move to the Trash and "Put back" (the checks before it have a test).
