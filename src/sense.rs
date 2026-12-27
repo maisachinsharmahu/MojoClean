@@ -7,7 +7,7 @@ use objc2_foundation::{ns_string, NSDictionary, NSNumber, NSString};
 use serde_json::Value;
 use std::ffi::{c_void, CStr};
 use std::net::{IpAddr, UdpSocket};
-use std::process::Command;
+use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
 #[link(name = "IOKit", kind = "framework")]
@@ -321,18 +321,96 @@ fn devices_from(v: &Value) -> Vec<Device> {
         .collect()
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug, Default)]
 pub struct Speed {
     pub down: f64,
     pub up: f64,
     pub delay: Option<f64>,
 }
 
-/// Apple's own speed test, part of macOS. Only ever run on a click.
-pub fn speed_test() -> Option<Speed> {
-    let mut s = speed_from(&output("/usr/bin/networkQuality", &["-c"]))?;
-    s.delay = delay();
+/// The servers behind the speed test that is part of macOS.
+const SPEED: &str = "https://mensura.cdn-apple.com/api/v1/gm/";
+
+/// Measures the line with Apple's servers, in a few seconds. Only ever run on
+/// a click. `tell` hears every new figure while it runs.
+pub fn speed_test(tell: impl Fn(Speed)) -> Option<Speed> {
+    let mut s = Speed {
+        delay: Some(delay()?),
+        ..Speed::default()
+    };
+    tell(s);
+    let large = format!("{SPEED}large");
+    s.down = flow(&[&large], |n| n.down, |v| tell(Speed { down: v, ..s }))?;
+    let slurp = format!("{SPEED}slurp");
+    let up = ["-X", "POST", "-T", "/dev/zero", &slurp];
+    s.up = flow(&up, |n| n.up, |v| tell(Speed { up: v, ..s }))?;
     Some(s)
+}
+
+/// Fills the line with several transfers at once and reads what passes the
+/// network port, in Mbit/s. Ends as soon as the figure stands still.
+fn flow(args: &[&str], count: impl Fn(&Net) -> u32, tell: impl Fn(f64)) -> Option<f64> {
+    struct Pumps(Vec<std::process::Child>);
+    impl Drop for Pumps {
+        fn drop(&mut self) {
+            for p in &mut self.0 {
+                let _ = p.kill();
+                let _ = p.wait();
+            }
+        }
+    }
+    let _pumps = Pumps(
+        (0..8)
+            .filter_map(|_| {
+                Command::new("/usr/bin/curl")
+                    .args(["-s", "-m", "8", "-o", "/dev/null"])
+                    .args(args)
+                    .stdin(Stdio::null())
+                    .stderr(Stdio::null())
+                    .spawn()
+                    .ok()
+            })
+            .collect(),
+    );
+    let start = Instant::now();
+    let (mut at, mut was) = (start, count(&net()?));
+    let mut seen: Vec<f64> = Vec::new();
+    while start.elapsed() < Duration::from_millis(6500) {
+        std::thread::sleep(Duration::from_millis(80));
+        let (now, is) = (Instant::now(), count(&net()?));
+        // About 5% of what passes the port is packaging, not data.
+        let rate = f64::from(is.wrapping_sub(was)) * 8. * 0.95 / 1e6 / (now - at).as_secs_f64();
+        (at, was) = (now, is);
+        // Until the first real data arrives there is nothing to measure.
+        if seen.is_empty() && rate < 0.3 {
+            continue;
+        }
+        seen.push(rate);
+        tell(middle(&seen));
+        if settled(&seen) || seen.len() >= 24 {
+            break;
+        }
+    }
+    (seen.len() >= 4).then(|| middle(&seen))
+}
+
+/// The middle one of the latest figures, so a single jump does not count.
+fn middle(seen: &[f64]) -> f64 {
+    let mut last = seen[seen.len() - seen.len().div_ceil(2).min(5)..].to_vec();
+    last.sort_by(f64::total_cmp);
+    last[last.len() / 2]
+}
+
+/// Five figures in a row that hardly differ. A line that is still speeding up
+/// does not pass.
+fn settled(seen: &[f64]) -> bool {
+    let Some(last) = seen.len().checked_sub(5).map(|n| &seen[n..]) else {
+        return false;
+    };
+    let (low, high) = last
+        .iter()
+        .fold((f64::MAX, 0f64), |(l, h), v| (l.min(*v), h.max(*v)));
+    seen.len() >= 7 && low > high * 0.9
 }
 
 /// The quickest of a few connections to the same servers, in milliseconds.
@@ -350,16 +428,6 @@ pub fn delay() -> Option<f64> {
             Some(t.elapsed().as_secs_f64() * 1000.)
         })
         .reduce(f64::min)
-}
-
-fn speed_from(text: &str) -> Option<Speed> {
-    let v: Value = serde_json::from_str(text).ok()?;
-    let mbit = |k: &str| v[k].as_f64().filter(|s| *s > 0.).map(|s| s / 1e6);
-    Some(Speed {
-        down: mbit("dl_throughput")?,
-        up: mbit("ul_throughput")?,
-        delay: None,
-    })
 }
 
 /// Asks for memory in a throwaway process, so macOS packs away what apps are
@@ -417,9 +485,11 @@ mod tests {
             (d[0].name.as_str(), d[0].battery.as_deref()),
             ("Mouse A", Some("80%"))
         );
-        let s = speed_from(r#"{"dl_throughput":2e8,"ul_throughput":5e7}"#).unwrap();
-        assert_eq!((s.down, s.up, s.delay), (200., 50., None));
-        assert!(speed_from(r#"{"error_code":-1009}"#).is_none());
+        let steady = [300., 700., 930., 950., 940., 945., 950., 938., 941.];
+        assert!(settled(&steady) && !settled(&steady[..6]));
+        assert!((930. ..=950.).contains(&middle(&steady)));
+        // Still climbing, or jumping about.
+        assert!(!settled(&[10., 20., 40., 60., 80., 100., 120., 140., 160.]));
     }
 
     #[test]

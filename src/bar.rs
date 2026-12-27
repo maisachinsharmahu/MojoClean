@@ -560,11 +560,27 @@ fn clicked(c: Click, mtm: MainThreadMarker) {
             let start = STATE.with_borrow_mut(|s| {
                 let start = s.testing.is_none();
                 s.testing = s.testing.or(Some(Instant::now()));
+                if start {
+                    s.speed = None;
+                }
                 start
             });
             if start {
                 std::thread::spawn(|| {
-                    let got = sense::speed_test();
+                    let got = sense::speed_test(|now| {
+                        DispatchQueue::main().exec_async(move || {
+                            // The last figure can arrive after the result.
+                            let on = STATE.with_borrow_mut(|s| {
+                                if s.testing.is_some() {
+                                    s.speed = Some(Some(now));
+                                }
+                                s.testing.is_some()
+                            });
+                            if on {
+                                redraw();
+                            }
+                        });
+                    });
                     DispatchQueue::main().exec_async(move || {
                         STATE.with_borrow_mut(|s| (s.testing, s.speed) = (None, Some(got)));
                         redraw();
@@ -1921,24 +1937,16 @@ fn network_page(pen: &mut Pen, all: NSRect, now: &Now) {
     pen.card(r, None);
     let line = rect(PAD + 14., 480., INNER - 28., 18.);
     match (s.testing, s.speed) {
-        (Some(since), _) => {
-            // The test takes about 20 seconds and does not report progress.
-            let part = (since.elapsed().as_secs_f64() / 22.).min(0.96);
-            let bar = rect(PAD + 14., 442., INNER - 28., 22.);
-            pen.blocks(bar, 1, 24, &[(part.max(0.04), BLUE)]);
-            write(
-                "Testing with Apple's servers…",
-                (12.5, 0),
-                look.dim,
-                line,
-                Left,
-            );
-        }
         (_, Some(Some(v))) => {
+            let mbps = |v: f64| match v {
+                v if v <= 0. => "…".into(),
+                v if v < 10. => format!("{v:.1} Mbps"),
+                v => format!("{v:.0} Mbps"),
+            };
             let delay = v.delay.map_or("–".into(), |d| format!("{d:.0} ms"));
             for (i, (name, value)) in [
-                ("Download", format!("{:.0} Mbps", v.down)),
-                ("Upload", format!("{:.0} Mbps", v.up)),
+                ("Download", mbps(v.down)),
+                ("Upload", mbps(v.up)),
                 ("Delay", delay),
             ]
             .into_iter()
@@ -1949,6 +1957,7 @@ fn network_page(pen: &mut Pen, all: NSRect, now: &Now) {
                 write(&value, (17., 2), look.text, rect(x, 443., 116., 24.), Left);
             }
             let text = match v.down {
+                _ if s.testing.is_some() => "Testing with Apple's servers…",
                 d if d >= 100. => "Fast enough for a whole home.",
                 d if d >= 25. => "Good for 4K video and calls.",
                 d if d >= 5. => "Fine for HD video and calls.",
@@ -1956,6 +1965,13 @@ fn network_page(pen: &mut Pen, all: NSRect, now: &Now) {
             };
             write(text, (12.5, 0), look.dim, line, Left);
         }
+        (Some(_), None) => write(
+            "Testing with Apple's servers…",
+            (13., 0),
+            look.dim,
+            rect(PAD + 14., 440., INNER - 28., 18.),
+            Left,
+        ),
         (_, Some(None)) => {
             let at = rect(PAD + 14., 440., INNER - 28., 40.);
             let text = "The test did not finish. Check the connection and try again.";
@@ -1963,7 +1979,7 @@ fn network_page(pen: &mut Pen, all: NSRect, now: &Now) {
         }
         _ => {
             let at = rect(PAD + 14., 434., INNER - 28., 60.);
-            let text = "Downloads and uploads test data with Apple's servers for about 20 seconds. It uses some of your internet data.";
+            let text = "Downloads and uploads test data with Apple's servers for a few seconds. It uses some of your internet data.";
             write(text, (13., 0), look.dim, at, Left);
         }
     }
