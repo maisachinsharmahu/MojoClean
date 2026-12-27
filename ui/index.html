@@ -250,8 +250,8 @@ let view='smart',scan=null,scanning=false,picked=new Set(),group=null,health=nul
 const ask=(cmd,data)=>new Promise(done=>{const id=next++;waiting.set(id,done);webkit.messageHandlers.mojo.postMessage(JSON.stringify({...data,id,cmd}))});
 const mojo={
   reply({id,result}){waiting.get(id)?.(result);waiting.delete(id)},
-  progress(list){
-    if(!live)return;
+  progress({rows:list,trashLocked}){
+    if(!live)return;live.rows.find(r=>r.ids.includes('trash')).none=trashLocked?'Locked':'None';
     for(const row of live.rows){const mine=list.filter(g=>row.ids.includes(g[0]));if(mine.length)live.set(row,mine.reduce((t,g)=>t+g[2],0),mine.length===row.ids.length&&mine.every(g=>g[3])?'done':'now')}
   },
   cleaning({id,name,at,of,freed}){
@@ -267,7 +267,7 @@ function liveList(kinds,total){
   const rows=kinds.map(([art,title,ids,items,bytes])=>{const num=h('b',{class:'num'}),el=h('div',{class:'lrow wait'},pic(art),h('span',{class:'grow'},title),num,h('i',{class:'ring'}));return{ids,items,num,el,to:bytes||0,at:bytes||0}});
   const box=h('div',{class:'live'},rows.map(r=>r.el)),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
   let raf=0;
-  const paint=()=>{let sum=0;for(const r of rows){r.num.textContent=r.at>1e5?size(r.at):r.el.classList.contains('done')?'None':'';sum+=r.at}if(total)total.textContent=sum>1e6?size(sum):'0 GB'};
+  const paint=()=>{let sum=0;for(const r of rows){r.num.textContent=r.at>1e5?size(r.at):r.el.classList.contains('done')?r.none||'None':'';sum+=r.at}if(total)total.textContent=sum>1e6?size(sum):'0 GB'};
   const step=()=>{raf=0;if(!box.isConnected)return;let more=false;for(const r of rows){const d=r.to-r.at;if(still||Math.abs(d)<2e6)r.at=r.to;else{r.at+=d*.14;more=true}}paint();if(more)raf=requestAnimationFrame(step)};
   const self={box,rows,total,set(r,bytes,state){r.to=bytes;if(!r.el.classList.contains(state))r.el.className='lrow '+state;if(!raf)raf=requestAnimationFrame(step)}};
   paint();return self;

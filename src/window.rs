@@ -177,7 +177,10 @@ fn scan() -> Value {
     STOP.store(false, Relaxed);
     let seen = AtomicU64::new(0);
     let start = std::time::Instant::now();
-    let live = |rows: &[(&str, usize, u64, bool)]| send("progress", &json!(rows));
+    let locked = std::fs::read_dir(home().join(".Trash")).is_err();
+    let live = |rows: &[(&str, usize, u64, bool)]| {
+        send("progress", &json!({"rows": rows, "trashLocked": locked}))
+    };
     let groups = junk::scan(&STOP, &seen, &[], Some(&live));
     let mut out = junk::to_json(&groups);
     let mut found = FOUND.lock().unwrap();
