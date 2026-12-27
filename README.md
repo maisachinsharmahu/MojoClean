@@ -12,13 +12,14 @@
 </p>
 
 <p align="center">
-  <a href="https://maisachinsharmahu.github.io/MojoClean/"><b>Website</b></a> · <a href="#install">Install</a> ·
+  <a href="https://mojoclean.sachinsharma.dev/"><b>Website</b></a> · <a href="#install">Install</a> ·
   <a href="#what-it-does">Features</a> ·
   <a href="#fast-with-numbers">Benchmarks</a> ·
   <a href="#mojoclean-vs-cleanmymac">Compare</a> ·
   <a href="#safe-by-design">Safety</a> ·
   <a href="#questions">Questions</a> ·
-  <a href="CONTRIBUTING.md">Contribute</a>
+  <a href="CONTRIBUTING.md">Contribute</a> ·
+  <a href="https://mojoclean.sachinsharma.dev/support/">Support</a>
 </p>
 
 **MojoClean is a CleanMyMac alternative that is free, tiny and open.** It finds what fills and slows your Mac, shows it to you in plain words, and removes only what you agree to. One small Rust program does it all: everyday junk, forgotten apps, double files, build leftovers and a live menu bar panel.
@@ -302,3 +303,7 @@ Thanks to the projects MojoClean stands on: [THIRD-PARTY.md](THIRD-PARTY.md).
 **No warranty.** MojoClean is free software, provided "as is", without warranty of any kind, as sections 7 and 8 of the [Apache License 2.0](LICENSE) explain. It removes files that you choose. As far as the law allows, the authors are not liable for lost data or any other damage. Keep a backup, and use it only on a Mac you own or are allowed to manage.
 
 **Rights holders.** If you believe something here uses your name or work in a way it should not, please write through [sachinsharma.dev](https://sachinsharma.dev) or open an issue. It will be looked at quickly.
+
+---
+
+**Does MojoClean help you?** Give it a star at the top of this page, so others find it too. You can also [send a small gift](https://mojoclean.sachinsharma.dev/support/) by UPI. Everything stays free either way.
