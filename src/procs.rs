@@ -173,7 +173,6 @@ pub struct Health {
     pub swap_used: u64,
     pub disk_total: u64,
     pub disk_free: u64,
-    pub load: f64,
     pub cores: u32,
 }
 
@@ -182,17 +181,42 @@ pub fn health() -> Health {
     let swap: Option<libc::xsw_usage> = sysctl(c"vm.swapusage");
     let mut fs: libc::statfs = unsafe { zeroed() };
     unsafe { libc::statfs(c"/System/Volumes/Data".as_ptr(), &mut fs) };
-    let mut load = [0f64; 3];
-    unsafe { libc::getloadavg(load.as_mut_ptr(), 3) };
     Health {
         memory_total: sysctl(c"hw.memsize").unwrap_or(0),
         memory_free_percent: sysctl(c"kern.memorystatus_level").unwrap_or(100),
         swap_used: swap.map_or(0, |s| s.xsu_used),
         disk_total: fs.f_blocks * fs.f_bsize as u64,
         disk_free: fs.f_bavail * fs.f_bsize as u64,
-        load: load[0],
         cores: sysctl(c"hw.ncpu").unwrap_or(1),
     }
+}
+
+/// How busy all cores were since the last time this was asked.
+fn cpu_percent() -> u32 {
+    extern "C" {
+        fn mach_host_self() -> u32;
+        fn host_statistics(host: u32, flavor: i32, out: *mut u32, count: *mut u32) -> i32;
+    }
+    static HOST: std::sync::OnceLock<u32> = std::sync::OnceLock::new();
+    static LAST: std::sync::Mutex<[u32; 4]> = std::sync::Mutex::new([0; 4]);
+    const CPU_LOAD: i32 = 3;
+    const IDLE: usize = 2;
+    let (mut ticks, mut count) = ([0u32; 4], 4u32);
+    let host = *HOST.get_or_init(|| unsafe { mach_host_self() });
+    if unsafe { host_statistics(host, CPU_LOAD, ticks.as_mut_ptr(), &mut count) } != 0 {
+        return 0;
+    }
+    let mut last = LAST.lock().unwrap();
+    let spent: Vec<u64> = ticks
+        .iter()
+        .zip(*last)
+        .map(|(now, then)| now.wrapping_sub(then) as u64)
+        .collect();
+    *last = ticks;
+    let total: u64 = spent.iter().sum();
+    ((total - spent[IDLE]) * 100)
+        .checked_div(total)
+        .unwrap_or(0) as u32
 }
 
 impl Health {
@@ -200,7 +224,7 @@ impl Health {
         json!({
             "memoryTotal": self.memory_total, "memoryFree": self.memory_free_percent,
             "swapUsed": self.swap_used, "diskTotal": self.disk_total, "diskFree": self.disk_free,
-            "load": self.load, "cores": self.cores,
+            "cpu": cpu_percent(), "cores": self.cores,
         })
     }
 }

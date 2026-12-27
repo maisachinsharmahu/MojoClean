@@ -754,6 +754,7 @@ pub fn to_json(groups: &[Group]) -> Value {
         "bytes": all().map(|i| i.size.bytes).sum::<u64>(),
         "safeBytes": all().filter(|i| i.safe).map(|i| i.size.bytes).sum::<u64>(),
         "fullDiskAccess": full_disk_access(),
+        "trashLocked": std::fs::read_dir(home().join(".Trash")).is_err(),
     })
 }
 
