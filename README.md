@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <a href="#install">Install</a> ·
+  <a href="https://maisachinsharmahu.github.io/MojoClean/"><b>Website</b></a> · <a href="#install">Install</a> ·
   <a href="#what-it-does">Features</a> ·
   <a href="#fast-with-numbers">Benchmarks</a> ·
   <a href="#mojoclean-vs-cleanmymac">Compare</a> ·

@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MojoClean: the free, open source CleanMyMac alternative</title>
+<meta name="description" content="MojoClean is a free, open source CleanMyMac alternative made in Rust. Clear junk, uninstall apps, find copies and clean old project builds. 4.7 MB, no account, no tracking.">
+<link rel="canonical" href="https://maisachinsharmahu.github.io/MojoClean/">
+<meta name="theme-color" content="#ffc233">
+<meta property="og:type" content="website">
+<meta property="og:title" content="MojoClean: a free, open source CleanMyMac alternative">
+<meta property="og:description" content="One day in the life of a Mac, and the little robot who cleans up after it. 4.7 MB, no account, no tracking.">
+<meta property="og:image" content="https://maisachinsharmahu.github.io/MojoClean/art/social.png">
+<meta property="og:url" content="https://maisachinsharmahu.github.io/MojoClean/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="art/icon.png">
+<link rel="preload" href="figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"MojoClean","operatingSystem":"macOS 13 or newer","applicationCategory":"UtilitiesApplication","softwareVersion":"0.1.0","license":"https://www.apache.org/licenses/LICENSE-2.0","url":"https://maisachinsharmahu.github.io/MojoClean/","downloadUrl":"https://github.com/maisachinsharmahu/MojoClean/releases/latest","author":{"@type":"Person","name":"Sachin Sharma","url":"https://sachinsharma.dev"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="skip" href="#download">Skip to download</a>
+
+<header class="bar">
+  <a class="brand" href="#top"><img src="art/icon.png" alt="" width="26" height="26">MojoClean</a>
+  <nav aria-label="Main"><a href="#scan">Features</a><a href="#safe">Safety</a><a href="#numbers">Numbers</a><a href="#questions">Questions</a><a href="https://github.com/maisachinsharmahu/MojoClean">GitHub</a></nav>
+  <span class="free" aria-hidden="true"><i id="blocks"></i><b id="free">214 GB</b></span>
+  <span class="clock" id="clock" aria-hidden="true">8:00 AM</span>
+</header>
+
+<main id="top">
+
+<section class="hero" data-time="8:00" data-scene="hero">
+  <div class="hero-text">
+    <h1>Your Mac works all day. Mojo cleans up after it.</h1>
+    <p>MojoClean is the <strong>free, open source CleanMyMac alternative</strong>. Small, fast and made in Rust.</p>
+    <div class="buttons">
+      <a class="btn" href="https://github.com/maisachinsharmahu/MojoClean/releases/latest/download/MojoClean-Apple-chip.dmg">Download for Mac</a>
+      <a class="btn quiet" href="https://github.com/maisachinsharmahu/MojoClean">See the code</a>
+    </div>
+    <small>Apple chip, 4.1 MB. <a href="https://github.com/maisachinsharmahu/MojoClean/releases/latest/download/MojoClean-Intel.dmg">Get the Intel version</a>. macOS 13 or newer.</small>
+  </div>
+  <div class="hero-art" aria-hidden="true">
+    <img class="h-sun" data-deep="10" src="art/sun.webp" alt="">
+    <img class="h-mojo" data-deep="22" src="art/mojo.webp" alt="">
+    <img class="h-mug" data-deep="42" src="art/mug.webp" alt="">
+    <img class="h-folder" data-deep="30" src="art/folder.webp" alt="">
+    <img class="h-note" data-deep="16" src="art/note.webp" alt="">
+  </div>
+</section>
+
+<section class="pile" data-time="10:00" data-scene="pile" style="--long:6.4">
+  <div class="stage">
+    <div class="says" aria-live="off">
+      <h2 class="on">It starts with one file.</h2>
+      <h2>An installer you used once.</h2>
+      <h2>The same video, saved twice.</h2>
+      <h2>Logs nobody reads.</h2>
+      <h2>node_modules. Again.</h2>
+      <h2>And now it is full.</h2>
+      <h2>You pick. Mojo eats.</h2>
+      <h2>Gulp.</h2>
+    </div>
+    <div class="world" aria-hidden="true">
+      <div class="laptop"><div class="screen"><img src="art/app.webp" alt=""><div class="full"><b>Your disk is almost full</b><span>Save space by cleaning up.</span></div></div><div class="base"></div></div>
+      <img class="mojo" id="eater" src="art/mojo.webp" alt=""><img class="mojo" id="happy" src="art/mojo-party.webp" alt="">
+    </div>
+  </div>
+</section>
+
+<section class="scan" id="scan" data-time="18:00" data-scene="scan" style="--long:3.2">
+  <div class="stage">
+    <div class="head"><h2>One click. Five checks.</h2><p>Junk, safety, speed, apps and copies together. Nothing goes until you say so.</p></div>
+    <div class="cards">
+      <article style="--c:#128053"><h3>Cleanup</h3><i class="spin" style="--s:url(art/spin-cleanup.webp)"></i><b data-count="4.8" data-unit=" GB">4.8 GB</b><p>Caches of apps you do not use, logs and shared junk</p></article>
+      <article style="--c:#6d655b"><h3>Protection</h3><i class="spin" style="--s:url(art/spin-protect.webp)"></i><b data-count="3">3</b><p>things to look at, from startup programs to unknown makers</p></article>
+      <article style="--c:#cf3f20"><h3>Speed</h3><i class="spin" style="--s:url(art/spin-performance.webp)"></i><b>Fine</b><p>What really uses your memory, helpers counted in</p></article>
+      <article style="--c:#8f6400"><h3>Applications</h3><i class="spin" style="--s:url(art/spin-apps.webp)"></i><b data-count="6.0" data-unit=" GB">6.0 GB</b><p>Apps you forgot, and files left by apps long gone</p></article>
+      <article style="--c:#b93268"><h3>Clutter</h3><i class="spin" style="--s:url(art/spin-clutter.webp)"></i><b data-count="2.1" data-unit=" GB">2.1 GB</b><p>Copies, huge files, old downloads and screenshots</p></article>
+    </div>
+    <img class="press" src="art/button.webp" alt="" aria-hidden="true">
+  </div>
+</section>
+
+<section class="map" data-time="18:40" data-scene="map" style="--long:4">
+  <div class="stage">
+    <div class="says left"><h2 class="on">Your whole disk, as bubbles.</h2><h2>Step inside any of them.</h2><h2>There it is.</h2></div>
+    <div class="space" aria-hidden="true"></div>
+  </div>
+</section>
+
+<section class="copies" data-time="19:30" data-scene="copies" style="--long:3.4">
+  <div class="stage">
+    <div class="says"><h2 class="on">Five times the same sunset.</h2><h2>One copy is enough.</h2></div>
+    <div class="world" aria-hidden="true"></div>
+    <p class="foot">Copies are compared byte by byte. Of every set, the oldest always stays.</p>
+  </div>
+</section>
+
+<section class="dev" data-time="21:00" data-scene="dev" style="--long:4">
+  <div class="stage">
+    <div class="says"><h2 class="on">Do you write code?</h2><h2>Then this one is for you.</h2><h2>Old builds out. Your code stays.</h2></div>
+    <div class="world">
+      <ul class="rows">
+        <li><b>recipe-box</b><span>node_modules, .next</span><em>8 months ago</em><i>2.4 GB</i></li>
+        <li><b>tiny-raytracer</b><span>Rust target</span><em>4 months ago</em><i>4.2 GB</i></li>
+        <li><b>weather-notebook</b><span>.venv</span><em>2 months ago</em><i>1.1 GB</i></li>
+        <li><b>old-portfolio</b><span>node_modules</span><em>2 years ago</em><i>690 MB</i></li>
+      </ul>
+      <img class="weight" src="art/weight.webp" alt="">
+    </div>
+  </div>
+</section>
+
+<section class="devmore">
+  <h2>It looks after your work, too.</h2>
+  <div class="three">
+    <article data-in><img src="art/folder.webp" alt="" loading="lazy"><h3>Not pushed yet</h3><p>Git projects with changes, stashes or commits that live only on this Mac.</p></article>
+    <article data-in><img src="art/bulb.webp" alt="" loading="lazy"><h3>Left on</h3><p>Dev servers you forgot, with the port, the folder and who can reach them.</p></article>
+    <article data-in><img src="art/box.webp" alt="" loading="lazy"><h3>Known problems</h3><p>Your packages checked against osv.dev. Only after you say yes.</p></article>
+  </div>
+</section>
+
+<section class="menu" data-time="21:40" data-scene="menu" style="--long:2.8">
+  <div class="stage">
+    <div class="head"><h2>Always up there. Never in the way.</h2><p>11 MB of memory in your menu bar. Asleep until you click.</p></div>
+    <div class="panels"><img src="art/panel-main.webp" alt="The menu bar panel with disks, memory, processor and network"><img src="art/panel-disk.webp" alt="Disk details: free space, biggest folders, health"><img src="art/panel-memory.webp" alt="Memory details and the apps using most"><img src="art/panel-processor.webp" alt="Processor details for every core"><img src="art/panel-network.webp" alt="Live network traffic and a speed test"></div>
+  </div>
+</section>
+
+<section class="safe" id="safe" data-time="22:10" data-scene="safe">
+  <i class="spin big" style="--s:url(art/spin-protect.webp)" aria-hidden="true"></i>
+  <div>
+    <h2>It would rather leave something than break something.</h2>
+    <ul class="lines">
+      <li>Nothing goes without your click.</li>
+      <li>What you pick by hand goes to the Trash.</li>
+      <li>Keys, mail, messages and iCloud are locked.</li>
+      <li>No account. No tracking. No server of ours.</li>
+      <li>Every rule is open for you to read.</li>
+    </ul>
+    <p>It is young software that removes files, so keep a backup. <a href="https://github.com/maisachinsharmahu/MojoClean#safe-by-design">How safety works</a></p>
+  </div>
+</section>
+
+<section class="numbers" id="numbers" data-time="22:40">
+  <h2>Counting 144,653 files. Ready, set, go.</h2>
+  <div class="race" id="race">
+    <div class="lane"><span>MojoClean</span><div><i class="run" style="--t:2.4s"><img src="art/mojo.webp" alt=""></i></div><b data-secs="2.4">2.4 s</b></div>
+    <div class="lane"><span>du, built into macOS</span><div><i class="run" style="--t:13.3s"><img src="art/disk.webp" alt=""></i></div><b data-secs="13.3">13.3 s</b></div>
+  </div>
+  <p class="note">Shown in real time. The same folder and the same bytes, on an Apple M4. <button id="again" type="button">Race again</button> <a href="https://github.com/maisachinsharmahu/MojoClean/blob/main/docs/BENCHMARKS.md">All measurements</a></p>
+
+  <h3 class="vs">MojoClean and CleanMyMac, side by side</h3>
+  <div class="scroll"><table>
+    <thead><tr><th></th><th scope="col">MojoClean 0.1</th><th scope="col">CleanMyMac 5</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Price</th><td><b>Free</b></td><td>from $3.33 a month</td></tr>
+      <tr><th scope="row">Space on disk</th><td><b>4.7 MB</b></td><td>320 MB</td></tr>
+      <tr><th scope="row">Source code you can read</th><td><b>Yes</b></td><td>No</td></tr>
+      <tr><th scope="row">Junk, uninstaller, copies, disk map, menu bar</th><td><b>Yes</b></td><td><b>Yes</b></td></tr>
+      <tr><th scope="row">Leftovers of each code project</th><td><b>Yes</b></td><td>Not listed</td></tr>
+      <tr><th scope="row">Git work that was never pushed</th><td><b>Yes</b></td><td>Not listed</td></tr>
+      <tr><th scope="row">Finds and removes malware</th><td>No</td><td><b>Yes</b></td></tr>
+      <tr><th scope="row">Updates your apps, similar photos</th><td>Planned</td><td><b>Yes</b></td></tr>
+      <tr><th scope="row">Notarized by Apple</th><td>Not yet</td><td><b>Yes</b></td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">From MacPaw's public pages and installer, 28 December 2026. "Not listed" means it is not mentioned there. We did not compare speed with CleanMyMac.</p>
+</section>
+
+<section class="questions" id="questions" data-time="23:10">
+  <h2>Before you go to bed</h2>
+  <div>
+    <details><summary>Is it really free?</summary><p>Yes. The code is open under the Apache License 2.0. Use it, change it and share it, and keep the credit to Sachin Sharma.</p></details>
+    <details><summary>Why does macOS warn me the first time?</summary><p>MojoClean is not notarized by Apple yet. Open it once, then go to System Settings, Privacy &amp; Security, scroll down and click Open Anyway. You only do this once. You can also build it yourself in about two minutes.</p></details>
+    <details><summary>Will my apps be slower after cleaning?</summary><p>Caches of apps you used this week are left alone for that reason. Others are made again the next time you open the app.</p></details>
+    <details><summary>Does it remove viruses?</summary><p>No, and it does not pretend to. It shows what starts by itself, who made it, and whether the guards of macOS are on.</p></details>
+    <details><summary>Does it work with external disks?</summary><p>Yes. Each disk is counted on its own, so you see how much every one of them gets back.</p></details>
+    <details><summary>Why does it ask for Full Disk Access?</summary><p>macOS hides some folders from every app. With access, the sizes are complete. MojoClean also works without it and tells you what it could not see.</p></details>
+  </div>
+</section>
+
+<section class="night" id="download" data-time="23:45" data-scene="night">
+  <div class="stars" aria-hidden="true"></div>
+  <img class="moon" src="art/moon.webp" alt="" loading="lazy">
+  <div class="bed"><img src="art/mojo-sleep.webp" alt="Mojo asleep" loading="lazy"><span aria-hidden="true"><i>z</i><i>z</i><i>z</i></span></div>
+  <h2>Good night, Mac.</h2>
+  <p>Tomorrow it can fill up again. Mojo will be there.</p>
+  <div class="buttons">
+    <a class="btn" href="https://github.com/maisachinsharmahu/MojoClean/releases/latest/download/MojoClean-Apple-chip.dmg">Download for Apple chip</a>
+    <a class="btn quiet" href="https://github.com/maisachinsharmahu/MojoClean/releases/latest/download/MojoClean-Intel.dmg">Download for Intel</a>
+  </div>
+  <footer>
+    <p>Made by <a href="https://sachinsharma.dev">Sachin Sharma</a> · <a href="https://github.com/maisachinsharmahu/MojoClean">GitHub</a> · <a href="https://github.com/maisachinsharmahu/MojoClean/blob/main/CONTRIBUTING.md">Take part</a> · <a href="https://github.com/maisachinsharmahu/MojoClean/blob/main/LICENSE">Apache License 2.0</a></p>
+    <p>Every file on this page is invented. This page sets no cookies and counts nobody. CleanMyMac and MacPaw are trademarks of MacPaw Way Ltd., named here only to compare. Mac and macOS are trademarks of Apple Inc. MojoClean is independent and not connected to, or approved by, either of them.</p>
+  </footer>
+</section>
+</main>
+<script src="motion.js"></script>
+</body>
+</html>
