@@ -166,6 +166,7 @@ fn write_down(item: &Item, bytes: u64, errors: &[String]) {
     let mut when: libc::tm = unsafe { std::mem::zeroed() };
     unsafe { libc::localtime_r(&crate::junk::now(), &mut when) };
     let how = match item.action {
+        _ if bytes == 0 && !errors.is_empty() => "kept",
         Action::Trash => "to Trash",
         Action::Empty => "emptied",
         _ => "deleted",

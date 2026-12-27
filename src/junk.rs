@@ -125,8 +125,9 @@ pub fn full_disk_access() -> bool {
     std::fs::File::open(home().join("Library/Application Support/com.apple.TCC/TCC.db")).is_ok()
 }
 
-/// What the window shows while a scan runs: group, items, bytes so far, finished.
-pub type Live<'a> = &'a (dyn Fn(&[(&'static str, usize, u64, bool)]) + Sync);
+/// One kind of junk while a scan runs: id, bytes on each disk so far, finished.
+pub type Row = (&'static str, Vec<u64>, bool);
+pub type Live<'a> = &'a (dyn Fn(&[Row]) + Sync);
 
 pub fn scan(
     stop: &AtomicBool,
@@ -215,7 +216,7 @@ pub fn scan(
     groups
 }
 
-type Rows = Vec<(&'static str, usize, u64, bool)>;
+type Rows = Vec<Row>;
 
 fn measure_groups(
     mut groups: Vec<Group>,
@@ -240,16 +241,28 @@ fn measure_groups(
         .iter()
         .map(|&(g, i)| groups[g].items[i].path.clone())
         .collect();
+    let drives = procs::drives();
+    let on: Vec<usize> = paths
+        .iter()
+        .map(|p| {
+            let disk = procs::drive_of(&drives, p);
+            drives.iter().position(|d| d.mount == disk).unwrap_or(0)
+        })
+        .collect();
     // Simulators come with their size, everything else starts at zero.
     let start: Rows = groups
         .iter()
-        .map(|g| (g.id, g.items.len(), g.bytes(), true))
+        .map(|g| {
+            let mut bytes = vec![0; drives.len().max(1)];
+            bytes[0] = g.bytes();
+            (g.id, bytes, true)
+        })
         .collect();
     let watch = |now: &[(u64, bool)]| {
         let mut mine = start.clone();
-        for (&(g, _), &(bytes, done)) in need.iter().zip(now) {
-            mine[g].2 += bytes;
-            mine[g].3 &= done;
+        for ((&(g, _), &disk), &(bytes, done)) in need.iter().zip(&on).zip(now) {
+            mine[g].1[disk] += bytes;
+            mine[g].2 &= done;
         }
         let mut rows = rows.lock().unwrap();
         rows.retain(|r| !mine.iter().any(|m| m.0 == r.0));

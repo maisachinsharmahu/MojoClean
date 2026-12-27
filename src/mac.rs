@@ -1,9 +1,95 @@
 //! The few things that need Apple's frameworks.
 
 use objc2::rc::autoreleasepool;
-use objc2_app_kit::{NSRunningApplication, NSWorkspace};
-use objc2_foundation::{NSFileManager, NSString, NSURL};
-use std::path::Path;
+use objc2::AnyThread;
+use objc2_app_kit::{
+    NSBitmapImageFileType, NSBitmapImageRep, NSCompositingOperation, NSDeviceRGBColorSpace,
+    NSGraphicsContext, NSRunningApplication, NSWorkspace,
+};
+use objc2_foundation::{
+    NSDataBase64EncodingOptions, NSDictionary, NSFileManager, NSPoint, NSRect, NSSize, NSString,
+    NSURL,
+};
+use std::path::{Path, PathBuf};
+
+/// Where an app is, from its bundle id, its path, or the name of its data folder.
+fn find_app(id: &str) -> Option<PathBuf> {
+    if id.starts_with('/') {
+        return id.ends_with(".app").then(|| id.into());
+    }
+    if id.contains('.') {
+        // "com.app.helper" belongs to "com.app".
+        let mut id = id;
+        while id.matches('.').count() >= 1 {
+            let url = NSWorkspace::sharedWorkspace()
+                .URLForApplicationWithBundleIdentifier(&NSString::from_str(id));
+            if let Some(p) = url.and_then(|u| u.path()) {
+                return Some(p.to_string().into());
+            }
+            id = id.rsplit_once('.').filter(|(a, _)| a.contains('.'))?.0;
+        }
+        return None;
+    }
+    let name = match id {
+        "BraveSoftware" => "Brave Browser",
+        "Google" => "Google Chrome",
+        "Code" => "Visual Studio Code",
+        "Docker Desktop" => "Docker",
+        "LogiOptionsPlus" => "logioptionsplus",
+        "UnityHub" => "Unity Hub",
+        "GensparkSoftware" => "Genspark Browser",
+        other => other,
+    };
+    [
+        PathBuf::from("/Applications"),
+        crate::home().join("Applications"),
+    ]
+    .iter()
+    .map(|dir| dir.join(format!("{name}.app")))
+    .find(|p| p.is_dir())
+}
+
+/// The app's name and its icon as a base64 PNG.
+pub fn app(id: &str) -> Option<(String, String)> {
+    autoreleasepool(|_| {
+        let path = find_app(id)?;
+        let icon = NSWorkspace::sharedWorkspace()
+            .iconForFile(&NSString::from_str(&path.to_string_lossy()));
+        let side = 72;
+        let rep = unsafe {
+            NSBitmapImageRep::initWithBitmapDataPlanes_pixelsWide_pixelsHigh_bitsPerSample_samplesPerPixel_hasAlpha_isPlanar_colorSpaceName_bytesPerRow_bitsPerPixel(
+                NSBitmapImageRep::alloc(),
+                std::ptr::null_mut(),
+                side,
+                side,
+                8,
+                4,
+                true,
+                false,
+                NSDeviceRGBColorSpace,
+                0,
+                0,
+            )
+        }?;
+        let context = NSGraphicsContext::graphicsContextWithBitmapImageRep(&rep)?;
+        NSGraphicsContext::saveGraphicsState_class();
+        NSGraphicsContext::setCurrentContext(Some(&context));
+        let all = NSRect::new(NSPoint::ZERO, NSSize::new(side as f64, side as f64));
+        icon.drawInRect_fromRect_operation_fraction(
+            all,
+            NSRect::ZERO,
+            NSCompositingOperation::SourceOver,
+            1.,
+        );
+        NSGraphicsContext::restoreGraphicsState_class();
+        let png = unsafe {
+            rep.representationUsingType_properties(NSBitmapImageFileType::PNG, &NSDictionary::new())
+        }?;
+        let name = path.file_stem()?.to_string_lossy().into_owned();
+        let text = png.base64EncodedStringWithOptions(NSDataBase64EncodingOptions(0));
+        Some((name, text.to_string()))
+    })
+}
 
 pub fn trash(path: &Path) -> Result<(), String> {
     autoreleasepool(|_| {

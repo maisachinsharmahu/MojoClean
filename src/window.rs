@@ -163,6 +163,21 @@ fn command(v: &Value) -> Value {
         }
         "clean" => clean(v),
         "quit" => json!(mac::quit(&path())),
+        "apps" => v["ids"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|id| Some((id.as_str()?.to_string(), mac::app(id.as_str()?)?)))
+            .map(|(id, (name, png))| (id, json!([name, png])))
+            .collect::<serde_json::Map<_, _>>()
+            .into(),
+        "history" => {
+            let _ = std::process::Command::new("/usr/bin/open")
+                .arg("-t")
+                .arg(clean::history())
+                .status();
+            Value::Null
+        }
         "reveal" => {
             let _ = std::process::Command::new("/usr/bin/open")
                 .arg("-R")
@@ -194,9 +209,7 @@ fn scan() -> Value {
     let seen = AtomicU64::new(0);
     let start = std::time::Instant::now();
     let locked = std::fs::read_dir(home().join(".Trash")).is_err();
-    let live = |rows: &[(&str, usize, u64, bool)]| {
-        send("progress", &json!({"rows": rows, "trashLocked": locked}))
-    };
+    let live = |rows: &[junk::Row]| send("progress", &json!({"rows": rows, "trashLocked": locked}));
     let groups = junk::scan(&STOP, &seen, &[], Some(&live));
     let mut out = junk::to_json(&groups);
     let mut found = FOUND.lock().unwrap();
@@ -318,7 +331,7 @@ pub fn run() {
     window.setTitleVisibility(NSWindowTitleVisibility::Hidden);
     window.setMinSize(NSSize::new(1080., 700.));
     window.setBackgroundColor(Some(&NSColor::colorWithSRGBRed_green_blue_alpha(
-        0.06, 0.05, 0.11, 1.,
+        1., 0.957, 0.902, 1.,
     )));
 
     let config = unsafe { WKWebViewConfiguration::new(mtm) };
@@ -336,7 +349,7 @@ pub fn run() {
     // An empty native strip where the title bar is, so it always moves the window.
     let strip = NSView::initWithFrame(
         NSView::alloc(mtm),
-        NSRect::new(NSPoint::new(0., 0.), NSSize::new(frame.size.width, 36.)),
+        NSRect::new(NSPoint::new(0., 0.), NSSize::new(frame.size.width, 14.)),
     );
     strip.setAutoresizingMask(
         NSAutoresizingMaskOptions::ViewWidthSizable | NSAutoresizingMaskOptions::ViewMaxYMargin,
