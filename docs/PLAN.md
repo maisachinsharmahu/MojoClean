@@ -45,3 +45,9 @@ names, paths or anything about the user. Private package names can be left out. 
 - [x] Find by name, biggest or oldest first, everything in one list
 - [x] Clean removes only what the filter shows
 - [ ] Remember the last filter; saved rules such as "projects older than a year, every month"
+
+## Look (one theme, since 27 Dec 2026)
+
+- [x] Night violet, Figtree, M logo, Mojo with the Mac, glass symbols. Colour Lab and themes removed
+- [x] Space Map: ring with the biggest folders, list with everything, live count while measuring
+- [ ] New pages appear in the sidebar only when they work: Applications, Clutter, Protection, Developer Care
