@@ -2,7 +2,7 @@
 name = "mojoclean"
 version = "0.1.0"
 edition = "2021"
-description = "A fast, light Mac cleaner"
+description = "Free, open source CleanMyMac alternative in Rust"
 authors = ["Sachin Sharma <https://sachinsharma.dev>"]
 license = "Apache-2.0"
 repository = "https://github.com/maisachinsharmahu/MojoClean"

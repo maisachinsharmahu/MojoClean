@@ -2,23 +2,25 @@
   <img src="docs/images/banner.webp" alt="MojoClean: a clean, fast and roomy Mac. Free and open source, in Rust." width="100%">
 </p>
 
+<h1 align="center">The free, open source CleanMyMac alternative</h1>
+
 <p align="center">
-  <a href="https://github.com/maisachinsharmahu/MojoClean/actions/workflows/check.yml"><img src="https://github.com/maisachinsharmahu/MojoClean/actions/workflows/check.yml/badge.svg" alt="Checks"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache_2.0-ff7a14" alt="License: Apache 2.0"></a>
-  <img src="https://img.shields.io/badge/macOS-13_or_newer-1b1009" alt="macOS 13 or newer">
-  <img src="https://img.shields.io/badge/app_size-4.7_MB-18a06a" alt="App size: 4.7 MB">
+  <a href="LICENSE"><img src="docs/images/badge-license.svg" alt="License: Apache 2.0"></a>
+  <img src="docs/images/badge-macos.svg" alt="macOS 13 or newer">
+  <img src="docs/images/badge-size.svg" alt="Whole app: 4.7 MB">
+  <img src="docs/images/badge-rust.svg" alt="Made in Rust">
 </p>
 
 <p align="center">
   <a href="#install">Install</a> ·
   <a href="#what-it-does">Features</a> ·
   <a href="#fast-with-numbers">Benchmarks</a> ·
-  <a href="#mojoclean-and-cleanmymac">Compare</a> ·
+  <a href="#mojoclean-vs-cleanmymac">Compare</a> ·
   <a href="#safe-by-design">Safety</a> ·
   <a href="CONTRIBUTING.md">Contribute</a>
 </p>
 
-MojoClean finds what fills and slows your Mac, shows it to you in plain words, and removes only what you agree to. One small Rust program does it all: everyday junk, forgotten apps, double files, build leftovers and a live menu bar panel.
+**MojoClean is a CleanMyMac alternative that is free, tiny and open.** It finds what fills and slows your Mac, shows it to you in plain words, and removes only what you agree to. One small Rust program does it all: everyday junk, forgotten apps, double files, build leftovers and a live menu bar panel.
 
 **No account. No tracking. No subscription.**
 
@@ -103,7 +105,7 @@ Apple M4, macOS 26.3, other apps open.
 
 Every number, and the command to repeat it, is in [docs/BENCHMARKS.md](docs/BENCHMARKS.md). How it works inside: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-## MojoClean and CleanMyMac
+## MojoClean vs CleanMyMac
 
 CleanMyMac is a polished product by a professional team, and it does some things MojoClean does not. Here is the honest picture.
 
