@@ -75,6 +75,7 @@ def lamp(at, size, power, color='#ffffff', aim=(0, 0, 0)):
     o.location = at
     o.rotation_euler = (Vector(aim) - Vector(at)).to_track_quat('-Z', 'Y').to_euler()
     scene.collection.objects.link(o)
+    return o
 
 
 def mojo(mood='happy'):
@@ -219,13 +220,109 @@ def protection():
     group_turn((0, 0, .3))
 
 
+def badge(outline, bright, deep, turn=(-.1, 0, .42)):
+    """A thick slab of coloured glass with a glowing heart. `outline` gives the radius for an angle."""
+    pts = lambda k: [(k * outline(t) * math.cos(t), k * outline(t) * math.sin(t)) for t in (i * math.tau / 160 for i in range(160))]
+    glass = material(bright, .03, 1, glass=.92)
+    glass.node_tree.nodes['Principled BSDF'].inputs['IOR'].default_value = 1.3
+    slab(pts(1.12), .17, glass, (0, 0, 0), bevel=.13)
+    slab(pts(1.02), .05, material(bright, .22, 1, glow=.12, second=deep), (0, .1, 0), bevel=.09)
+    return turn
+
+
+def ngon(n, sharp, tilt=0):
+    """A soft polygon with n sides."""
+    return lambda t: (abs(math.cos(n * (t + tilt) / 4)) ** sharp + abs(math.sin(n * (t + tilt) / 4)) ** sharp) ** (-1 / sharp) * (1 if n != 4 else .93)
+
+
+PORCELAIN = lambda: material('#ffffff', .2, 1, soft=.15)
+
+
+def g_cleanup():
+    t = badge(lambda a: 1 + .055 * math.cos(9 * a), '#2df5b0', '#00a37f')
+    w, y = PORCELAIN(), -.42
+    slab([(-.4, .22), (.4, .22), (.31, -.56), (-.31, -.56)], .07, w, (0, y, 0), bevel=.08)
+    slab([(-.52, .42), (.52, .42), (.52, .47), (-.52, .47)], .07, w, (0, y, 0), (0, 0, 0), bevel=.075)
+    tube([(-.14, y, .55), (-.13, y, .7), (.13, y, .7), (.14, y, .55)], .055, w)
+    for x in (-.15, .15):
+        tube([(x, y - .17, .06), (x * .85, y - .17, -.38)], .045, material('#12b98e', .3))
+    group_turn(t)
+
+
+def g_performance():
+    t = badge(ngon(3, 2.6, math.pi / 6 + math.pi), '#ffb21f', '#ff4d1a')
+    slab([(.17, .78), (-.46, -.06), (-.06, -.06), (-.17, -.66), (.46, .2), (.07, .2)], .1, PORCELAIN(), (0, -.42, -.02), bevel=.075)
+    group_turn(t)
+
+
+def g_space():
+    t = badge(lambda a: 1.0, '#39b6ff', '#2238ff')
+    w = PORCELAIN()
+    ball((0, -.5, 0), (.46, .3, .46), w)
+    bpy.ops.mesh.primitive_torus_add(major_radius=.76, minor_radius=.055, major_segments=120, minor_segments=24, rotation=(.42, .42, 0), location=(0, -.55, 0))
+    finish(w)
+    group_turn(t)
+
+
+def g_apps():
+    t = badge(ngon(4, 5), '#b06bff', '#5a1fff')
+    w = PORCELAIN()
+    for x, z, k in ((-.33, .33, 0), (.33, .33, 1), (-.33, -.33, 0), (.33, -.33, 0)):
+        box((x + .03 * k, -.42, z + .03 * k), (.52, .24, .52), w, .11, (0, .5 * k, 0))
+    group_turn(t)
+
+
+def g_clutter():
+    t = badge(lambda a: 1 + .1 * math.cos(4 * a + math.pi), '#ff7ab8', '#e0186f')
+    w = PORCELAIN()
+    box((-.28, -.36, .3), (.56, .2, .3), w, .09)
+    box((0, -.36, .02), (1.16, .2, .78), w, .1)
+    box((0, -.52, -.1), (1.2, .16, .6), material('#ffd9ea', .2), .08, (.12, 0, 0))
+    group_turn(t)
+
+
+def g_protection():
+    t = badge(lambda a: 1.02 + .05 * math.cos(5 * a - math.pi / 2), '#ff6a5c', '#d4123f')
+    slab([(0, .68), (.3, .55), (.6, .52), (.62, .02), (.42, -.45), (0, -.74), (-.42, -.45), (-.62, .02), (-.6, .52), (-.3, .55)], .09, PORCELAIN(), (0, -.42, 0), curvy=True, bevel=.08)
+    tube([(-.22, -.62, .02), (-.12, -.62, -.1), (-.05, -.62, -.17), (.04, -.62, -.06), (.25, -.62, .2)], .06, material('#f0304f', .25))
+    group_turn(t)
+
+
+def g_developer():
+    t = badge(ngon(6, 6, math.pi / 6), '#28e0e6', '#0077d9')
+    w = PORCELAIN()
+    for s in (-1, 1):
+        tube([(s * .38, -.46, .32), (s * .7, -.46, .02), (s * .7, -.46, -.02), (s * .38, -.46, -.32)], .085, w)
+    tube([(-.13, -.46, -.42), (.13, -.46, .42)], .085, w)
+    group_turn(t)
+
+
+def g_xcode():
+    t = badge(ngon(5, 4, math.pi / 2), '#5f9bff', '#2a3cff')
+    w = PORCELAIN()
+    tube([(-.42, -.46, -.5), (.12, -.46, .14)], .1, w)
+    box((.2, -.46, .26), (.86, .28, .34), w, .1, (0, .87, 0))
+    group_turn(t)
+
+
+def g_installers():
+    t = badge(lambda a: 1 + .045 * math.cos(6 * a), '#ffd021', '#ff8a00')
+    w = PORCELAIN()
+    tube([(0, -.46, .56), (0, -.46, -.1)], .1, w)
+    tube([(-.3, -.46, .14), (-.02, -.46, -.16)], .1, w)
+    tube([(.3, -.46, .14), (.02, -.46, -.16)], .1, w)
+    tube([(-.5, -.46, -.3), (-.5, -.46, -.54), (.5, -.46, -.54), (.5, -.46, -.3)], .085, w)
+    group_turn(t)
+
+
 if name.startswith('mojo'):
     mojo(name[5:] or 'happy')
 else:
-    {'cleanup': cleanup, 'performance': performance, 'space': space, 'apps': apps, 'clutter': clutter, 'protection': protection}[name]()
+    {'g-xcode': g_xcode, 'g-installers': g_installers, 'g-cleanup': g_cleanup, 'g-performance': g_performance, 'g-space': g_space, 'g-apps': g_apps, 'g-clutter': g_clutter, 'g-protection': g_protection, 'g-developer': g_developer, 'cleanup': cleanup, 'performance': performance, 'space': space, 'apps': apps, 'clutter': clutter, 'protection': protection}[name]()
 
 lamp((-3.2, -3.6, 4.4), 3, 420)
-lamp((4, -2.4, 1.2), 2.4, 170, '#ff9ed0')
+side = lamp((4, -2.4, 1.2), 2.4, 170, '#ff9ed0')
+side.visible_glossy = not name.startswith('g-')  # else flat glass mirrors a hard square
 lamp((0, 4, 2.6), 4, 520, '#9f7bff')
 lamp((0, -2.5, -3.6), 3, 70, '#5fd8ff')
 world = bpy.data.worlds.new('w')
