@@ -48,6 +48,17 @@ names, paths or anything about the user. Private package names can be left out. 
 
 ## Look (one theme, since 27 Dec 2026)
 
-- [x] Black and mango orange, flat colours, no glows. Figtree, M logo, Mojo with the Mac, glass symbols. Colour Lab and themes removed
+- [x] Light and warm: mango orange, one soft colour per page, white cards, no glows. Figtree, M logo, Mojo with the Mac, real app icons, tool logos (Simple Icons, CC0). Dark versions were tried and dropped
+- [x] Work pages have a slim sidebar with icons only. A scan opens the review directly, Back leads to the summary
+- [x] Opening: a mango drop falls and becomes the sun, then the Mac and Mojo land
 - [x] Space Map: ring with the biggest folders, list with everything, live count while measuring
 - [ ] New pages appear in the sidebar only when they work: Applications, Clutter, Protection, Developer Care
+
+## Safety rules (tested, see `src/clean.rs` and `src/guard.rs`)
+
+- Only things that can be made again are deleted. Everything else can at most go to the Trash
+- Folders with files committed to Git are never listed
+- Running projects, open apps and booted simulators are refused, checked again right before removing
+- Python environments without a package list, finished apps (APK, IPA) and simulators are marked "Look first" and never picked in bulk
+- Every removal is written to `~/Library/Application Support/MojoClean/history.log`
+- `MojoClean audit` lists everything a scan offers, one line each, and removes nothing
