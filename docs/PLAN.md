@@ -9,7 +9,7 @@ Everything asked for, and what is done. A feature is done only when it is tested
 - [x] Glass 3D symbols and glass cards
 - [x] Light and dark mode, with 12 separate dark themes
 
-## CleanMyMac parity
+## Everyday features
 - [x] Smart Scan, cleanup with review, simulators, heavy apps with quit, space map
 - [x] Applications: uninstall with leftovers, unused apps, left-behind files
 - [ ] Applications: updates
