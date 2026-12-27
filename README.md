@@ -159,7 +159,19 @@ Every page has its own colour in both. One switch with a sun and a moon changes 
 
 ## Install
 
-You need macOS 13 or newer, the Xcode command line tools (`xcode-select --install`) and [Rust](https://rustup.rs). Building takes about two minutes.
+**[Download for Apple chips](https://github.com/maisachinsharmahu/MojoClean/releases/latest/download/MojoClean-Apple-chip.dmg)** (M1 and newer) · **[Download for Intel](https://github.com/maisachinsharmahu/MojoClean/releases/latest/download/MojoClean-Intel.dmg)** · 4 MB, macOS 13 or newer
+
+1. Open the file and drag MojoClean to Applications.
+2. Open it once. macOS says it cannot check the app, because it is not notarized by Apple yet.
+3. Go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**. You do this only once.
+
+Mojo then appears in your menu bar. For complete results, allow Full Disk Access when the app offers it.
+
+<details>
+<summary><b>Or build it yourself</b></summary>
+<br>
+
+You need the Xcode command line tools (`xcode-select --install`) and [Rust](https://rustup.rs).
 
 ```bash
 git clone https://github.com/maisachinsharmahu/MojoClean.git
@@ -168,7 +180,7 @@ bash scripts/build_app.sh
 open dist/MojoClean.app
 ```
 
-Mojo appears in your menu bar. Drag `dist/MojoClean.app` to Applications to keep it. For complete results, allow Full Disk Access when the app offers it.
+</details>
 
 ## Fast, with numbers
 
