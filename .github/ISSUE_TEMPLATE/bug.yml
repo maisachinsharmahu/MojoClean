@@ -1,0 +1,19 @@
+name: Something is wrong
+description: A bug, a wrong number, or something offered that should stay
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Please replace real file and folder names. If it **removed** something it should not have, use the private report under Security instead."
+  - type: textarea
+    id: what
+    attributes: { label: What happened, and what did you expect? }
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes: { label: How can we see it too? }
+    validations: { required: true }
+  - type: input
+    id: mac
+    attributes: { label: Your Mac, placeholder: "MacBook Air M4, macOS 26.3, MojoClean 0.1.0" }
+    validations: { required: true }
