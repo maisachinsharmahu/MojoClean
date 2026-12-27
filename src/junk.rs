@@ -428,7 +428,7 @@ fn app_caches(running: &procs::Running) -> Group {
     }
     let mut g = Group::new(
         "appdata",
-        "Caches inside app data",
+        "App data caches",
         "Browser-style caches that apps keep next to their settings. Settings and logins stay.",
     );
     for p in children(&home().join("Library/Application Support")) {

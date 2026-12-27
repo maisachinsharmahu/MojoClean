@@ -17,13 +17,12 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 const PAGE: &str = include_str!("../ui/index.html");
-const ART: [(&str, &[u8]); 10] = [
+const ART: [(&str, &[u8]); 9] = [
     ("hero", include_bytes!("../ui/art/hero.png")),
     ("mojo", include_bytes!("../ui/art/mojo.png")),
     ("mojo-search", include_bytes!("../ui/art/mojo-search.png")),
     ("mojo-party", include_bytes!("../ui/art/mojo-party.png")),
     ("logo", include_bytes!("../ui/art/logo.png")),
-    ("disk", include_bytes!("../ui/art/disk.png")),
     ("g-cleanup", include_bytes!("../ui/art/g-cleanup.png")),
     ("g-developer", include_bytes!("../ui/art/g-developer.png")),
     (
