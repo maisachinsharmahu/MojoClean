@@ -64,7 +64,7 @@ dialog .live{padding:0;margin-top:14px;text-align:left}dialog .lrow{padding:6px 
 -webkit-mask:var(--cut) 0 0/100% 100% no-repeat}
 .fill i{position:relative;display:block;flex:none;height:100%;background:linear-gradient(var(--c) 80%,color-mix(in srgb,var(--c) 72%,#3a0d00) 80%);transition:width .35s steps(3)}
 /* The newest block blinks while Mojo is searching. */
-.share i::after{content:'';position:absolute;inset:0 0 0 auto;width:calc(100%/var(--k,1));background:#fff;animation:blink 1.1s steps(2,jump-none) infinite}@keyframes blink{from{opacity:.55}to{opacity:0}}
+.share i+i::after{content:'';position:absolute;inset:0 0 0 auto;width:calc(100%/var(--k,1));background:#fff;animation:blink 1.1s steps(2,jump-none) infinite}@keyframes blink{from{opacity:.55}to{opacity:0}}
 /* Work pages: only the icons stay, the list gets the room. */
 body:not([data-view=smart]){grid-template-columns:82px minmax(0,1fr)}body:not([data-view=smart]) nav{padding:46px 14px 16px;align-items:center}
 body:not([data-view=smart]) nav .brand{padding:0 0 12px;font-size:0;gap:0}body:not([data-view=smart]) nav button{width:52px;height:50px;padding:0;justify-content:center;font-size:0;gap:0}body:not([data-view=smart]) nav .ic{width:24px;height:24px}body:not([data-view=smart]) nav button.on{background:var(--accent)}body:not([data-view=smart]) nav button.on .ic{color:#fff}
@@ -72,17 +72,18 @@ body:not([data-view=smart]) .view:not(.poster){padding:20px 28px 22px 26px}
 /* Review */
 .top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin:0 0 12px}.top h1{font-size:19px;letter-spacing:-.2px}.top>:last-child{justify-self:end}
 .back{justify-self:start;display:flex;align-items:center;gap:6px;padding:8px 14px 8px 8px;margin-left:-8px;border-radius:11px;font-weight:600}.back .ic{width:18px;height:18px;transform:scaleX(-1)}.back:hover{background:var(--sel)}
-.drives{display:flex;gap:12px}
-.drive{flex:1;min-width:0;display:flex;align-items:center;gap:14px;padding:9px 16px;border-radius:14px;background:var(--card);border:2px solid transparent;transition:border-color .2s,background-color .2s;font-size:14px;white-space:nowrap}.drive:hover{background:#fff}.drive.on{border-color:var(--accent);background:#fff}.drive b{font-weight:650}
-.drive .fill{flex:1;min-width:60px;--h:17px;margin:0}.drive em{font-style:normal;font-weight:650;color:var(--mint)}
+.aside{display:flex;flex-direction:column;gap:12px;min-height:0}.aside .kinds{flex:1;min-height:0}.drives{display:grid;gap:8px}
+.drive{min-width:0;display:block;text-align:left;padding:9px 13px 11px;border-radius:14px;background:var(--card);border:2px solid transparent;transition:border-color .2s,background-color .2s;font-size:14px;white-space:nowrap}.drive:hover{background:#fff}.drive.on{border-color:var(--accent);background:#fff}.drive b{font-weight:650}
+.drive .t{display:flex;justify-content:space-between;gap:12px}.drive .fill{--h:17px;margin-top:8px}.drive em{display:block;margin-top:6px;font-size:13px;font-style:normal;font-weight:650;color:var(--mint)}
 .panel{display:flex;flex-direction:column;min-height:0;background:var(--card);border:1px solid var(--rim);border-radius:20px;overflow:hidden}.panel .head{padding:14px 20px 12px;border-bottom:1px solid var(--rim)}.panel h2{font-size:22px}.panel .list{flex:1}
-.pickall{display:flex;align-items:center;gap:14px;padding:10px 21px;border-bottom:1px solid var(--rim)}.pickall .plain{padding:4px 0;font-size:14px}
+.pickall{display:flex;align-items:center;gap:10px;padding:9px 14px 9px 21px;border-bottom:1px solid var(--rim)}.pickall b{margin-left:4px}.pickall .plain{padding:7px 8px;font-size:14px;white-space:nowrap}.pickall [type=search]{width:170px;flex:none}
+.pickall>b{white-space:nowrap;flex:1 0 auto}.pickage{--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23766a60' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");appearance:none;font:inherit;font-size:14px;font-weight:550;padding:7px 28px 7px 13px;color:var(--text);flex:0 1 auto;min-width:70px;text-overflow:ellipsis;background-image:var(--chev);background-repeat:no-repeat;background-position:right 12px center;background-size:9px}.pickage[hidden]{display:none}.pickage.on{background-color:var(--accent);color:#fff;filter:none;--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E")}
 .lg{width:38px;height:38px;flex:none;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 13%,#fff);color:var(--c);font-weight:700;font-size:16px}.lg svg{width:21px;height:21px;fill:currentColor}.lg .ic{fill:none}.lg img{width:38px;height:38px}.lg.app{background:none}
 .tag{flex:none;padding:4px 11px;border-radius:99px;font-size:12.5px;font-weight:600;background:#ffb84d40;color:#8a4a00}.tag.busy{background:#2b8fe626;color:#135d9e}
 .unit>.item{contain-intrinsic-size:0 60px}.more{width:30px;height:30px;display:grid;place-items:center;border-radius:9px;flex:none;color:var(--dim)}.more:hover{background:var(--sel)}.more .ic{width:16px;height:16px;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}.open>.item .more .ic{transform:rotate(90deg)}.more.none{visibility:hidden}
 .parts{margin:0 0 8px 32px;padding-left:14px;border-left:2px solid var(--rim)}.parts .item{padding:7px 13px 7px 10px}.parts .name{font-size:14.5px}.unit.open{animation:none}
 /* Found on each disk while scanning */
-.share{display:grid;gap:12px;width:min(340px,90%);margin:0 auto 22px;text-align:left}.share .t{display:flex;justify-content:space-between;gap:12px}.share b{font-weight:650}.share .fill{--h:24px;margin-top:7px}
+.share{display:grid;gap:12px;width:min(380px,92%);margin:0 auto 22px;text-align:left}.share .t{display:flex;justify-content:space-between;gap:12px}.share b{font-weight:650}.share small{display:inline;white-space:nowrap;color:var(--dim);font-size:13.5px}.key{display:flex;justify-content:center;gap:18px;font-size:13px;color:var(--dim)}.key span::before{content:'';display:inline-block;width:9px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:linear-gradient(var(--c) 78%,color-mix(in srgb,var(--c) 80%,#5a2a00) 78%)}.share .fill{--h:24px;margin-top:7px}
 
 .filters{display:flex;align-items:center;gap:12px;margin-top:14px}.filters .seg{flex:1;min-width:0}.filters .seg button{padding:7px 6px}.filters small{white-space:nowrap}
 input[type=search]{width:170px;flex:none;min-width:0;padding:9px 14px;border-radius:13px;border:1px solid var(--rim);background:var(--card);color:var(--text);font:inherit;outline-offset:0}input::placeholder{color:var(--dim)}
@@ -98,8 +99,9 @@ input[type=checkbox]:checked{background:#e25200 url("data:image/svg+xml,%3Csvg x
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:14px 0}.tile{padding:16px 18px 18px}.tile b{font-size:21px;letter-spacing:-.4px;display:block;line-height:1.25}.tile .fill{margin-top:13px}.say{align-self:flex-start}
 .orb{width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:50%;color:#fff;background:var(--c);box-shadow:inset 0 -4px 0 #3a0d0038}
 .speed{padding:10px}.speed .item{gap:16px;padding:9px 12px;contain-intrinsic-size:0 60px}.speed .lg,.speed .lg img{width:42px;height:42px}.speed .name{width:clamp(130px,19vw,220px);flex:none;font-size:15.5px;font-weight:600!important}.speed .fill{flex:1;min-width:60px;--h:22px;margin:0}.speed .item>b{width:72px;text-align:right;font-size:16.5px}.cpu{width:88px;flex:none;text-align:center;padding:4px 0;border-radius:99px;font-size:13px;font-weight:600;color:var(--dim);background:var(--sel)}.cpu.hot{background:#ff6a4a2e;color:#b32812}
-.empty{margin:auto;text-align:center}.empty .stage{height:300px;margin-bottom:8px}.empty .sub{margin:8px auto 22px}
+.empty{margin:auto;text-align:center;min-width:min(440px,100%)}.empty .stage{height:300px;margin-bottom:8px}.empty .sub{margin:8px auto 22px}
 /* Space Map */
+.reading{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:14px;color:var(--dim)}.reading .ring{width:18px;height:18px;border-top-color:var(--accent);animation:spin .9s linear infinite}.reading .fill{flex:1;min-width:80px;--h:14px;margin:0}.reading span{white-space:nowrap}
 .map{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:18px;margin-top:16px}
 .donut{position:relative;display:grid;place-items:center;min-height:0;min-width:0}.donut svg{width:100%;height:100%;max-height:520px;overflow:visible}.donut path{stroke:var(--bg);stroke-width:1.1;transition:opacity .2s,transform .25s cubic-bezier(.3,1.4,.5,1)}
 .map.pick .donut path:not(.hot){opacity:.28}.donut path.hot{transform:scale(1.035)}.donut div{position:absolute;inset:0;margin:auto;width:46%;height:max-content;text-align:center;pointer-events:none}.donut b{display:block;font-size:34px;font-weight:720;letter-spacing:-1.2px;line-height:1.1}
@@ -161,7 +163,7 @@ function h(tag,props,...kids){
   fill(e,kids);
   return e;
 }
-const size=b=>{if(b>=1e9)return(b/1e9).toFixed(b>=1e11?0:1)+' GB';if(b>=1e6)return Math.round(b/1e6)+' MB';return Math.max(1,Math.round(b/1e3))+' KB'};
+const size=b=>{if(b>=9.995e11)return +(b/1e12).toFixed(1)+' TB';if(b>=1e9)return(b/1e9).toFixed(b>=1e11?0:1)+' GB';if(b>=1e6)return Math.round(b/1e6)+' MB';return Math.max(1,Math.round(b/1e3))+' KB'};
 const pic=n=>h('img',{src:ART[n],alt:'',draggable:'false'});
 const mj=n=>{const e=pic(n);e.classList.add('mj');e.onclick=()=>e.animate([{transform:'none'},{transform:'scale(1.15,.8)',offset:.15},{transform:'translateY(-70px) rotate(200deg) scale(.95,1.05)',offset:.5},{transform:'rotate(360deg) scale(1.18,.78)',offset:.8},{transform:'rotate(360deg)'}],{duration:850,easing:'ease-in-out'});return e};
 const stage=(n='mojo-search')=>h('div',{class:'stage'},h('i',{class:'sun'}),n==='mojo-search'&&h('div',{class:'radar'},h('i'),h('i'),h('i')),mj(n));
@@ -230,7 +232,7 @@ function logo(app,tool,sign,name){
 }
 const VIEWS=[['smart','Smart Scan','home'],['cleanup','Cleanup','cleanup'],['performance','Speed','speed'],['space','Space Map','space']];
 
-let view='smart',scan=null,scanning=false,picked=new Set(),wide=new Set(),group=null,health=null,filter={drive:null,age:0,find:'',oldest:false},place=null,waiting=new Map(),next=1;
+let view='smart',scan=null,scanning=false,picked=new Set(),wide=new Set(),group=null,health=null,filter={lang:'',min:0,kind:'',drive:null,age:0,find:'',oldest:false},place=null,waiting=new Map(),next=1;
 const ask=(cmd,data)=>new Promise(done=>{const id=next++;waiting.set(id,done);webkit.messageHandlers.mojo.postMessage(JSON.stringify({...data,id,cmd}))});
 const mojo={
   reply({id,result}){waiting.get(id)?.(result);waiting.delete(id)},
@@ -239,7 +241,6 @@ const mojo={
     for(const row of live.rows){const mine=list.filter(g=>row.ids.includes(g[0]));if(mine.length)live.set(row,mine.reduce((t,g)=>t+sum(g[1]),0),mine.length===row.ids.length&&mine.every(g=>g[2])?'done':'now')}
     share(list);
   },
-  measuring({bytes,done,of}){const e=$('#sofar');if(e){e.textContent=size(bytes);$('#howfar').textContent=`${done} of ${of} folders measured`}},
   cleaning({id,name,at,of,freed}){
     const e=$('#doing');if(!e||!live)return;e.textContent=`${at+1} of ${of}: ${name}`;$('#freed').textContent=size(freed)+' freed';
     const now=live.rows.findIndex(r=>r.items.has(id));live.rows.forEach((r,i)=>live.set(r,r.to,i<now?'done':i===now?'now':'wait'));
@@ -250,10 +251,11 @@ const KINDS=[['code','Project leftovers',['projects']],['tools','Developer tools
 const iconOf=id=>KINDS.find(k=>k[2].includes(id))?.[0]||'logs';
 let live=null;
 const sum=a=>a.reduce((t,n)=>t+n,0);
-/** How much of the find is on which disk. */
+/** What was found on each disk, against that disk's real size. */
+const BLOCKS=30,USED='#ffc58f';
+const parts_of=(d,found)=>{const used=1-d.free/d.total,k=share_of(found/d.total,BLOCKS),u=Math.max(k,share_of(used,BLOCKS));return[u-k,k]};
 function share(list){
-  const all=sum(list.map(g=>sum(g[1])))||1;
-  document.querySelectorAll('.share>div').forEach((e,n)=>{const b=sum(list.map(g=>g[1][n]||0));e.querySelector('b').textContent=b?size(b):'0 GB';const i=e.querySelector('i'),k=share_of(b/all,20);i.style.width=5*k+'%';i.style.setProperty('--k',k||1)});
+  document.querySelectorAll('.share>.dk1').forEach((e,n)=>{const d=health.drives[n],b=sum(list.map(g=>g[1][n]||0)),p=parts_of(d,b);e.querySelector('b').textContent=b?size(b):'0 GB';e.querySelectorAll('i').forEach((i,x)=>{i.style.width=100*p[x]/BLOCKS+'%';i.style.setProperty('--k',p[x]||1)})});
 }
 /** Numbers glide to their new value instead of jumping. */
 function liveList(kinds,total){
@@ -274,7 +276,7 @@ function nav(){
   set($('#nav'),h('div',{class:'brand'},pic('logo'),'MojoClean'),VIEWS.map(([id,name,art])=>h('button',{class:id===view?'on':'','aria-current':id===view&&'page',title:name,'aria-label':name,onclick:()=>go(id)},ic(art),name)),
     health&&!open&&h('button',{class:'status',title:'Allow full access','aria-label':'Allow full access',style:'--k:var(--amber)',onclick:()=>ask('access')},ic('shield'),'Allow full access'));
 }
-function go(v){view=v;document.body.dataset.view=v;nav();draw()}
+function go(v){if(view==='space'&&v!=='space'){looking++;ask('leave')}view=v;document.body.dataset.view=v;nav();draw();if(v==='space'&&place)open(place.path,false,true)}
 let first=true;
 /** Every new page bursts out of the last click. Mojo flies along when both pages have him. */
 function draw(){
@@ -296,7 +298,7 @@ async function startScan(){
   if(scanning)return;scanning=true;scan=live=null;draw();
   const r=await ask('scan'),e=$('.scan .mj')?.getBoundingClientRect();if(e){const s=document.documentElement.style;s.setProperty('--bx',e.left+e.width/2+'px');s.setProperty('--by',e.top+e.height/2+'px')}
   scanning=false;live=null;nap();if(!r)return draw();
-  scan=r;group='all';wide.clear();filter={drive:null,age:0,find:'',oldest:false};picked=new Set(all().filter(i=>i.safe).map(i=>i.id));
+  scan=r;group='all';wide.clear();filter={lang:'',min:0,kind:'',drive:null,age:0,find:'',oldest:false};picked=new Set(all().filter(i=>i.safe).map(i=>i.id));
   await learnApps(all().map(i=>i.app));if(view==='smart')go('cleanup');else draw();
 }
 /** Only real measurements count, and the worst one decides. */
@@ -316,12 +318,12 @@ function smart(){
   if(scanning){
     // Leaving this page and coming back keeps the same live list.
     if(!live){live=liveList(KINDS,h('div',{class:'total num'}));live.box.classList.add('glass');for(const r of live.rows)live.set(r,0,'now')}
-    return fill(v,[h('div',{class:'scan'},h('div',{class:'side'},stage(),live.total,h('p',{class:'sub'},'found so far. Nothing is removed.'),h('div',{class:'share num'},(health?.drives||[]).map(d=>h('div',null,h('div',{class:'t'},h('span',{class:'cut'},d.name),h('b',null,'0 GB')),meter([[MANGO,0]],20)))),h('button',{class:'soft',style:'padding:12px 32px',onclick:e=>{e.currentTarget.disabled=true;ask('stop')}},'Stop')),live.box)]);
+    return fill(v,[h('div',{class:'scan'},h('div',{class:'side'},stage(),live.total,h('p',{class:'sub'},'found so far. Nothing is removed.'),h('div',{class:'share num'},(health?.drives||[]).map(d=>h('div',{class:'dk1'},h('div',{class:'t'},h('span',{class:'cut'},d.name),h('span',null,h('b',null,'0 GB'),h('small',null,' of '+size(d.total)))),meter([[USED,1-d.free/d.total],[MANGO,0]],BLOCKS))),health&&h('div',{class:'key'},[['Found',MANGO],['In use',USED],['Free','#fffdf9']].map(([t,c])=>h('span',{style:`--c:${c}`},t)))),h('button',{class:'soft',style:'padding:12px 32px',onclick:e=>{e.currentTarget.disabled=true;ask('stop')}},'Stop')),live.box)]);
   }
   if(!scan){
     return fill(v,[h('div',{class:'hero'},h('div',null,h('h1',null,h('span',{class:'lines dark'},h('b',null,'Keep your Mac')),h('span',{class:'lines'},h('b',null,'clean, fast and roomy.'))),h('p',{class:'sub'},'Finds junk on every disk. You decide what goes.'),h('button',{class:'go',onclick:startScan},'Run Smart Scan')),duo()),disks(h('div',{id:'disks'}))]);
   }
-  const items=(...ids)=>scan.groups.filter(g=>ids.includes(g.id)).flatMap(g=>g.items),look=(id,age=0)=>()=>{group=id;filter={drive:null,age,find:'',oldest:false};go('cleanup')},safe=pickedBytes(),old=items('projects').filter(i=>i.days>=365);
+  const items=(...ids)=>scan.groups.filter(g=>ids.includes(g.id)).flatMap(g=>g.items),look=(id,age=0)=>()=>{group=id;filter={lang:'',min:0,kind:'',drive:null,age,find:'',oldest:false};go('cleanup')},safe=pickedBytes(),old=items('projects').filter(i=>i.days>=365);
   const card=(icon,name,list,on)=>h('button',{class:'cardx',onclick:on},pic('g-'+icon),h('span',{class:'grow'},h('b',{class:'num'},list.length?size(sumOf(list)):'None'),h('small',null,name)));
   return fill(v,[h('div',{class:'hero'},h('div',null,h('h1',{class:'num'},h('span',{class:'dark'},count(h('b',{style:'font-weight:inherit'}),scan.bytes,' found.')),h('span',null,safe?size(safe)+' can go.':'Nothing picked yet.')),
       h('p',{class:'sub'},scan.stopped?'You stopped early, so this is not everything.':all().some(i=>picked.has(i.id)&&!i.safe)?'This includes things you picked yourself.':'Only things that come back by themselves are picked.'),
@@ -336,12 +338,21 @@ const ago=d=>d==null?'Age unknown':d<1?'Today':d<2?'Yesterday':d<60?`${d} days a
 /** The folder it sits in, short enough to read. */
 const where=i=>{const p=i.path.replace(/^\/Users\/[^/]+/,'/Home').split('/').slice(1,-1);return p.length>3?'… / '+p.slice(-3).join(' / '):p.join(' / ')};
 /** Things of unknown age never pass an age filter. */
-const fits=i=>(!filter.drive||i.drive===filter.drive)&&(!filter.age||i.days!=null&&i.days>=filter.age)&&(!filter.find||(i.name+' '+(apps[i.app]?.[0]||'')+' '+i.path).toLowerCase().includes(filter.find));
+/** The language or tool a thing belongs to, from its logo. */
+const LANGS={JavaScript:'node_modules next turbo npm npx bun yarn pnpm playwright prisma',Rust:'target cargo',Python:'python python3 pip uv pytorch hugging',Flutter:'build dart_tool flutter','Android and Java':'gradle maven android','Apple apps':'pods cocoapods xcode',Go:'go'},LANG=Object.fromEntries(Object.entries(LANGS).flatMap(([l,ids])=>ids.split(' ').map(id=>[id,l])));
+const SIZES=[[0,'Any size'],[1e8,'Over 100 MB'],[1e9,'Over 1 GB'],[5e9,'Over 5 GB']],SORTS=[['','Safe or not'],['safe','Safe'],['ask','Your choice'],['care','Look first']];
+const sortOf=i=>i.care?'care':i.safe?'safe':'ask';
+/** Does an item pass the filters? `but` leaves one of them out. */
+const fits=(i,but)=>(!filter.drive||i.drive===filter.drive)&&(but==='age'||!filter.age||i.days!=null&&i.days>=filter.age)&&(but==='lang'||!filter.lang||LANG[i.logo]===filter.lang)&&(but==='min'||!filter.min||i.bytes>=filter.min)&&(but==='kind'||!filter.kind||sortOf(i)===filter.kind)&&(!filter.find||(i.name+' '+(apps[i.app]?.[0]||'')+' '+i.path).toLowerCase().includes(filter.find));
 function cleanup(){
   const v=h('section',{class:'view'});
   if(!scan){v.classList.add('poster');v.append(h('div',{class:'empty'},stage(),h('h1',null,scanning?'Still scanning…':'Nothing scanned yet'),h('p',{class:'sub',style:'margin:8px auto 22px'},'A scan shows every item before anything is removed.'),!scanning&&h('button',{class:'go',onclick:()=>{go('smart');startScan()}},'Start scan')));return v}
   if(!scan.groups.length){v.classList.add('poster');v.append(h('div',{class:'empty'},stage('mojo-party'),h('h1',null,'All clean!')));return v}
-  const drives=h('div',{class:'drives'}),left=h('div',{class:'list kinds'}),title=h('h2'),about=h('p',{class:'sub'}),ages=h('div',{class:'seg'}),every=h('input',{type:'checkbox','aria-label':'Pick all shown'}),allText=h('b',{class:'grow num'}),order=h('button',{class:'plain',onclick:()=>{filter.oldest=!filter.oldest;show()}}),right=h('div',{class:'list'}),sum=h('div',{class:'big num'}),hidden=h('small'),
+  const drives=h('div',{class:'drives'}),left=h('div',{class:'list kinds'}),menu=(key,label,choices)=>{const e=h('select',{class:'soft pickage','aria-label':label,onchange:()=>{filter[key]=typeof filter[key]==='number'?+e.value:e.value;show()}});
+      // Only what is there can be chosen, with its size.
+      e.fresh=list=>{const mine=list.filter(i=>fits(i,key));set(e,choices().map(([v,name,has])=>{const n=!v?0:sumOf(mine.filter(has));return(!v||n>0||filter[key]===v)&&h('option',{value:v},v?`${name} · ${size(n)}`:name)}));e.value=filter[key];e.style.width=(e.selectedOptions[0]?.text.length||8)*7.3+46+'px';e.classList.toggle('on',!!filter[key]);e.hidden=e.options.length<2};return e},
+    menus=[menu('lang','Language',()=>[['','Any language'],...Object.keys(LANGS).map(l=>[l,l,i=>LANG[i.logo]===l])]),menu('age','Not used for a while',()=>AGES.map(([d,n])=>[d,d?`Unused ${n}`:'Any age',i=>i.days!=null&&i.days>=d])),menu('min','Size',()=>SIZES.map(([b,n])=>[b,n,i=>i.bytes>=b])),menu('kind','How safe',()=>SORTS.map(([s,n])=>[s,n,i=>sortOf(i)===s]))],
+    every=h('input',{type:'checkbox','aria-label':'Pick all shown'}),allText=h('b',{class:'grow num'}),order=h('button',{class:'plain',onclick:()=>{filter.oldest=!filter.oldest;show()}}),right=h('div',{class:'list'}),sum=h('div',{class:'big num'}),hidden=h('small'),
     clean=h('button',{class:'go',style:'padding:14px 38px;font-size:16.5px',onclick:()=>confirmClean(all().filter(i=>picked.has(i.id)&&fits(i)))},'Clean'),none=h('button',{class:'soft',onclick:()=>{for(const i of all())if(fits(i))picked.delete(i.id);update()}},'Pick nothing');
   const find=h('input',{type:'search',placeholder:'Find by name','aria-label':'Find by name',oninput:()=>{filter.find=find.value.trim().toLowerCase();show()}});find.value=filter.find;
   let marks=[],shown=[],boxes=[];
@@ -358,10 +369,10 @@ function cleanup(){
     for(const[box,list]of boxes)tick(box,list);
     for(const[list,s]of marks)s.classList.toggle('some',list.some(i=>picked.has(i.id)));
     set(drives,(health?.drives||[]).map(d=>{
-      const junk=all().filter(i=>i.drive===d.id),go=junk.filter(i=>picked.has(i.id)&&fits(i)),J=sumOf(junk),P=sumOf(go),on=filter.drive===d.id;
+      const junk=all().filter(i=>i.drive===d.id),go=junk.filter(i=>picked.has(i.id)&&fits(i)),J=sumOf(junk),P=sumOf(go),back=sumOf(go.filter(i=>!i.trash)),on=filter.drive===d.id;
       return h('button',{class:'drive'+(on?' on':''),'aria-pressed':String(on),title:`${size(d.free)} free of ${size(d.total)}. ${size(J)} found here, ${size(P)} picked. Click to show ${on?'every disk':'only this disk'}.`,onclick:()=>{filter.drive=on?null:d.id;show()}},
-        h('b',{class:'cut'},d.name),meter([['#b3a498',Math.max(0,d.total-d.free-J)/d.total],[MANGO,(J-P)/d.total],[GREEN,P/d.total]],26),
-        h('span',{class:'num'},size(d.free)+' free'),P>0&&h('em',{class:'num'},`${size(d.free+sumOf(go.filter(i=>!i.trash)))} after`));
+        h('div',{class:'t'},h('b',{class:'cut'},d.name),h('span',{class:'num'},size(d.free)+' free')),
+        meter([['#b3a498',(d.total-d.free-back)/d.total],[GREEN,back/d.total]],20),back>0&&h('em',{class:'num'},size(d.free+back)+' free after cleaning'));
     }));
   };
   const tag=list=>list.some(i=>/running right now|In use|Quit the app/.test(i.note))?h('span',{class:'tag busy'},'In use'):list.every(i=>i.care)&&h('span',{class:'tag'},'Look first');
@@ -380,10 +391,9 @@ function cleanup(){
   };
   const show=()=>{
     const g=scan.groups.find(g=>g.id===group);
-    title.textContent=g?g.title:'Everything';about.textContent=g?g.about:'Picked for you: only things that come back by themselves.';
-    set(ages,AGES.map(([d,name])=>h('button',{class:d===filter.age?'on':'','aria-pressed':String(d===filter.age),onclick:()=>{filter.age=d;show()}},name)));
+    for(const m of menus)m.fresh(g?g.items:all());
     marks=[];boxes=[];
-    set(left,[{id:'all',title:'Everything',items:all()},...scan.groups].filter(x=>x.id==='all'||x===g||x.items.some(fits)).map(x=>{const mine=x.items.filter(fits),s=h('small',{class:'num'},size(sumOf(mine))),on=x.id===(g?.id||'all');marks.push([mine,s]);return h('button',{class:'g'+(on?' on':''),onclick:()=>{group=x.id;show()}},ic(x.id==='all'?'scan':iconOf(x.id)),h('span',{class:'grow cut'},x.title),s)}));
+    set(left,[{id:'all',title:'Everything',items:all()},...scan.groups].filter(x=>x.id==='all'||x===g||x.items.some(fits)).map(x=>{const mine=x.items.filter(fits),s=h('small',{class:'num'},size(sumOf(mine))),on=x.id===(g?.id||'all');marks.push([mine,s]);return h('button',{class:'g'+(on?' on':''),title:x.about||'',onclick:()=>{group=x.id;show()}},ic(x.id==='all'?'scan':iconOf(x.id)),h('span',{class:'grow cut'},x.title),s)}));
     shown=(g?g.items:all()).filter(fits);
     // One row for each project or app, however many folders it has.
     const units=new Map();
@@ -392,13 +402,13 @@ function cleanup(){
       if(!units.has(key))units.set(key,{key,group:G.id,top:i.top,name:i.project||apps[i.app]?.[0]||(G.id==='appdata'?i.app:i.name),items:[]});units.get(key).items.push(i);
     }
     const age=u=>Math.min(...u.items.map(i=>i.days??-1)),rows=[...units.values()].sort((a,b)=>filter.oldest?age(b)-age(a):sumOf(b.items)-sumOf(a.items));
-    const L=easy(),rest=shown.length-L.length;allText.textContent=`Pick all, ${size(sumOf(L))}`+(rest?`. ${rest} to look at first stay out`:'');order.textContent=filter.oldest?'Oldest first':'Biggest first';
-    set(right,rows.map(u=>row(u,u.group)),!rows.length&&h('p',{class:'sub',style:'padding:40px;text-align:center;max-width:none'},'Nothing matches. Try a shorter time or another disk.'));
+    const L=easy(),rest=shown.length-L.length;allText.textContent=`Pick all, ${size(sumOf(L))}`;allText.title=rest?`${rest} marked "Look first" are never picked for you`:'';order.textContent=filter.oldest?'Oldest first':'Biggest first';
+    set(right,rows.map(u=>row(u,u.group)),!rows.length&&h('p',{class:'sub',style:'padding:40px;text-align:center;max-width:none'},'Nothing matches. Change or clear a filter above.'));
     update();
   };
   show();
-  v.append(h('div',{class:'top'},h('button',{class:'back',onclick:()=>go('smart')},ic('next'),'Summary'),h('h1',null,'Review'),h('button',{class:'soft',onclick:()=>{go('smart');startScan()}},'Scan again')),drives,
-    h('div',{class:'cols'},left,h('div',{class:'panel'},h('div',{class:'head'},title,about,h('div',{class:'filters'},h('small',null,'Not used for'),ages,find)),h('div',{class:'pickall'},every,allText,order),pop(right))),
+  v.append(h('div',{class:'top'},h('button',{class:'back',onclick:()=>go('smart')},ic('next'),'Summary'),h('h1',null,'Review'),h('div',{class:'row',style:'justify-content:flex-end'},find,h('button',{class:'soft',onclick:()=>{go('smart');startScan()}},'Scan again'))),
+    h('div',{class:'cols'},h('div',{class:'aside'},left,drives),h('div',{class:'panel'},h('div',{class:'pickall'},every,allText,menus,order),pop(right))),
     h('div',{class:'foot'},h('div',null,sum,hidden),h('div',{class:'row'},none,clean)));
   return v;
 }
@@ -444,27 +454,35 @@ function performance(){
   return v;
 }
 
-/** Folders already measured open at once. The button measures again. */
-const places=new Map();
-async function open(path,again){
-  const key=path||'~';place=again?null:places.get(key);if(place){if(view==='space')draw();return}
-  const mine=place={loading:true,path:path||'your home folder'};if(view==='space')draw();
-  const r=await ask('space',path?{path}:{});if(place!==mine||!r)return;
-  places.set(key,r);places.set(r.path,r);place=r;if(view==='space')draw();
+/** Shows a folder at once with what is known, and looks again until the reading is done. */
+let looking=0,holding=false;
+addEventListener('pointerdown',()=>holding=true);addEventListener('pointerup',()=>setTimeout(()=>holding=false,60));
+async function open(path,again,start){
+  const mine=++looking,look=more=>ask('space',{...(path&&{path}),...more}),fresh=r=>mine===looking&&r&&view==='space';
+  let r=await look({again:!!again,start:!!start||!place});if(!fresh(r))return;
+  place=r;draw();path=r.path;
+  for(let wait=350;!r.done;wait=1000){
+    await new Promise(f=>setTimeout(f,wait));if(!fresh(r))return;
+    r=await look({});if(!fresh(r))return;if(holding&&!r.done)continue;
+    const list=$('.map .list'),y=list?.scrollTop||0;
+    // Rows stay where they are under the mouse.
+    if(list?.matches(':hover')){const was=new Map(place.items.map((i,n)=>[i.path,n]));r.items.sort((a,b)=>(was.get(a.path)??1e9)-(was.get(b.path)??1e9))}
+    place=r;const had=!!list;$('#main').replaceChildren(space());if(had){$('.view').classList.add('still');$('.map .list')?.scrollTo(0,y)}
+  }
 }
 const WHAT={Library:'App data and settings','.cache':'Caches of command line tools','.claude':'Claude Code data','.vscode':'VS Code extensions','.local':'Programs and data of tools','.pyenv':'Python versions','.rustup':'Rust versions','.cargo':'Rust packages','.npm':'npm packages','.bun':'Bun packages','.codex':'Codex data','.gradle':'Android and Java builds','.docker':'Docker settings','.Trash':'Your Trash','.ollama':'AI models',node_modules:'JavaScript packages','.git':'Version history',target:'Rust build files',Caches:'Can be cleaned in Cleanup','Application Support':'Data of your apps',Containers:'Data of App Store apps',Developer:'Xcode and simulators'};
 const RAMP=['#ff7a14','#ffb81f','#ef4a36','#18a96c','#2b8fe6','#8b6cf0','#a8683a','#e0679a'],REST='#cbbfb5';
 function space(){
   const v=h('section',{class:'view'});
   if(!place){v.classList.add('poster');v.append(h('div',{class:'empty'},stage('mojo'),h('h1',null,'See what fills your disk'),h('p',{class:'sub'},'Pick a place, then open anything big.'),
-    h('div',{class:'row',style:'justify-content:center'},h('button',{class:'go',onclick:()=>open()},'Home folder'),(health?.drives||[]).filter(d=>d.id!=='/').map(d=>h('button',{class:'soft',style:'padding:12px 24px',onclick:()=>open(d.id)},d.name)))));return v}
-  if(place.loading){v.classList.add('poster');v.append(h('div',{class:'empty'},stage(),h('div',{class:'big num',id:'sofar'},'Measuring…'),h('p',{class:'sub num',id:'howfar'},'A full disk can take a few minutes.')));return v}
+    h('div',{class:'row',style:'justify-content:center'},h('button',{class:'go',onclick:()=>open(null,false,true)},'Home folder'),(health?.drives||[]).filter(d=>d.id!=='/').map(d=>h('button',{class:'soft',style:'padding:12px 24px',onclick:()=>open(d.id,false,true)},d.name)))));return v}
+  if(!place.bytes&&!place.done){v.classList.add('poster');v.append(h('div',{class:'empty'},stage(),h('h1',null,'Reading your disk…'),h('p',{class:'sub'},'Folders show up as soon as they are found.')));return v}
   const P=place,disk=(health?.drives||[]).find(d=>d.id!=='/'&&(P.path+'/').startsWith(d.id+'/')),root=P.path===P.home||P.path.startsWith(P.home+'/')?P.home:disk?disk.id:'/',name=root===P.home?'Home folder':disk?.name||'Macintosh HD';
   const parts=P.path.slice(root.length).split('/').filter(Boolean),crumbs=[[name,root],...parts.map((x,i)=>[x,(root==='/'?'':root)+'/'+parts.slice(0,i+1).join('/')])];
   // The ring shows the biggest, the list shows everything.
   const main=P.items.filter((i,n)=>n<8&&i.bytes>P.bytes*.012),left=P.bytes-sumOf(main),rows=new Map(),box=h('div',{class:'map'}),mid=h('div'),svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
   svg.setAttribute('viewBox','-52 -52 104 104');svg.setAttribute('aria-hidden','true');
-  const say=i=>set(mid,h('small',{class:'cut'},i?i.name:name===crumbs.at(-1)[0]?name:crumbs.at(-1)[0]),h('b',{class:'num'},size(i?i.bytes:P.bytes)),h('small',{class:'num'},i?Math.max(1,Math.round(100*i.bytes/P.bytes))+'% of this folder':P.items.length+' items')),
+  const say=i=>set(mid,h('small',{class:'cut'},i?i.name:name===crumbs.at(-1)[0]?name:crumbs.at(-1)[0]),h('b',{class:'num'},size(i?i.bytes:P.bytes)),h('small',{class:'num'},i?Math.max(1,Math.round(100*i.bytes/P.bytes))+'% of this folder':P.items.length+P.more+' items')),
     hot=i=>{box.classList.toggle('pick',!!i);box.querySelectorAll('.hot').forEach(e=>e.classList.remove('hot'));if(i)for(const e of rows.get(i)||[])e.classList.add('hot');say(i)};
   let at=0;
   const arc=(i,c)=>{
@@ -476,13 +494,15 @@ function space(){
   const list=h('div',{class:'list glass'},P.items.map((i,n)=>{
     const c=main.includes(i)?RAMP[n]:REST,go=()=>i.folder?open(i.path):ask('reveal',{path:i.path});
     const e=h('div',{class:'item',title:i.path,role:'button',tabindex:0,onclick:go,onkeydown:e=>{if(e.key==='Enter'&&e.target===e.currentTarget)go()},onmouseenter:()=>main.includes(i)&&hot(i),onmouseleave:()=>hot()},h('i',{class:'sw',style:'--c:'+c}),
-      h('span',{class:'grow'},h('div',{class:'name'},i.name),h('small',{class:'cut num'},WHAT[i.name]||(i.folder?`${i.files.toLocaleString('en-IN')} file${i.files===1?'':'s'}`:'File')),i.bytes>P.items[0].bytes*.01&&meter([[c,i.bytes/P.items[0].bytes]],30,'--h:12px;margin-top:6px')),
+      h('span',{class:'grow'},h('div',{class:'name'},i.name),h('small',{class:'cut num'},WHAT[i.name]||(i.folder?`${i.files.toLocaleString('en-IN')} file${i.files===1?'':'s'}${i.open?' so far':''}`:'File')),i.bytes>P.items[0].bytes*.01&&meter([[c,i.bytes/P.items[0].bytes]],30,'--h:12px;margin-top:6px')),
       h('button',{class:'soft show',onclick:e=>{e.stopPropagation();ask('reveal',{path:i.path})}},'Show'),h('b',{class:'num',style:'width:66px;text-align:right'},size(i.bytes)),h('span',{style:i.folder?'':'visibility:hidden'},ic('next')));
     if(rows.has(i))rows.get(i).push(e);return e}),!P.items.length&&h('p',{class:'sub',style:'padding:40px;text-align:center'},'Nothing in here, or macOS does not allow a look inside.'),P.more>0&&h('small',{style:'padding:12px 14px'},`And ${P.more} smaller ones.`));
   say();fill(box,[h('div',{class:'donut'},svg,mid),pop(list)]);
   const spots=[['Home folder',P.home],...(health?.drives||[]).filter(d=>d.id!=='/').map(d=>[d.name,d.id])];
   v.append(h('div',{class:'row'},h('div',{class:'grow'},h('h1',null,'Space Map'),h('div',{class:'crumbs'},crumbs.flatMap(([n,p],i)=>[i>0&&ic('next'),h('button',{class:'cut',onclick:()=>open(p)},n)]))),
-    h('div',{class:'seg'},spots.map(([n,p])=>h('button',{class:p===root?'on':'',onclick:()=>open(p)},n))),h('button',{class:'soft',onclick:()=>open(P.path,true)},'Measure again')),box);
+    h('div',{class:'seg'},spots.map(([n,p])=>h('button',{class:p===root?'on':'',onclick:()=>open(p,false,true)},n))),h('button',{class:'soft',disabled:!P.done,onclick:()=>open(P.path,true)},'Read all again')));
+  if(!P.done){const used=disk?disk.total-disk.free:0;v.append(h('div',{class:'reading num'},h('i',{class:'ring'}),h('span',null,P.reading?`${size(P.seen)} in ${P.files.toLocaleString('en-IN')} files read. You can already look around.`:'Checking what changed since last time…'),P.reading&&used>0&&P.root===disk?.id&&meter([[MANGO,P.seen/used]],40)))}
+  v.append(box);
   return v;
 }
 
