@@ -1,0 +1,776 @@
+//! Finds junk. Every item says what it is, whether it is safe to pick
+//! automatically, and how it would be removed. Nothing is removed here.
+
+use crate::size::{self, Size};
+use crate::{home, procs};
+use serde_json::{json, Value};
+use std::os::unix::fs::MetadataExt;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+use std::sync::atomic::{AtomicBool, AtomicU64};
+use std::sync::Mutex;
+use std::time::{SystemTime, UNIX_EPOCH};
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum Action {
+    /// Remove what is inside, keep the folder: apps expect it to exist.
+    Empty,
+    /// Remove the file or folder itself.
+    Delete,
+    /// Personal files: recoverable from the Trash.
+    Trash,
+    SimRuntime(String),
+    SimDevice(String),
+}
+
+#[derive(Clone, Debug)]
+pub struct Item {
+    pub name: String,
+    pub path: PathBuf,
+    pub action: Action,
+    /// Picked by default. Only for things that are rebuilt by themselves.
+    pub safe: bool,
+    pub note: String,
+    pub size: Size,
+}
+
+pub struct Group {
+    pub id: &'static str,
+    pub title: &'static str,
+    pub about: &'static str,
+    pub items: Vec<Item>,
+}
+
+impl Group {
+    fn new(id: &'static str, title: &'static str, about: &'static str) -> Self {
+        Self {
+            id,
+            title,
+            about,
+            items: Vec::new(),
+        }
+    }
+    fn add(
+        &mut self,
+        name: impl Into<String>,
+        path: PathBuf,
+        action: Action,
+        safe: bool,
+        note: &str,
+    ) {
+        self.items.push(Item {
+            name: name.into(),
+            path,
+            action,
+            safe,
+            note: note.into(),
+            size: Size::default(),
+        });
+    }
+    /// Adds a folder only if it is there.
+    fn known(&mut self, name: &str, path: PathBuf, safe: bool, note: &str) {
+        if path.is_dir() {
+            self.add(name, path, Action::Empty, safe, note);
+        }
+    }
+    pub fn bytes(&self) -> u64 {
+        self.items.iter().map(|i| i.size.bytes).sum()
+    }
+}
+
+pub fn now() -> i64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs() as i64)
+}
+
+fn children(dir: &Path) -> Vec<PathBuf> {
+    std::fs::read_dir(dir)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|e| e.path())
+        .collect()
+}
+
+pub fn name_of(p: &Path) -> String {
+    p.file_name().unwrap_or_default().to_string_lossy().into()
+}
+
+/// Without this permission, looking into other apps' folders makes macOS ask
+/// the user again and again, so those places are skipped instead.
+pub fn full_disk_access() -> bool {
+    std::fs::File::open(home().join("Library/Application Support/com.apple.TCC/TCC.db")).is_ok()
+}
+
+pub fn scan(stop: &AtomicBool, seen: &AtomicU64, extra_roots: &[PathBuf]) -> Vec<Group> {
+    let running = procs::running();
+    let fda = full_disk_access();
+    // The slow finders run side by side.
+    let mut groups: Vec<Group> = std::thread::scope(|s| {
+        let finders = [
+            s.spawn(|| vec![xcode()]),
+            s.spawn(|| {
+                vec![
+                    user_caches(&running, fda),
+                    app_caches(&running),
+                    developer(&running),
+                ]
+            }),
+            s.spawn(|| vec![logs(), system_caches(), installers(), trash()]),
+            s.spawn(|| vec![projects(extra_roots, stop)]),
+        ];
+        finders
+            .into_iter()
+            .flat_map(|f| f.join().unwrap_or_default())
+            .collect()
+    });
+
+    // One shared pass measures everything, so all threads stay busy.
+    let need: Vec<(usize, usize)> = groups
+        .iter()
+        .enumerate()
+        .flat_map(|(g, group)| (0..group.items.len()).map(move |i| (g, i)))
+        .filter(|&(g, i)| {
+            !matches!(
+                groups[g].items[i].action,
+                Action::SimRuntime(_) | Action::SimDevice(_)
+            )
+        })
+        .collect();
+    let paths: Vec<PathBuf> = need
+        .iter()
+        .map(|&(g, i)| groups[g].items[i].path.clone())
+        .collect();
+    for ((g, i), size) in need.into_iter().zip(size::measure(&paths, stop, seen)) {
+        groups[g].items[i].size = size;
+    }
+    for g in &mut groups {
+        g.items.retain(|i| i.size.bytes >= 100_000);
+        g.items.sort_by_key(|i| std::cmp::Reverse(i.size.bytes));
+    }
+    groups.retain(|g| !g.items.is_empty());
+    groups.sort_by_key(|g| std::cmp::Reverse(g.bytes()));
+    groups
+}
+
+fn xcode() -> Group {
+    let mut g = Group::new(
+        "xcode",
+        "Xcode",
+        "Build products, simulators and debugging files that Xcode leaves behind.",
+    );
+    let dev = home().join("Library/Developer");
+    g.known(
+        "Build files (Derived Data)",
+        dev.join("Xcode/DerivedData"),
+        true,
+        "Rebuilt the next time you build.",
+    );
+    g.known(
+        "Device debugging files",
+        dev.join("Xcode/iOS DeviceSupport"),
+        true,
+        "Copied again when you connect the device.",
+    );
+    g.known(
+        "Simulator caches",
+        dev.join("CoreSimulator/Caches"),
+        true,
+        "Rebuilt by the simulator.",
+    );
+    for a in children(&dev.join("Xcode/Archives")) {
+        g.add(
+            name_of(&a),
+            a,
+            Action::Trash,
+            false,
+            "App archives you may need for crash reports.",
+        );
+    }
+    let simctl = |args: &[&str]| -> Value {
+        Command::new("/usr/bin/xcrun")
+            .arg("simctl")
+            .args(args)
+            .output()
+            .ok()
+            .and_then(|o| serde_json::from_slice(&o.stdout).ok())
+            .unwrap_or(Value::Null)
+    };
+    // Asking for simulators without Xcode would pop up an install window.
+    if !dev.join("CoreSimulator").is_dir() {
+        return g;
+    }
+    let runtimes = simctl(&["runtime", "list", "-j"]);
+    for (id, r) in runtimes.as_object().into_iter().flatten() {
+        let platform = r["platformIdentifier"].as_str().unwrap_or_default();
+        let platform = platform
+            .rsplit('.')
+            .next()
+            .unwrap_or("")
+            .replace("simulator", "");
+        let version = r["version"].as_str().unwrap_or("?");
+        push_sized(
+            &mut g,
+            format!("Simulator system {platform} {version}"),
+            Action::SimRuntime(id.clone()),
+            r["path"].as_str(),
+            r["sizeBytes"].as_u64(),
+            "Needed to run simulators of this version. Xcode can download it again.",
+        );
+    }
+    let devices = simctl(&["list", "devices", "-j"]);
+    for list in devices["devices"]
+        .as_object()
+        .into_iter()
+        .flat_map(|d| d.values())
+    {
+        for d in list.as_array().into_iter().flatten() {
+            let Some(id) = d["udid"].as_str() else {
+                continue;
+            };
+            push_sized(
+                &mut g,
+                format!("Simulator {}", d["name"].as_str().unwrap_or("?")),
+                Action::SimDevice(id.into()),
+                d["dataPath"].as_str(),
+                d["dataPathSize"].as_u64(),
+                "Removes this simulator with its apps and data.",
+            );
+        }
+    }
+    g
+}
+
+fn push_sized(
+    g: &mut Group,
+    name: String,
+    action: Action,
+    path: Option<&str>,
+    bytes: Option<u64>,
+    note: &str,
+) {
+    g.items.push(Item {
+        name,
+        path: path.unwrap_or_default().into(),
+        action,
+        safe: false,
+        note: note.into(),
+        size: Size {
+            bytes: bytes.unwrap_or(0),
+            files: 0,
+            newest: 0,
+        },
+    });
+}
+
+fn user_caches(running: &procs::Running, fda: bool) -> Group {
+    let mut g = Group::new(
+        "caches",
+        "App caches",
+        "Temporary files apps keep to load faster. They are made again when needed.",
+    );
+    // Listed under Developer tools, with better explanations.
+    let elsewhere = [
+        "Homebrew",
+        "pip",
+        "Yarn",
+        "go-build",
+        "CocoaPods",
+        "ms-playwright",
+        "pnpm",
+    ];
+    for p in children(&home().join("Library/Caches")) {
+        let name = name_of(&p);
+        if elsewhere.contains(&name.as_str()) || !p.is_dir() {
+            continue;
+        }
+        cache_item(&mut g, &name, p, running);
+    }
+    if fda {
+        for c in children(&home().join("Library/Containers")) {
+            let cache = c.join("Data/Library/Caches");
+            if cache.is_dir() {
+                cache_item(&mut g, &name_of(&c), cache, running);
+            }
+        }
+    }
+    g
+}
+
+fn cache_item(g: &mut Group, id: &str, path: PathBuf, running: &procs::Running) {
+    let open = running.has(id);
+    let apple = id.starts_with("com.apple.");
+    let note = if open {
+        "Quit the app first, then this can be cleaned."
+    } else if apple {
+        "Belongs to macOS. Usually fine to leave."
+    } else {
+        ""
+    };
+    g.add(id, path, Action::Empty, !open && !apple, note);
+}
+
+/// Chrome-style apps (Slack, VS Code, Brave...) hide caches in their data.
+fn app_caches(running: &procs::Running) -> Group {
+    const CACHES: [&str; 11] = [
+        "Cache",
+        "Code Cache",
+        "GPUCache",
+        "CachedData",
+        "CachedExtensionVSIXs",
+        "DawnCache",
+        "DawnGraphiteCache",
+        "DawnWebGPUCache",
+        "ShaderCache",
+        "GrShaderCache",
+        "Crashpad",
+    ];
+    fn walk(app: &str, dir: &Path, depth: usize, open: bool, g: &mut Group) {
+        for p in children(dir) {
+            if p.is_symlink() || !p.is_dir() {
+                continue;
+            }
+            let name = name_of(&p);
+            if CACHES.contains(&name.as_str()) {
+                let note = if open {
+                    "Quit the app first, then this can be cleaned."
+                } else {
+                    ""
+                };
+                g.add(format!("{app} · {name}"), p, Action::Empty, !open, note);
+            } else if depth > 0 {
+                walk(app, &p, depth - 1, open, g);
+            }
+        }
+    }
+    let mut g = Group::new(
+        "appdata",
+        "Caches inside app data",
+        "Browser-style caches that apps keep next to their settings. Settings and logins stay.",
+    );
+    for p in children(&home().join("Library/Application Support")) {
+        let app = name_of(&p);
+        if p.is_symlink() || !p.is_dir() || app.starts_with("com.apple.") || app == "MobileSync" {
+            continue;
+        }
+        let open = running.has(&app);
+        walk(&app, &p, 3, open, &mut g);
+    }
+    g
+}
+
+fn developer(running: &procs::Running) -> Group {
+    let mut g = Group::new(
+        "developer",
+        "Developer tools",
+        "Packages that npm, Gradle, Flutter and others have downloaded. They download again when a project needs them.",
+    );
+    let h = home();
+    let again = "Downloaded again when needed.";
+    for (name, path, safe, note) in [
+        ("npm downloads", ".npm/_cacache", true, again),
+        (
+            "npx tools",
+            ".npm/_npx",
+            false,
+            "Tools started with npx may be using this.",
+        ),
+        ("Bun downloads", ".bun/install/cache", true, again),
+        ("Yarn downloads", "Library/Caches/Yarn", true, again),
+        ("pnpm downloads", "Library/Caches/pnpm", true, again),
+        (
+            "pnpm store",
+            "Library/pnpm/store",
+            false,
+            "Shared by your pnpm projects.",
+        ),
+        (
+            "Gradle caches",
+            ".gradle/caches",
+            true,
+            "The next Android or Java build takes longer.",
+        ),
+        ("Gradle versions", ".gradle/wrapper/dists", false, again),
+        ("Gradle daemon logs", ".gradle/daemon", true, ""),
+        ("Maven packages", ".m2/repository", false, again),
+        (
+            "Flutter packages",
+            ".pub-cache/hosted",
+            false,
+            "Run 'flutter pub get' in your projects afterwards.",
+        ),
+        (
+            "CocoaPods downloads",
+            "Library/Caches/CocoaPods",
+            true,
+            again,
+        ),
+        ("CocoaPods specs", ".cocoapods/repos", false, again),
+        ("Homebrew downloads", "Library/Caches/Homebrew", true, again),
+        ("pip downloads", "Library/Caches/pip", true, again),
+        (
+            "uv packages",
+            ".cache/uv",
+            false,
+            "Tools started with uvx may be using this.",
+        ),
+        ("Cargo packages", ".cargo/registry", false, again),
+        (
+            "Go build cache",
+            "Library/Caches/go-build",
+            true,
+            "Rebuilt by the next build.",
+        ),
+        (
+            "Playwright browsers",
+            "Library/Caches/ms-playwright",
+            false,
+            "Run 'playwright install' to get them back.",
+        ),
+        (
+            "Hugging Face models",
+            ".cache/huggingface",
+            false,
+            "AI models. Large to download again.",
+        ),
+        (
+            "PyTorch models",
+            ".cache/torch",
+            false,
+            "AI models. Large to download again.",
+        ),
+        (
+            "Ollama models",
+            ".ollama/models",
+            false,
+            "AI models. Large to download again.",
+        ),
+    ] {
+        let path = h.join(path);
+        let used = running.uses(&path);
+        let note = if used { "In use right now." } else { note };
+        g.known(name, path, safe && !used, note);
+    }
+    for p in children(&h.join(".cache")) {
+        let name = name_of(&p);
+        if !["uv", "huggingface", "torch"].contains(&name.as_str()) && p.is_dir() {
+            g.add(format!("{name} cache"), p, Action::Empty, false, "");
+        }
+    }
+    g
+}
+
+fn logs() -> Group {
+    let mut g = Group::new(
+        "logs",
+        "Logs and crash reports",
+        "Diaries that apps write. Useful only when something breaks.",
+    );
+    for p in children(&home().join("Library/Logs")) {
+        g.add(name_of(&p), p, Action::Delete, true, "");
+    }
+    for p in children(Path::new("/Library/Logs")) {
+        if writable_parent(&p) {
+            g.add(name_of(&p), p, Action::Delete, true, "");
+        }
+    }
+    g
+}
+
+fn system_caches() -> Group {
+    let mut g = Group::new(
+        "system",
+        "System caches",
+        "Shared caches outside your home folder.",
+    );
+    for p in children(Path::new("/Library/Caches")) {
+        if writable_parent(&p) && !name_of(&p).starts_with("com.apple.") {
+            g.add(name_of(&p), p, Action::Delete, true, "");
+        }
+    }
+    g
+}
+
+fn writable_parent(p: &Path) -> bool {
+    p.parent().is_some_and(|d| {
+        std::ffi::CString::new(d.as_os_str().as_encoded_bytes())
+            .is_ok_and(|c| unsafe { libc::access(c.as_ptr(), libc::W_OK) == 0 })
+    })
+}
+
+fn installers() -> Group {
+    let mut g = Group::new(
+        "installers",
+        "Old installers",
+        "Installer files in Downloads. The apps they installed stay.",
+    );
+    for p in children(&home().join("Downloads")) {
+        let ext = p
+            .extension()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .to_lowercase();
+        if ["dmg", "pkg", "xip"].contains(&ext.as_str()) {
+            g.add(name_of(&p), p, Action::Trash, false, "");
+        }
+    }
+    g
+}
+
+fn trash() -> Group {
+    let mut g = Group::new(
+        "trash",
+        "Trash",
+        "Files you already threw away. Emptying cannot be undone.",
+    );
+    g.known(
+        "Trash",
+        home().join(".Trash"),
+        false,
+        "Look inside first if you are not sure.",
+    );
+    for v in volumes() {
+        let mine = v.join(format!(".Trashes/{}", unsafe { libc::getuid() }));
+        g.known(
+            &format!("Trash on {}", name_of(&v)),
+            mine,
+            false,
+            "Look inside first if you are not sure.",
+        );
+    }
+    g
+}
+
+/// External disks that are really mounted.
+pub fn volumes() -> Vec<PathBuf> {
+    let root = Path::new("/").metadata().map_or(0, |m| m.dev());
+    children(Path::new("/Volumes"))
+        .into_iter()
+        .filter(|p| !p.is_symlink() && p.metadata().is_ok_and(|m| m.dev() != root))
+        .collect()
+}
+
+/// Build output inside your own projects: the biggest thing most cleaners miss.
+fn projects(extra: &[PathBuf], stop: &AtomicBool) -> Group {
+    let mut g = Group::new(
+        "projects",
+        "Project leftovers",
+        "Dependencies and build output inside your code projects. Your own code is never touched.",
+    );
+    let mut roots = extra.to_vec();
+    roots.extend(volumes());
+    for p in children(&home()) {
+        let name = name_of(&p);
+        // These need a permission question or hold no code.
+        let skip = [
+            "Library",
+            "Pictures",
+            "Music",
+            "Movies",
+            "Applications",
+            "Public",
+            "Desktop",
+            "Documents",
+            "Downloads",
+        ];
+        let allowed = !skip.contains(&name.as_str())
+            || (full_disk_access()
+                && ["Desktop", "Documents", "Downloads"].contains(&name.as_str()));
+        if allowed && !name.starts_with('.') && !p.is_symlink() && p.is_dir() {
+            roots.push(p);
+        }
+    }
+    let found: Mutex<Vec<(PathBuf, &'static str, &'static str)>> = Mutex::default();
+    let queue = Mutex::new(roots.into_iter().map(|r| (r, 0)).collect::<Vec<_>>());
+    let busy = AtomicU64::new(0);
+    std::thread::scope(|s| {
+        for _ in 0..6 {
+            s.spawn(|| loop {
+                use std::sync::atomic::Ordering::SeqCst;
+                let job = {
+                    let mut q = queue.lock().unwrap();
+                    let job = q.pop();
+                    if job.is_some() {
+                        busy.fetch_add(1, SeqCst);
+                    }
+                    job
+                };
+                match job {
+                    Some((dir, depth)) => {
+                        if !stop.load(SeqCst) {
+                            look(&dir, depth, &queue, &found);
+                        }
+                        busy.fetch_sub(1, SeqCst);
+                    }
+                    None if busy.load(SeqCst) == 0 => break,
+                    None => std::thread::sleep(std::time::Duration::from_micros(300)),
+                }
+            });
+        }
+    });
+    for (path, kind, note) in found.into_inner().unwrap() {
+        let project = path.parent().unwrap_or(&path);
+        let days = (now() - last_worked_on(project)) / 86_400;
+        let age = match days {
+            0 => "Worked on today.".into(),
+            1..=1 => "Last worked on yesterday.".into(),
+            _ => format!("Last worked on {days} days ago."),
+        };
+        g.add(
+            format!("{} · {kind}", name_of(project)),
+            path.clone(),
+            Action::Delete,
+            false,
+            &format!("{age} {note}"),
+        );
+    }
+    g
+}
+
+/// (folder, file that proves what it is, how to get it back)
+const BUILD_DIRS: [(&str, &str, &str); 8] = [
+    (
+        "node_modules",
+        "package.json",
+        "Run your install command to get it back.",
+    ),
+    (".next", "package.json", "Rebuilt by the next build."),
+    (".turbo", "package.json", "Rebuilt by the next build."),
+    ("target", "Cargo.toml", "Rebuilt by the next build."),
+    ("build", "pubspec.yaml", "Rebuilt by the next build."),
+    (".dart_tool", "pubspec.yaml", "Rebuilt by the next build."),
+    ("Pods", "Podfile", "Run 'pod install' to get it back."),
+    (".gradle", "settings.gradle", "Rebuilt by the next build."),
+];
+
+type Queue = Mutex<Vec<(PathBuf, usize)>>;
+fn look(
+    dir: &Path,
+    depth: usize,
+    queue: &Queue,
+    found: &Mutex<Vec<(PathBuf, &'static str, &'static str)>>,
+) {
+    let mut names = Vec::new();
+    let mut dirs = Vec::new();
+    for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+        let name = e.file_name().to_string_lossy().into_owned();
+        if e.file_type().is_ok_and(|t| t.is_dir()) {
+            dirs.push((name, e.path()));
+        } else {
+            names.push(name);
+        }
+    }
+    let mut deeper = Vec::new();
+    for (name, path) in dirs {
+        if let Some(&(kind, _, note)) = BUILD_DIRS
+            .iter()
+            .find(|(d, proof, _)| *d == name && names.iter().any(|n| n == proof))
+        {
+            found.lock().unwrap().push((path, kind, note));
+        } else if path.join("pyvenv.cfg").is_file() {
+            found.lock().unwrap().push((
+                path,
+                "Python environment",
+                "Recreate it from your requirements file.",
+            ));
+        } else if depth < 9
+            && !name.starts_with('.')
+            && name != "node_modules"
+            && !name.ends_with(".app")
+            && !name.ends_with(".photoslibrary")
+        {
+            deeper.push((path, depth + 1));
+        }
+    }
+    if !deeper.is_empty() {
+        queue.lock().unwrap().append(&mut deeper);
+    }
+}
+
+/// Newest change among the project's own files, one level down.
+fn last_worked_on(project: &Path) -> i64 {
+    children(project)
+        .iter()
+        .filter(|p| !BUILD_DIRS.iter().any(|b| p.ends_with(b.0)))
+        .filter_map(|p| p.symlink_metadata().ok())
+        .map(|m| m.mtime())
+        .max()
+        .unwrap_or(0)
+}
+
+/// For the window. Items are referred to by number, never by path, so the page
+/// can only ask for things this scan found.
+pub fn to_json(groups: &[Group]) -> Value {
+    let mut id = 0;
+    let list: Vec<Value> = groups
+        .iter()
+        .map(|g| {
+            let items: Vec<Value> = g
+                .items
+                .iter()
+                .map(|i| {
+                    id += 1;
+                    json!({
+                        "id": id - 1, "name": i.name, "path": i.path, "bytes": i.size.bytes,
+                        "files": i.size.files, "safe": i.safe, "note": i.note,
+                        "trash": i.action == Action::Trash,
+                    })
+                })
+                .collect();
+            json!({"id": g.id, "title": g.title, "about": g.about, "bytes": g.bytes(), "items": items})
+        })
+        .collect();
+    let all = || groups.iter().flat_map(|g| &g.items);
+    json!({
+        "groups": list,
+        "bytes": all().map(|i| i.size.bytes).sum::<u64>(),
+        "safeBytes": all().filter(|i| i.safe).map(|i| i.size.bytes).sum::<u64>(),
+        "fullDiskAccess": full_disk_access(),
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::testdir::TestDir;
+
+    #[test]
+    fn finds_only_proven_build_folders() {
+        let t = TestDir::new("projects");
+        t.file("web/package.json", 10);
+        t.file("web/node_modules/x/node_modules/y/a.js", 10);
+        t.file("rust/Cargo.toml", 10);
+        t.file("rust/target/debug/x", 10);
+        t.file("photos/target/beach.jpg", 10);
+        t.file("py/env/pyvenv.cfg", 10);
+        let g = projects_in(&t.path(""));
+        let mut names: Vec<_> = g
+            .iter()
+            .map(|p| {
+                p.strip_prefix(t.path(""))
+                    .unwrap()
+                    .to_string_lossy()
+                    .into_owned()
+            })
+            .collect();
+        names.sort();
+        assert_eq!(names, ["py/env", "rust/target", "web/node_modules"]);
+    }
+
+    fn projects_in(root: &Path) -> Vec<PathBuf> {
+        let queue = Mutex::new(vec![(root.to_path_buf(), 0)]);
+        let found = Mutex::default();
+        loop {
+            let job = queue.lock().unwrap().pop();
+            let Some((d, n)) = job else { break };
+            look(&d, n, &queue, &found);
+        }
+        found
+            .into_inner()
+            .unwrap()
+            .into_iter()
+            .map(|f| f.0)
+            .collect()
+    }
+}
