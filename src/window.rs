@@ -2,7 +2,7 @@
 //! may ask for. Runs in its own process, so closing it frees everything.
 
 use crate::junk::{self, Item};
-use crate::{clean, home, mac, map, picked, procs};
+use crate::{clean, home, mac, map, picked, procs, settings};
 use objc2::rc::Retained;
 use objc2::runtime::ProtocolObject;
 use objc2::{define_class, msg_send, MainThreadMarker, MainThreadOnly};
@@ -17,8 +17,7 @@ use std::sync::Mutex;
 use std::time::Duration;
 
 const PAGE: &str = include_str!("../ui/index.html");
-const ART: [(&str, &[u8]); 9] = [
-    ("mac", include_bytes!("../ui/art/mac.png")),
+const ART: [(&str, &[u8]); 8] = [
     ("mojo", include_bytes!("../ui/art/mojo.png")),
     ("mojo-search", include_bytes!("../ui/art/mojo-search.png")),
     ("mojo-party", include_bytes!("../ui/art/mojo-party.png")),
@@ -48,8 +47,38 @@ fn page() -> Retained<NSString> {
     NSString::from_str(
         &PAGE
             .replace("/*FONT*/", &text(FONT))
-            .replace("/*ART*/", &art),
+            .replace("/*ART*/", &art)
+            .replace("/*DARK*/0", if settings::dark() { "1" } else { "0" })
+            .replace("/*VIEW*/'smart'", &format!("'{}'", start_view())),
     )
+}
+
+/// The page to open on, when the menu bar panel asked for one.
+fn start_view() -> &'static str {
+    let asked = std::env::args().nth(2).unwrap_or_default();
+    ["cleanup", "performance", "space"]
+        .into_iter()
+        .find(|v| *v == asked)
+        .unwrap_or("smart")
+}
+
+/// The menu bar panel talks to an open window in lines like `open space`.
+fn listen() {
+    std::thread::spawn(|| {
+        for line in std::io::stdin().lines().map_while(Result::ok) {
+            match line.split_once(' ') {
+                Some(("open", view)) => send("open", &json!(view)),
+                Some(("dark", on)) => send("dark", &json!(on == "true")),
+                _ => {}
+            }
+        }
+        // The menu bar icon is gone. A window without it would keep the app
+        // from starting properly again.
+        dispatch2::DispatchQueue::main().exec_async(|| {
+            let mtm = MainThreadMarker::new().unwrap();
+            NSApplication::sharedApplication(mtm).terminate(None);
+        });
+    });
 }
 
 thread_local! {
@@ -223,6 +252,10 @@ fn command(v: &Value) -> Value {
             let (back, errors) = picked::put_back();
             json!({"back": back, "errors": errors})
         }
+        "dark" => {
+            settings::set_dark(v["on"] == true);
+            Value::Null
+        }
         "leave" => {
             map::close();
             Value::Null
@@ -315,8 +348,13 @@ pub fn run() {
     window.setTitlebarAppearsTransparent(true);
     window.setTitleVisibility(NSWindowTitleVisibility::Hidden);
     window.setMinSize(NSSize::new(1080., 700.));
+    let (r, g, b) = if settings::dark() {
+        (0.137, 0.082, 0.039)
+    } else {
+        (1., 0.957, 0.902)
+    };
     window.setBackgroundColor(Some(&NSColor::colorWithSRGBRed_green_blue_alpha(
-        1., 0.957, 0.902, 1.,
+        r, g, b, 1.,
     )));
 
     let config = unsafe { WKWebViewConfiguration::new(mtm) };
@@ -354,6 +392,7 @@ pub fn run() {
         app.run();
         return;
     }
+    listen();
     window.makeKeyAndOrderFront(None);
     #[allow(deprecated)]
     app.activateIgnoringOtherApps(true);

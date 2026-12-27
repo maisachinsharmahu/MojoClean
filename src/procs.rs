@@ -178,8 +178,14 @@ pub fn heavy(sample: Duration) -> Vec<Value> {
     let wall = start.elapsed().as_nanos().max(1) as f64;
     let mut out: Vec<_> = apps.into_iter().collect();
     out.sort_by_key(|(_, v)| std::cmp::Reverse(v.0));
+    // The 40 largest, and further down only what is keeping the processor busy.
+    let mut busy: Vec<u64> = out.iter().map(|(_, v)| v.1).collect();
+    busy.sort_by(|a, b| b.cmp(a));
+    let least = busy.get(8).copied().unwrap_or(0).max(1);
     out.iter()
-        .take(40)
+        .enumerate()
+        .filter(|(i, (_, v))| *i < 40 || v.1 >= least)
+        .map(|(_, a)| a)
         .map(|(path, (memory, cpu, count))| {
             let is_app = path.extension().is_some_and(|e| e == "app");
             json!({

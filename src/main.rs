@@ -10,6 +10,8 @@ mod mac;
 mod map;
 mod picked;
 mod procs;
+mod sense;
+mod settings;
 mod size;
 #[cfg(test)]
 mod testdir;
@@ -37,6 +39,12 @@ fn main() {
     if args.first().is_some_and(|a| a == "map") {
         return map::bench(&args.get(1).map_or_else(home, PathBuf::from));
     }
+    if args.len() == 2 && args[0] == "top" {
+        return map::top(&PathBuf::from(&args[1]));
+    }
+    if args.first().is_some_and(|a| a == "squeeze") {
+        std::process::exit(i32::from(!sense::squeeze()));
+    }
     // `MojoClean audit` lists everything a scan offers, one line each. Removes nothing.
     if args.first().is_some_and(|a| a == "audit") {
         let running = procs::running();
@@ -61,6 +69,15 @@ fn main() {
                 );
             }
         }
+        return;
+    }
+    #[cfg(debug_assertions)]
+    if args.first().is_some_and(|a| a == "gain") {
+        println!(
+            "freed {:?}, delay {:?}",
+            sense::free_memory(procs::health().memory_total),
+            sense::delay()
+        );
         return;
     }
     #[cfg(debug_assertions)]

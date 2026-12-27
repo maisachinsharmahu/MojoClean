@@ -551,6 +551,22 @@ pub fn close() {
 }
 
 /// For timing: a full read, then a reload with the changes since.
+/// The biggest folders of a saved map, as lines of size and name, for the menu
+/// bar panel. Runs in its own process, so the panel never holds a whole map.
+pub fn top(root: &Path) {
+    let Some(map) = Map::load(root) else { return };
+    let t = map.tree.lock().unwrap();
+    if t.nodes.is_empty() {
+        return;
+    }
+    let mut kids: Vec<u32> = t.kids(0).collect();
+    kids.sort_by_key(|&k| std::cmp::Reverse(t.nodes[k as usize].bytes));
+    for k in kids.into_iter().take(4) {
+        let name = String::from_utf8_lossy(t.name(k)).replace('\n', " ");
+        println!("{}\t{name}", t.nodes[k as usize].bytes);
+    }
+}
+
 pub fn bench(root: &Path) {
     let map = Map::new(root.to_path_buf());
     let t = std::time::Instant::now();
