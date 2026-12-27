@@ -29,6 +29,8 @@ struct Total {
     bytes: AtomicU64,
     files: AtomicU64,
     newest: AtomicI64,
+    /// Folders of this root still to read.
+    open: AtomicUsize,
 }
 
 struct Work {
@@ -40,8 +42,23 @@ struct Work {
 
 /// Measures every root in parallel. The result has the same order as `roots`.
 pub fn measure(roots: &[PathBuf], stop: &AtomicBool, seen_bytes: &AtomicU64) -> Vec<Size> {
+    measure_live(roots, stop, seen_bytes, &Links::default(), None)
+}
+
+/// Files with more than one name, so each is counted once.
+pub type Links = Mutex<HashSet<(i32, u64)>>;
+
+/// Is told, several times a second, the bytes so far and whether each root is finished.
+pub type Watch<'a> = &'a (dyn Fn(&[(u64, bool)]) + Sync);
+
+pub fn measure_live(
+    roots: &[PathBuf],
+    stop: &AtomicBool,
+    seen_bytes: &AtomicU64,
+    links: &Links,
+    watch: Option<Watch>,
+) -> Vec<Size> {
     let totals: Vec<Total> = roots.iter().map(|_| Total::default()).collect();
-    let links: Mutex<HashSet<(i32, u64)>> = Mutex::default();
     let add = |i: usize, bytes: u64, modified: i64| {
         totals[i].bytes.fetch_add(bytes, Relaxed);
         totals[i].files.fetch_add(1, Relaxed);
@@ -52,6 +69,7 @@ pub fn measure(roots: &[PathBuf], stop: &AtomicBool, seen_bytes: &AtomicU64) -> 
     for (i, root) in roots.iter().enumerate() {
         if let Ok(m) = root.symlink_metadata() {
             if m.is_dir() {
+                totals[i].open.store(1, Relaxed);
                 jobs.push((i, root.clone()));
             } else {
                 add(i, m.blocks() * 512, m.mtime());
@@ -63,7 +81,22 @@ pub fn measure(roots: &[PathBuf], stop: &AtomicBool, seen_bytes: &AtomicU64) -> 
         jobs: Mutex::new(jobs),
         more: Condvar::new(),
     };
+    let tell = |watch: Watch| {
+        let now: Vec<_> = totals
+            .iter()
+            .map(|t| (t.bytes.load(Relaxed), t.open.load(Relaxed) == 0))
+            .collect();
+        watch(&now);
+    };
     std::thread::scope(|s| {
+        if let Some(watch) = watch {
+            s.spawn(|| {
+                while work.open.load(Relaxed) > 0 {
+                    tell(watch);
+                    std::thread::sleep(std::time::Duration::from_millis(120));
+                }
+            });
+        }
         for _ in 0..threads() {
             s.spawn(|| {
                 let mut found = Vec::new();
@@ -81,6 +114,8 @@ pub fn measure(roots: &[PathBuf], stop: &AtomicBool, seen_bytes: &AtomicU64) -> 
                         });
                     }
                     let added = found.len();
+                    totals[i].open.fetch_add(added, Relaxed);
+                    totals[i].open.fetch_sub(1, Relaxed);
                     if added > 0 {
                         work.open.fetch_add(added, Relaxed);
                         work.jobs.lock().unwrap().append(&mut found);
@@ -95,6 +130,9 @@ pub fn measure(roots: &[PathBuf], stop: &AtomicBool, seen_bytes: &AtomicU64) -> 
             });
         }
     });
+    if let Some(watch) = watch {
+        tell(watch);
+    }
     totals
         .iter()
         .map(|t| Size {
@@ -141,5 +179,16 @@ mod tests {
         assert_eq!(r[1], Size::default());
         assert!(r[2].bytes >= 900_000);
         assert_eq!(seen.load(Relaxed), r[0].bytes + r[2].bytes);
+
+        let last = Mutex::new(Vec::new());
+        let watch = |now: &[(u64, bool)]| *last.lock().unwrap() = now.to_vec();
+        measure_live(
+            &[t.path("a"), t.path("missing")],
+            &stop,
+            &seen,
+            &Links::default(),
+            Some(&watch),
+        );
+        assert_eq!(*last.lock().unwrap(), [(r[0].bytes, true), (0, true)]);
     }
 }

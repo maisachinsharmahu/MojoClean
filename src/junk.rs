@@ -111,7 +111,15 @@ pub fn full_disk_access() -> bool {
     std::fs::File::open(home().join("Library/Application Support/com.apple.TCC/TCC.db")).is_ok()
 }
 
-pub fn scan(stop: &AtomicBool, seen: &AtomicU64, extra_roots: &[PathBuf]) -> Vec<Group> {
+/// What the window shows while a scan runs: group, items, bytes so far, finished.
+pub type Live<'a> = &'a (dyn Fn(&[(&'static str, usize, u64, bool)]) + Sync);
+
+pub fn scan(
+    stop: &AtomicBool,
+    seen: &AtomicU64,
+    extra_roots: &[PathBuf],
+    live: Option<Live>,
+) -> Vec<Group> {
     let start = std::time::Instant::now();
     let timing = |what: &str| {
         if std::env::var_os("MOJO_TIMING").is_some() {
@@ -120,36 +128,50 @@ pub fn scan(stop: &AtomicBool, seen: &AtomicU64, extra_roots: &[PathBuf]) -> Vec
     };
     let running = procs::running();
     let fda = full_disk_access();
-    // The slow finders run side by side.
+    let (links, rows) = (size::Links::default(), Mutex::default());
+    let measure = |groups| measure_groups(groups, stop, seen, &links, live, &rows);
+    // Finding projects takes seconds, so everything else is measured meanwhile.
     let mut groups: Vec<Group> = std::thread::scope(|s| {
-        let finders = [
-            s.spawn(|| {
-                let g = vec![xcode()];
-                timing("xcode found");
-                g
-            }),
-            s.spawn(|| {
-                vec![
-                    user_caches(&running, fda),
-                    app_caches(&running),
-                    developer(&running),
-                ]
-            }),
-            s.spawn(|| vec![logs(), system_caches(), installers(), trash()]),
-            s.spawn(|| {
-                let g = vec![projects(extra_roots, stop)];
-                timing("projects found");
-                g
-            }),
-        ];
-        finders
-            .into_iter()
-            .flat_map(|f| f.join().unwrap_or_default())
-            .collect()
+        let slow = s.spawn(|| {
+            let g = vec![projects(extra_roots, stop)];
+            timing("projects found");
+            measure(g)
+        });
+        let sims = s.spawn(|| measure(vec![xcode()]));
+        let mut all = measure(vec![
+            user_caches(&running, fda),
+            app_caches(&running),
+            developer(&running),
+            logs(),
+            system_caches(),
+            installers(),
+            trash(),
+        ]);
+        timing("the rest measured");
+        all.extend(sims.join().unwrap_or_default());
+        all.extend(slow.join().unwrap_or_default());
+        all
     });
+    timing("measured");
+    for g in &mut groups {
+        g.items.retain(|i| i.size.bytes >= 100_000);
+        g.items.sort_by_key(|i| std::cmp::Reverse(i.size.bytes));
+    }
+    groups.retain(|g| !g.items.is_empty());
+    groups.sort_by_key(|g| std::cmp::Reverse(g.bytes()));
+    groups
+}
 
-    timing("all found");
-    // One shared pass measures everything, so all threads stay busy.
+type Rows = Vec<(&'static str, usize, u64, bool)>;
+
+fn measure_groups(
+    mut groups: Vec<Group>,
+    stop: &AtomicBool,
+    seen: &AtomicU64,
+    links: &size::Links,
+    live: Option<Live>,
+    rows: &Mutex<Rows>,
+) -> Vec<Group> {
     let need: Vec<(usize, usize)> = groups
         .iter()
         .enumerate()
@@ -165,16 +187,28 @@ pub fn scan(stop: &AtomicBool, seen: &AtomicU64, extra_roots: &[PathBuf]) -> Vec
         .iter()
         .map(|&(g, i)| groups[g].items[i].path.clone())
         .collect();
-    for ((g, i), size) in need.into_iter().zip(size::measure(&paths, stop, seen)) {
+    // Simulators come with their size, everything else starts at zero.
+    let start: Rows = groups
+        .iter()
+        .map(|g| (g.id, g.items.len(), g.bytes(), true))
+        .collect();
+    let watch = |now: &[(u64, bool)]| {
+        let mut mine = start.clone();
+        for (&(g, _), &(bytes, done)) in need.iter().zip(now) {
+            mine[g].2 += bytes;
+            mine[g].3 &= done;
+        }
+        let mut rows = rows.lock().unwrap();
+        rows.retain(|r| !mine.iter().any(|m| m.0 == r.0));
+        rows.extend(mine);
+        if let Some(live) = live {
+            live(&rows);
+        }
+    };
+    let sizes = size::measure_live(&paths, stop, seen, links, live.is_some().then_some(&watch));
+    for ((g, i), size) in need.into_iter().zip(sizes) {
         groups[g].items[i].size = size;
     }
-    timing("measured");
-    for g in &mut groups {
-        g.items.retain(|i| i.size.bytes >= 100_000);
-        g.items.sort_by_key(|i| std::cmp::Reverse(i.size.bytes));
-    }
-    groups.retain(|g| !g.items.is_empty());
-    groups.sort_by_key(|g| std::cmp::Reverse(g.bytes()));
     groups
 }
 

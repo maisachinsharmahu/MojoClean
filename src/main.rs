@@ -39,7 +39,7 @@ fn main() {
         eprintln!("stopped after 60 s, sizes are incomplete");
         STOP.store(true, std::sync::atomic::Ordering::Relaxed);
     });
-    let groups = junk::scan(&STOP, &AtomicU64::new(0), &[]);
+    let groups = junk::scan(&STOP, &AtomicU64::new(0), &[], None);
     let gb = |b: u64| b as f64 / 1e9;
     for g in &groups {
         println!("{:8.2} GB  {}", gb(g.bytes()), g.title);
