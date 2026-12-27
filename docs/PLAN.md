@@ -1,0 +1,39 @@
+# Plan
+
+Everything asked for, and what is done. A feature is done only when it is tested in the real app.
+
+## Look
+- [x] Mojo, our own character, with moods
+- [x] Sidebar layout, read left to right, roomy
+- [x] Colour Lab: 12 themes, 9 background styles, own colours, Mojo's colour, shuffle
+- [ ] Glass 3D symbols and glass cards
+- [ ] Light and dark mode, with 12 separate dark themes
+
+## CleanMyMac parity
+- [x] Smart Scan, cleanup with review, simulators, heavy apps with quit, space map
+- [ ] Applications: uninstall with leftovers, updates
+- [ ] Clutter: large and old files, duplicates, similar downloads
+- [ ] Startup items, maintenance tasks
+- [ ] Protection: privacy clean-up, app permissions, startup item checks. Say plainly that it is not an antivirus
+- [ ] Mail attachments, unused languages, universal binaries
+- [ ] Menu bar panel: disk, memory, processor and temperature, network speed, connected devices with eject, heaviest apps, one suggestion a day
+- [ ] Runs all day: target under 30 MB. Automatic cleaning is off until the user turns it on, and touches only safe items
+
+## Developer Care
+- [x] Old node_modules and build output for JavaScript, Rust, Flutter, iOS, Gradle, Python
+- [ ] More languages: Go, Java (Maven), .NET, PHP, Ruby, Swift, C++ (CMake), Elixir, Haskell, Zig, Unity, Unreal
+- [ ] Old tool versions: node (nvm, fnm, volta), Python (pyenv, uv), Ruby, Java, Rust toolchains, Android SDK and emulators
+- [ ] Known vulnerabilities from lock files, checked live with OSV.dev
+- [ ] Outdated global packages: npm, pip, cargo, Homebrew
+- [ ] Homebrew: outdated, unused dependencies, old downloads, doctor
+- [ ] Docker: unused images, volumes and build cache
+- [ ] Forgotten dev servers holding a port
+- [ ] Git: repositories with work not pushed, huge .git folders
+
+### Going online
+Nothing is sent until the user agrees. The request goes from their own Mac straight to the package
+service. The consent screen lists exactly what is sent: package names and versions, never code, file
+names, paths or anything about the user. Private package names can be left out. It can be turned off again.
+
+## At the end
+- [ ] Benchmarks on a quiet machine (see BENCHMARKS.md) and a showcase page
