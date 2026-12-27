@@ -37,3 +37,11 @@ names, paths or anything about the user. Private package names can be left out. 
 
 ## At the end
 - [ ] Benchmarks on a quiet machine (see BENCHMARKS.md) and a showcase page
+
+## Cleanup filters
+
+- [x] Each disk on its own: used, free, junk, picked, free after cleaning
+- [x] Untouched for 1 month, 6 months, 1 year, 2 years, then pick all at once
+- [x] Find by name, biggest or oldest first, everything in one list
+- [x] Clean removes only what the filter shows
+- [ ] Remember the last filter; saved rules such as "projects older than a year, every month"
