@@ -164,9 +164,9 @@ body[data-view=protect]{--page:linear-gradient(155deg,#fbfaf8,#e9e5de 55%,#d2cbc
 .six{flex:1;min-height:0;display:flex;flex-direction:column;gap:14px;margin-bottom:56px}.six>div{flex:1 1 0;min-height:0;display:flex;gap:14px;transition:flex-grow .7s cubic-bezier(.3,1.25,.4,1)}.six>div:has(.now){flex-grow:1.35}
 /* Waiting: brown and quiet. Working: larger, half its colour. Done: full colour. */
 .tilex{--b:color-mix(in srgb,var(--c) 78%,#2a0f02);position:relative;overflow:hidden;flex:1 1 0;min-width:0;display:flex;flex-direction:column;text-align:left;padding:18px 20px;border-radius:26px;color:#fff;background:var(--b);box-shadow:var(--rimlight);transition:flex-grow .7s cubic-bezier(.3,1.25,.4,1),background-color .8s,transform .3s cubic-bezier(.3,1.7,.5,1)}.tilex:hover{transform:translateY(-3px)}
-.tilex .nm{font-weight:600;font-size:15.5px}.tilex b{margin-top:auto;max-width:100%;font-size:clamp(25px,2.5vw,36px);font-weight:700;letter-spacing:-1px;line-height:1.15}.tilex .end{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:36px}.tilex small{font-size:14px;color:#ffffffe0}.tilex .soft{padding:7px 15px;font-size:13.5px;font-weight:600;flex:none;border-radius:12px;color:#fff;background:#ffffff2e}.tilex .soft:hover{background:#ffffff45}
+.tilex .nm{font-weight:600;font-size:15.5px;display:flex;align-items:flex-start;gap:2px 26px}.now .nm{flex-wrap:wrap;max-width:58%}.beat{white-space:nowrap}.beat b{display:block;font-size:15.5px;font-weight:650}.reads{margin-top:auto;max-width:56%;min-height:42px;margin-bottom:10px}.reads .cut{display:block}.reads b{font-size:16px;font-weight:600}.reads+.word{margin-top:0!important}.tilex .word{margin-top:auto;max-width:100%;font-size:clamp(25px,2.5vw,36px);font-weight:700;letter-spacing:-1px;line-height:1.15}.tilex .end{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:36px}.tilex small{font-size:14px;color:#ffffffe0}.tilex .soft{padding:7px 15px;font-size:13.5px;font-weight:600;flex:none;border-radius:12px;color:#fff;background:#ffffff2e}.tilex .soft:hover{background:#ffffff45}
 .toy{position:absolute;right:2px;top:-4px;height:min(74%,190px);aspect-ratio:1;background-size:1400% 100%;background-position:46.15% 0;transition:height .7s cubic-bezier(.3,1.25,.4,1),filter .6s}
-.now .toy{height:min(86%,260px);animation:turn 1.5s steps(13) infinite alternate}@keyframes turn{from{background-position:0 0}to{background-position:100% 0}}
+.now .toy{height:auto;width:min(42%,230px);animation:turn 1.5s steps(13) infinite alternate}@keyframes turn{from{background-position:0 0}to{background-position:100% 0}}
 .tilex.wait{pointer-events:none;background:color-mix(in srgb,var(--c) 7%,var(--sheet));color:var(--text)}.tilex.wait small{color:var(--dim)}.tilex.wait>:not(.toy){opacity:.55}.tilex.wait .toy{opacity:.38;filter:saturate(.35)}
 .tilex.now{pointer-events:none;flex-grow:1.75;background:color-mix(in srgb,var(--c) 42%,var(--sheet));color:var(--text)}.tilex.now small{color:var(--quiet)}
 .line{position:absolute;left:48px;right:48px;bottom:16px;height:40px;display:flex;justify-content:space-between;gap:240px;pointer-events:none}.line>div{flex:1 1 0;min-width:0}.line b{display:block;font-size:14.5px;font-weight:600}.line small{font-size:12.5px;color:var(--dim)}.line .cut{display:block}.line>:last-child{text-align:right}.view:has(>.line){position:relative}
@@ -287,9 +287,9 @@ const mojo={
   /** What is being read right now, and how fast it goes. */
   at({count,path}){
     if(path)reading=path;pace.push([Date.now(),count]);if(pace.length>12)pace.shift();
-    const[a,b]=[pace[0],pace.at(-1)],s=(b[0]-a[0])/1000,f=$('#file'),r=$('#pace');
+    const[a,b]=[pace[0],pace.at(-1)],s=(b[0]-a[0])/1000,c=$('.tilex.now')||document,f=c.querySelector('.file'),r=c.querySelector('.pace');
     if(f&&reading){f.textContent=reading.split('/').pop();f.nextSibling.textContent=near(reading)}
-    if(r){r.textContent=`${(count-counted).toLocaleString('en-IN')} files`;if(s>.4)r.nextSibling.textContent=`${Math.round((b[1]-a[1])/s).toLocaleString('en-IN')} a second`}
+    if(r){r.textContent=`${(count-counted).toLocaleString('en-IN')} files`;const fast=Math.round((b[1]-a[1])/s);if(s>.4)r.nextSibling.textContent=fast>0?`${fast.toLocaleString('en-IN')} a second`:'Comparing sizes'}
   },
   pressed(){popping?.run()},
   dark(on){document.body.classList.toggle('dark',on);nav()},
@@ -377,7 +377,7 @@ const read=k=>k===book?{scan,picked}:books[k];
 let reading='',pace=[],counted=0;
 async function watching(run){pace=[];reading='';counted=-1;const was=mojo.at;mojo.at=x=>{if(counted<0)counted=x.count;was(x)};ask('watch',{on:true});try{return await run()}finally{ask('watch',{on:false});mojo.at=was}}
 /** The line under a scan: the file being read on the left, the speed on the right. */
-const line=()=>h('div',{class:'line'},h('div',null,h('b',{class:'cut',id:'file'},' '),h('small',{class:'cut'})),h('div',{class:'num'},h('b',{id:'pace'},' '),h('small')));
+const line=()=>h('div',{class:'line'},h('div',null,h('b',{class:'cut file'},' '),h('small',{class:'cut'})),h('div',{class:'num'},h('b',{class:'pace'},' '),h('small')));
 
 /* Smart Scan looks at every area; the scan of the Cleanup page only at junk. */
 let areas=null,halt=false;
@@ -397,7 +397,7 @@ const toy=id=>h('span',{class:'toy',style:`background-image:url(${ART['t-'+id]})
 /** One area as a big card. It fills in while the scan runs. */
 function tile(id,state,e=h('button',{onclick:()=>go(id)})){
   const[name,,c]=AREA[id],w=state==='done'?verdict(id):null,busy=state==='now';e.className='tilex '+state;e.style.setProperty('--c',c);
-  return set(e,toy(id),h('span',{class:'nm'},name),h('b',{class:'num cut',id:busy&&'at-'+id},busy?'Looking…':w?w[0]:state==='wait'?'Next':'Not checked'),
+  return set(e,toy(id),h('span',{class:'nm'},name,busy&&h('span',{class:'num beat'},h('b',{class:'pace'}),h('small'))),busy&&h('span',{class:'reads'},h('b',{class:'file cut'}),h('small',{class:'cut'})),h('b',{class:'num cut word',id:busy&&'at-'+id},busy?'Looking…':w?w[0]:state==='wait'?'Next':'Not checked'),
     h('span',{class:'end'},h('small',{class:'cut num'},busy?DOES[id]:w?w[1]:state==='wait'?DOES[id]:'Open to look'),state==='done'&&h('span',{class:'soft'},w?'Review':'Open')));
 }
 const DOES={cleanup:'Junk on every disk',protect:'Guards and unknown programs',performance:'Memory and processor',apps:'Unused apps and leftovers',clutter:'Copies in Downloads and Desktop'};
@@ -439,7 +439,7 @@ function disks(e){
 }
 function smart(){
   const v=h('section',{class:'view'});
-  if(scanning&&mode==='smart'&&areas)return fill(v,[head(null,'Smart Scan'),h('div',{class:'say2'},h('h2',null,'Looking around your Mac…'),h('p',{class:'sub'},'Nothing is removed.')),six(Object.values(areas.rows).map(r=>r.e)),line(),poke('Stop',halted)]);
+  if(scanning&&mode==='smart'&&areas)return fill(v,[head(null,'Smart Scan'),h('div',{class:'say2'},h('h2',null,'Looking around your Mac…'),h('p',{class:'sub'},'Nothing is removed.')),six(Object.values(areas.rows).map(r=>r.e)),poke('Stop',halted)]);
   if(!scan||scanning){
     v.classList.add('poster');
     return fill(v,[h('div',{class:'hero'},h('div',null,h('h1',null,h('span',{class:'lines dark'},h('b',null,'Keep your Mac')),h('span',{class:'lines'},h('b',null,'clean, fast and roomy.'))),h('p',{class:'sub'},'Checks junk, safety, speed, apps and copies. Quick enough for every day.'),h('button',{class:'go',onclick:()=>startScan('smart')},'Run Smart Scan')),stage('mojo-party')),disks(h('div',{id:'disks'}))]);
