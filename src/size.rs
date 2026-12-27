@@ -9,13 +9,11 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicI64, AtomicU64, AtomicUsize, Ordering::Relaxed};
 use std::sync::{Condvar, Mutex};
 
-const THREADS: usize = 8;
-
 fn threads() -> usize {
     std::env::var("MOJO_THREADS")
         .ok()
         .and_then(|n| n.parse().ok())
-        .unwrap_or(THREADS)
+        .unwrap_or_else(|| std::thread::available_parallelism().map_or(8, |n| n.get()))
 }
 
 #[derive(Clone, Copy, Default, Debug, PartialEq)]

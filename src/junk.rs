@@ -31,6 +31,8 @@ pub struct Item {
     /// Picked by default. Only for things that are rebuilt by themselves.
     pub safe: bool,
     pub note: String,
+    /// The app that must be closed before this may be removed.
+    pub app: String,
     pub size: Size,
 }
 
@@ -64,6 +66,7 @@ impl Group {
             action,
             safe,
             note: note.into(),
+            app: String::new(),
             size: Size::default(),
         });
     }
@@ -71,6 +74,11 @@ impl Group {
     fn known(&mut self, name: &str, path: PathBuf, safe: bool, note: &str) {
         if path.is_dir() {
             self.add(name, path, Action::Empty, safe, note);
+        }
+    }
+    fn owned_by(&mut self, app: &str) {
+        if let Some(i) = self.items.last_mut() {
+            i.app = app.into();
         }
     }
     pub fn bytes(&self) -> u64 {
@@ -272,6 +280,7 @@ fn push_sized(
         action,
         safe: false,
         note: note.into(),
+        app: String::new(),
         size: Size {
             bytes: bytes.unwrap_or(0),
             files: 0,
@@ -325,6 +334,7 @@ fn cache_item(g: &mut Group, id: &str, path: PathBuf, running: &procs::Running) 
         ""
     };
     g.add(id, path, Action::Empty, !open && !apple, note);
+    g.owned_by(id);
 }
 
 /// Chrome-style apps (Slack, VS Code, Brave...) hide caches in their data.
@@ -355,6 +365,7 @@ fn app_caches(running: &procs::Running) -> Group {
                     ""
                 };
                 g.add(format!("{app} · {name}"), p, Action::Empty, !open, note);
+                g.owned_by(app);
             } else if depth > 0 {
                 walk(app, &p, depth - 1, open, g);
             }

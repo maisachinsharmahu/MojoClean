@@ -76,6 +76,12 @@ fn allowed(path: &Path, home: &Path) -> Result<(), String> {
 
 /// Returns the bytes really freed, and what could not be removed.
 pub fn remove(item: &Item) -> (u64, Vec<String>) {
+    // An app may have been opened since the scan.
+    let running = crate::procs::running();
+    let open = !item.app.is_empty() && running.has(&item.app);
+    if open || running.uses(&item.path) {
+        return (0, vec![format!("{}: in use, close it first", item.name)]);
+    }
     match &item.action {
         Action::SimRuntime(id) => simctl(&["runtime", "delete", id], item),
         Action::SimDevice(id) => simctl(&["delete", id], item),

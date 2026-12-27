@@ -8,6 +8,7 @@ mod procs;
 mod size;
 #[cfg(test)]
 mod testdir;
+mod window;
 
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicU64};
@@ -26,6 +27,9 @@ fn main() {
         let (files, bytes) = r.iter().fold((0, 0), |t, s| (t.0 + s.files, t.1 + s.bytes));
         println!("{files} files, {bytes} bytes, {:.2?}", start.elapsed());
         return;
+    }
+    if args.first().is_none_or(|a| a != "report") {
+        return window::run();
     }
     // Read-only report for the terminal.
     let start = std::time::Instant::now();
