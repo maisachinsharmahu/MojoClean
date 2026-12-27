@@ -78,19 +78,11 @@ def lamp(at, size, power, color='#ffffff', aim=(0, 0, 0)):
     return o
 
 
-ACCENT = []  # parts that take the theme's colour in the app
-
-
-def lit(o):
-    ACCENT.append(o)
-    return o
-
-
 def mojo(mood='happy'):
-    """Pearl body, dark glass face. Eyes, mouth and lights are drawn again as a mask the app colours."""
+    """Pearl body, dark glass face, violet lights."""
     pearl = material('#f4f5fb', .24, 1, soft=.12, second='#d3d8ea')
     white = material('#ffffff', .2, 1)
-    glow = material('#ffffff', .3, 0, glow=1.1)
+    glow = material('#c58bff', .3, 0, glow=1.15)
     b = ball((0, 0, 0), (1.14, .98, 1.02), pearl)
     for v in b.data.vertices:  # squarer than a ball, heavier at the bottom
         c = v.co
@@ -99,7 +91,7 @@ def mojo(mood='happy'):
     fx, fz, fy, fd = .86, .6, -.5, .6  # the face: half width, half height, centre, depth
     ball((0, fy, .1), (fx, fd, fz), material('#0b0f22', .06, 1))
     on = lambda x, z, out=.0: (x, fy - fd * math.sqrt(max(.02, 1 - (x / fx) ** 2 - ((z - .1) / fz) ** 2)) - out, z)
-    arc = lambda pts, w: lit(tube([on(x, z, .012) for x, z in pts], w, glow))
+    arc = lambda pts, w: (tube([on(x, z, .012) for x, z in pts], w, glow))
     up, shift = mood == 'party', .07 if mood == 'search' else 0
     for s in (-1, 1):
         x = s * .34 + shift
@@ -108,19 +100,19 @@ def mojo(mood='happy'):
         elif mood == 'sleep':
             arc([(x - .13, .18), (x - .08, .08), (x + .08, .08), (x + .13, .18)], .04)
         else:
-            lit(ball(on(x, .17), (.125, .045, .2), glow, (0, 0, s * .28)))
+            (ball(on(x, .17), (.125, .045, .2), glow, (0, 0, s * .28)))
         ball((s * 1.2, -.1, .1), (.13, .3, .3), white)
-        lit(ball((s * 1.29, -.12, .1), (.07, .17, .17), glow))
+        (ball((s * 1.29, -.12, .1), (.07, .17, .17), glow))
         ball((s * (1.42 if up else 1.4), -.42, .62 if up else -.46), (.2, .2, .27), pearl, (0, s * (.6 if up else -.45), 0))
         ball((s * .44, -.34, -1.08), (.3, .38, .15), white)
     if up:
-        lit(ball(on(0, -.12), (.13, .04, .09), glow))
+        (ball(on(0, -.12), (.13, .04, .09), glow))
     elif mood == 'sleep':
-        lit(ball(on(0, -.14), (.045, .03, .05), glow))
+        (ball(on(0, -.14), (.045, .03, .05), glow))
     else:
         arc([(-.15 + shift, -.13), (-.08 + shift, -.24), (.08 + shift, -.24), (.15 + shift, -.13)], .034)
     tube([(0, 0, .98), (0, 0, 1.2), (0, 0, 1.3)], .045, white)
-    lit(ball((0, 0, 1.4), .125, glow))
+    (ball((0, 0, 1.4), .125, glow))
     if mood == 'search':
         at = (1.2, -1.15, -.32)
         bpy.ops.mesh.primitive_torus_add(location=at, rotation=(math.pi / 2, 0, 0), major_radius=.37, minor_radius=.062, major_segments=96, minor_segments=32)
@@ -327,17 +319,115 @@ def g_installers():
     group_turn(t)
 
 
+LOGO = [(-.6, -.46), (-.42, .4), (-.33, .47), (-.24, .4), (-.05, -.08), (.05, -.08), (.24, .4), (.33, .47), (.42, .4), (.6, -.46)]
+
+
+def ramp(mat, stops, axis='X', glow=0):
+    """Colours a material along one axis of the object, and lets it shine."""
+    n, link = mat.node_tree.nodes, mat.node_tree.links
+    co, sep, ramp = n.new('ShaderNodeTexCoord'), n.new('ShaderNodeSeparateXYZ'), n.new('ShaderNodeValToRGB')
+    for i, c in enumerate(stops):
+        e = ramp.color_ramp.elements[i] if i < 2 else ramp.color_ramp.elements.new(1)
+        e.position = i / (len(stops) - 1)
+        e.color = rgb(c)
+    link.new(co.outputs['Generated'], sep.inputs[0])
+    link.new(sep.outputs[axis], ramp.inputs[0])
+    for k in ('Base Color', 'Emission Color'):
+        link.new(ramp.outputs[0], n['Principled BSDF'].inputs[k])
+    n['Principled BSDF'].inputs['Emission Strength'].default_value = glow
+    return mat
+
+
+def letter(at, k, stops, glow, thick=.16):
+    put = lambda x, z: (at[0] + x * k, at[1], at[2] + z * k)
+    mat = ramp(material('#ffffff', .14, 1), stops, glow=glow)
+    parts = [tube([put(x, z) for x, z in LOGO], thick * k, mat)]
+    parts += [ball(put(*LOGO[i]), thick * k * .995, mat) for i in (0, -1)]  # round feet
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in parts:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = parts[0]
+    bpy.ops.object.convert(target='MESH')
+    bpy.ops.object.join()  # one object, so the colour runs across all of it
+
+
+def wallpaper(w=1200, h=720):
+    """Night hills with a soft light behind the letter."""
+    import numpy as np
+    x, z = np.meshgrid(np.linspace(-1, 1, w), np.linspace(-1, 1, h))
+    mix = lambda a, b, t: a + (b - a) * t[..., None]
+    deep, violet, pink = (np.array(rgb(c)[:3]) for c in ('#0a0618', '#4a1fd0', '#c05cff'))
+    c = mix(deep, violet, np.clip(.5 * np.exp(-((x * 1.1) ** 2 + (z - .05) ** 2) * 2.2), 0, 1))
+    for base, amp, f, p, t in ((-.12, .3, 2.1, 1.1, .5), (-.42, .22, 2.9, 3.4, .85), (-.74, .16, 2.3, .4, 1)):
+        d = base + amp * np.sin(f * x + p) - z
+        c = np.where((d > 0)[..., None], mix(violet * .55 * t + deep * (1 - t), deep, np.clip(d * 1.7, 0, 1)), c)
+        c += pink * (np.exp(-np.abs(d) * 55) * .55 * t)[..., None]
+    im = bpy.data.images.new('wall', w, h, float_buffer=True)
+    im.colorspace_settings.name = 'Linear Rec.709'
+    im.pixels = np.dstack([c, np.ones((h, w))]).astype('f').ravel()
+    im.pack()
+    return im
+
+
+def mac():
+    metal = material('#a48be8', .22, .6, second='#5b3fc0')
+    metal.node_tree.nodes['Principled BSDF'].inputs['Metallic'].default_value = .85
+    box((0, 0, .3), (2.5, .1, 1.66), metal, .06)
+    box((0, -.05, .4), (2.42, .03, 1.4), material('#05030c', .08), .05)
+    m = material('#000000', .12, 1, glow=1)
+    n = m.node_tree.nodes
+    t = n.new('ShaderNodeTexImage')
+    t.image = wallpaper()
+    m.node_tree.links.new(t.outputs[0], n['Principled BSDF'].inputs['Emission Color'])
+    bpy.ops.mesh.primitive_plane_add(size=1, location=(0, -.068, .4), rotation=(math.pi / 2, 0, 0))
+    bpy.context.object.scale = (2.28, 1.28, 1)
+    finish(m)
+    letter((0, -.16, .43), .62, ['#ff9df5', '#b06bff', '#7f7bff'], .7)
+    box((0, .12, -.72), (.56, .06, .62), metal, .03, (-.16, 0, 0))
+    box((0, .0, -1.02), (1.0, .6, .05), metal, .024)
+    group_turn((0, 0, -.42))
+    halo = ramp(material('#ffffff', .2, 0), ['#d44fd0', '#7a4bff', '#c9a6ff'], glow=.8)
+    bpy.ops.mesh.primitive_torus_add(major_radius=1.72, minor_radius=.016, major_segments=240, minor_segments=20, location=(0, 0, .12), rotation=(.2, -.2, 0))
+    finish(halo)
+
+
+def hero():
+    """Mojo in front of the Mac he looks after."""
+    mac()
+    before = set(scene.collection.objects)
+    mojo('party')
+    pivot = bpy.data.objects.new('m', None)
+    scene.collection.objects.link(pivot)
+    for o in set(scene.collection.objects) - before - {pivot}:
+        o.parent = pivot
+    pivot.scale, pivot.location, pivot.rotation_euler = (.37,) * 3, (.96, -1.25, -.72), (0, 0, -.22)
+
+
+def disk():
+    body = material('#cfcdf2', .25, .8, second='#7d78c4')
+    box((0, 0, -.1), (2.0, 1.5, .62), body, .24)
+    box((0, 0, .24), (1.7, 1.2, .06), material('#e9e8ff', .2, 1), .03)
+    box((.0, -.76, -.16), (1.3, .05, .1), material('#2a2450', .2), .045)
+    ball((.76, -.75, -.16), (.05, .03, .05), material('#9dffcf', .2, glow=1.4))
+    group_turn((.42, 0, .5))
+
+
+def logo():
+    k = 1.5
+    letter((0, 0, .1), k, ['#ff9df5', '#b06bff', '#6f7bff'], .25, .18)
+
+
 if name.startswith('mojo'):
     mojo(name[5:] or 'happy')
 else:
-    {'g-xcode': g_xcode, 'g-installers': g_installers, 'g-cleanup': g_cleanup, 'g-performance': g_performance, 'g-space': g_space, 'g-apps': g_apps, 'g-clutter': g_clutter, 'g-protection': g_protection, 'g-developer': g_developer, 'cleanup': cleanup, 'performance': performance, 'space': space, 'apps': apps, 'clutter': clutter, 'protection': protection}[name]()
+    {'hero': hero, 'mac': mac, 'disk': disk, 'logo': logo, 'g-xcode': g_xcode, 'g-installers': g_installers, 'g-cleanup': g_cleanup, 'g-performance': g_performance, 'g-space': g_space, 'g-apps': g_apps, 'g-clutter': g_clutter, 'g-protection': g_protection, 'g-developer': g_developer, 'cleanup': cleanup, 'performance': performance, 'space': space, 'apps': apps, 'clutter': clutter, 'protection': protection}[name]()
 
 lamp((-3.2, -3.6, 4.4), 3, 300 if name.startswith('mojo') else 420)
 side = lamp((4, -2.4, 1.2), 2.4, 170, '#ffffff' if name.startswith('mojo') else '#ff9ed0')
 side.visible_glossy = False  # else flat glass mirrors a hard square
 lamp((0, 4, 2.6), 4, 520, '#9f7bff')
 floor = lamp((0, -2.5, -3.6), 3, 70, '#5fd8ff')
-floor.visible_glossy = not name.startswith('mojo')
+floor.visible_glossy = not name.startswith(('mojo', 'hero'))
 world = bpy.data.worlds.new('w')
 scene.world = world
 world.use_nodes = True
@@ -362,9 +452,3 @@ scene.cycles.samples, scene.cycles.use_denoising = samples, True
 scene.cycles.film_transparent_glass = True
 r.filepath = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out', name + '.png')
 bpy.ops.render.render(write_still=True)
-if ACCENT:  # everything else cuts a hole, so only the coloured parts are left
-    for o in scene.collection.objects:
-        if o not in ACCENT:
-            o.is_holdout = True
-    r.filepath = r.filepath.replace('.png', '-light.png')
-    bpy.ops.render.render(write_still=True)

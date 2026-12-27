@@ -4,3 +4,4 @@ dist/
 art/.venv/
 art/.cache/
 art/out/
+art/old/
