@@ -2,7 +2,7 @@
 //! may ask for. Runs in its own process, so closing it frees everything.
 
 use crate::junk::{self, Item};
-use crate::{clean, home, mac, procs, size};
+use crate::{clean, home, mac, map, procs};
 use objc2::rc::Retained;
 use objc2::runtime::ProtocolObject;
 use objc2::{define_class, msg_send, MainThreadMarker, MainThreadOnly};
@@ -13,7 +13,7 @@ use serde_json::{json, Value};
 use std::cell::RefCell;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering::Relaxed};
-use std::sync::{Arc, Mutex};
+use std::sync::Mutex;
 use std::time::Duration;
 
 const PAGE: &str = include_str!("../ui/index.html");
@@ -192,11 +192,18 @@ fn command(v: &Value) -> Value {
                 .status();
             Value::Null
         }
-        "space" => space(if v["path"].is_string() {
-            path()
-        } else {
-            home()
-        }),
+        "space" => {
+            let path = if v["path"].is_string() {
+                path()
+            } else {
+                home()
+            };
+            map::open(&path, v["start"] == true, v["again"] == true)
+        }
+        "leave" => {
+            map::close();
+            Value::Null
+        }
         _ => Value::Null,
     }
 }
@@ -256,51 +263,6 @@ fn clean(v: &Value) -> Value {
     let failed = errors.len();
     errors.truncate(50);
     json!({"freed": freed, "trashed": trashed, "errors": errors, "failed": failed, "done": done})
-}
-
-/// What is inside one folder, biggest first.
-static MEASURING: Mutex<Option<Arc<AtomicBool>>> = Mutex::new(None);
-
-fn space(dir: PathBuf) -> Value {
-    let paths: Vec<PathBuf> = std::fs::read_dir(&dir)
-        .into_iter()
-        .flatten()
-        .flatten()
-        .map(|e| e.path())
-        .collect();
-    // Opening another folder ends the measuring of this one.
-    let stop = Arc::new(AtomicBool::new(false));
-    if let Some(older) = MEASURING.lock().unwrap().replace(stop.clone()) {
-        older.store(true, Relaxed);
-    }
-    let tell = |now: &[(u64, bool)]| {
-        send(
-            "measuring",
-            &json!({"bytes": now.iter().map(|n| n.0).sum::<u64>(),
-                    "done": now.iter().filter(|n| n.1).count(), "of": now.len()}),
-        )
-    };
-    let links = size::Links::default();
-    let sizes = size::measure_live(&paths, &stop, &AtomicU64::new(0), &links, Some(&tell));
-    if stop.load(Relaxed) {
-        return Value::Null;
-    }
-    let mut list: Vec<_> = paths
-        .iter()
-        .zip(sizes)
-        .filter(|(_, s)| s.bytes > 0)
-        .collect();
-    list.sort_by_key(|(_, s)| std::cmp::Reverse(s.bytes));
-    let total: u64 = list.iter().map(|(_, s)| s.bytes).sum();
-    let items: Vec<Value> = list
-        .iter()
-        .take(200)
-        .map(|(p, s)| {
-            json!({"name": junk::name_of(p), "path": p, "bytes": s.bytes, "files": s.files,
-                   "folder": p.is_dir() && !p.is_symlink()})
-        })
-        .collect();
-    json!({"path": dir, "home": home(), "bytes": total, "items": items, "more": list.len().saturating_sub(200)})
 }
 
 pub fn run() {

@@ -63,9 +63,13 @@ names, paths or anything about the user. Private package names can be left out. 
 - Every removal is written to `~/Library/Application Support/MojoClean/history.log`
 - `MojoClean audit` lists everything a scan offers, one line each, and removes nothing
 
-## Next (28 Dec 2026)
+## Space Map engine (28 Dec 2026)
 
-- `ui/index.html` holds unfinished work, not yet seen in a picture: scan bars against each disk's real size, one thin filter row in Review, disks at the bottom left with "free after cleaning".
-- Review filters: languages (Node, Rust, Python, Flutter...) under the selected group in the left list, plus size and "safe / look first".
-- Space Map is slow on the SSD: 8.4 million files over USB. A `searchfs` sweep gave about 36,000 files a second with other programs running, no better than walking folders. Plan: show folders as they are measured, remember every folder so opening one is instant, keep the last result on disk and use FSEvents to read only what changed, and test more reading threads than cores.
-- Bug: the orange circle sits off-centre behind Mojo while Space Map measures.
+`src/map.rs` keeps the size of every folder of a disk; `src/changes.rs` asks FSEvents which folders changed, so only those are read again. Files with several names are shared evenly between them. Saved in `~/Library/Caches/MojoClean`.
+
+| `MojoClean map <folder>` | Folders | Files | First read | Later |
+|---|---|---|---|---|
+| Home folder (inside disk) | 215,212 | 1.13 million | 9.5 s | 0.2 s |
+| SSD over USB | 759,356 | 6.1 million | 90 s | 0.6 s |
+
+Measured on an M4 while other programs were running.

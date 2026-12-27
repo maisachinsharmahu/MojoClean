@@ -1,10 +1,12 @@
 //! MojoClean: finds what fills and slows a Mac.
 
 mod bulk;
+mod changes;
 mod clean;
 mod guard;
 mod junk;
 mod mac;
+mod map;
 mod procs;
 mod size;
 #[cfg(test)]
@@ -28,6 +30,10 @@ fn main() {
         let (files, bytes) = r.iter().fold((0, 0), |t, s| (t.0 + s.files, t.1 + s.bytes));
         println!("{files} files, {bytes} bytes, {:.2?}", start.elapsed());
         return;
+    }
+    // `MojoClean map <folder>` times Space Map.
+    if args.first().is_some_and(|a| a == "map") {
+        return map::bench(&args.get(1).map_or_else(home, PathBuf::from));
     }
     // `MojoClean audit` lists everything a scan offers, one line each. Removes nothing.
     if args.first().is_some_and(|a| a == "audit") {
