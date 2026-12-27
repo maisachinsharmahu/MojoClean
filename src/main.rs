@@ -1,15 +1,21 @@
 //! MojoClean: finds what fills and slows a Mac.
 
+mod apps;
 mod bar;
 mod bulk;
 mod changes;
 mod clean;
+mod clutter;
+mod dev;
 mod guard;
 mod junk;
 mod mac;
 mod map;
+mod now;
 mod picked;
+mod pop;
 mod procs;
+mod protect;
 mod sense;
 mod settings;
 mod size;
@@ -48,7 +54,11 @@ fn main() {
     // `MojoClean audit` lists everything a scan offers, one line each. Removes nothing.
     if args.first().is_some_and(|a| a == "audit") {
         let running = procs::running();
-        for g in junk::scan(&AtomicBool::new(false), &AtomicU64::new(0), &[], None) {
+        let scan = |k| junk::scan(k, &AtomicBool::new(false), &AtomicU64::new(0), &[], None);
+        for g in scan(junk::Kind::Daily)
+            .into_iter()
+            .chain(scan(junk::Kind::Developer))
+        {
             for i in &g.items {
                 println!(
                     "{}\t{}\t{}\t{}\t{:?}\t{}\t{}\t{}",
@@ -70,6 +80,28 @@ fn main() {
             }
         }
         return;
+    }
+    #[cfg(debug_assertions)]
+    if let Some(what) = args.first().and_then(|a| a.to_str()) {
+        let start = std::time::Instant::now();
+        let v = match what {
+            "apps" => apps::scan(),
+            "speed" => {
+                let t = std::time::Instant::now();
+                let s = sense::speed_test(|s| eprintln!("{:.0} {:.0}", s.down, s.up));
+                serde_json::json!({"speed": format!("{s:?}"), "seconds": t.elapsed().as_secs_f64()})
+            }
+            "protect" => protect::scan(),
+            "clutter" => clutter::scan(args.get(1).is_some_and(|a| a == "quick")),
+            "dev" => dev::scan(),
+            "osv" => return dev::try_osv(),
+            "pop" => return pop::picture(&args[1].to_string_lossy(), "Scan"),
+            _ => serde_json::Value::Null,
+        };
+        if !v.is_null() {
+            println!("{v}");
+            return eprintln!("{:.1?}", start.elapsed());
+        }
     }
     #[cfg(debug_assertions)]
     if args.first().is_some_and(|a| a == "gain") {
@@ -99,7 +131,9 @@ fn main() {
         eprintln!("stopped after 60 s, sizes are incomplete");
         STOP.store(true, std::sync::atomic::Ordering::Relaxed);
     });
-    let groups = junk::scan(&STOP, &AtomicU64::new(0), &[], None);
+    let scan = |k| junk::scan(k, &STOP, &AtomicU64::new(0), &[], None);
+    let mut groups = scan(junk::Kind::Daily);
+    groups.extend(scan(junk::Kind::Developer));
     let gb = |b: u64| b as f64 / 1e9;
     for g in &groups {
         println!("{:8.2} GB  {}", gb(g.bytes()), g.title);

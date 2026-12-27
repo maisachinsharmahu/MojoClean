@@ -2,7 +2,9 @@
 //! may ask for. Runs in its own process, so closing it frees everything.
 
 use crate::junk::{self, Item};
-use crate::{clean, home, mac, map, picked, procs, settings};
+use crate::{
+    apps, clean, clutter, dev, home, mac, map, now, picked, pop, procs, protect, settings,
+};
 use objc2::rc::Retained;
 use objc2::runtime::ProtocolObject;
 use objc2::{define_class, msg_send, MainThreadMarker, MainThreadOnly};
@@ -17,18 +19,20 @@ use std::sync::Mutex;
 use std::time::Duration;
 
 const PAGE: &str = include_str!("../ui/index.html");
-const ART: [(&str, &[u8]); 8] = [
+const ART: [(&str, &[u8]); 10] = [
     ("mojo", include_bytes!("../ui/art/mojo.png")),
     ("mojo-search", include_bytes!("../ui/art/mojo-search.png")),
     ("mojo-party", include_bytes!("../ui/art/mojo-party.png")),
     ("logo", include_bytes!("../ui/art/logo.png")),
-    ("g-cleanup", include_bytes!("../ui/art/g-cleanup.png")),
-    ("g-developer", include_bytes!("../ui/art/g-developer.png")),
+    ("t-cleanup", include_bytes!("../ui/art/t-cleanup.webp")),
+    ("t-protect", include_bytes!("../ui/art/t-protect.webp")),
     (
-        "g-performance",
-        include_bytes!("../ui/art/g-performance.png"),
+        "t-performance",
+        include_bytes!("../ui/art/t-performance.webp"),
     ),
-    ("g-installers", include_bytes!("../ui/art/g-installers.png")),
+    ("t-apps", include_bytes!("../ui/art/t-apps.webp")),
+    ("t-clutter", include_bytes!("../ui/art/t-clutter.webp")),
+    ("t-dev", include_bytes!("../ui/art/t-dev.webp")),
 ];
 /// Figtree, SIL Open Font License, see ui/fonts.
 const FONT: &[u8] = include_bytes!("../ui/fonts/figtree.woff2");
@@ -42,7 +46,7 @@ fn page() -> Retained<NSString> {
     };
     let art: String = ART
         .iter()
-        .map(|(name, png)| format!("'{name}':'data:image/png;base64,{}',", text(png)))
+        .map(|(name, png)| format!("'{name}':'data:image;base64,{}',", text(png)))
         .collect();
     NSString::from_str(
         &PAGE
@@ -56,10 +60,18 @@ fn page() -> Retained<NSString> {
 /// The page to open on, when the menu bar panel asked for one.
 fn start_view() -> &'static str {
     let asked = std::env::args().nth(2).unwrap_or_default();
-    ["cleanup", "performance", "space"]
-        .into_iter()
-        .find(|v| *v == asked)
-        .unwrap_or("smart")
+    [
+        "cleanup",
+        "performance",
+        "protect",
+        "apps",
+        "clutter",
+        "dev",
+        "space",
+    ]
+    .into_iter()
+    .find(|v| *v == asked)
+    .unwrap_or("smart")
 }
 
 /// The menu bar panel talks to an open window in lines like `open space`.
@@ -86,8 +98,9 @@ thread_local! {
 }
 static STOP: AtomicBool = AtomicBool::new(false);
 static SCANNING: AtomicBool = AtomicBool::new(false);
-/// What the last scan found. The page refers to items by position.
-static FOUND: Mutex<(u64, Vec<Item>)> = Mutex::new((0, Vec::new()));
+/// What the last scan of each kind found, with its number. The page refers to
+/// items by position.
+static FOUND: Mutex<[(u64, Vec<Item>); 2]> = Mutex::new([(0, Vec::new()), (0, Vec::new())]);
 
 define_class!(
     #[unsafe(super(NSObject))]
@@ -110,6 +123,18 @@ define_class!(
             // The page covers the title bar, so it says when it was grabbed.
             if v["cmd"] == "grab" {
                 grab(self.mtm(), v["twice"] == true);
+                return;
+            }
+            if v["cmd"] == "pop" {
+                let shown = WEB.with_borrow(|w| w.as_ref().and_then(|w| w.window()));
+                match (v["word"].as_str(), shown) {
+                    (Some(word), Some(window)) if window.isVisible() => {
+                        let x = v["x"].as_f64().unwrap_or(0.);
+                        let pressed = Box::new(|| send("pressed", &Value::Null));
+                        pop::show(&window, word, x, pressed);
+                    }
+                    _ => pop::hide(),
+                }
                 return;
             }
             std::thread::spawn(move || {
@@ -176,6 +201,21 @@ fn send(function: &'static str, value: &Value) {
     });
 }
 
+/// While something is scanning, shows what is being read, ten times a second.
+fn watch(on: bool) {
+    static ON: AtomicBool = AtomicBool::new(false);
+    if ON.swap(on, Relaxed) || !on {
+        return;
+    }
+    std::thread::spawn(|| {
+        while ON.load(Relaxed) {
+            let (count, last) = now::take();
+            send("at", &json!({"count": count, "path": last}));
+            std::thread::sleep(Duration::from_millis(100));
+        }
+    });
+}
+
 fn paths(v: &Value) -> Vec<PathBuf> {
     let list = v["paths"].as_array().into_iter().flatten();
     list.filter_map(|p| Some(p.as_str()?.into())).collect()
@@ -190,7 +230,11 @@ fn command(v: &Value) -> Value {
             health["fullDiskAccess"] = json!(junk::full_disk_access());
             json!({"health": health, "apps": apps})
         }
-        "scan" => scan(),
+        "scan" => scan(if v["developer"] == true {
+            junk::Kind::Developer
+        } else {
+            junk::Kind::Daily
+        }),
         "stop" => {
             STOP.store(true, Relaxed);
             Value::Null
@@ -252,6 +296,36 @@ fn command(v: &Value) -> Value {
             let (back, errors) = picked::put_back();
             json!({"back": back, "errors": errors})
         }
+        "installed" => apps::scan(),
+        "protect" => protect::scan(),
+        "pane" => {
+            if let Some(url) = protect::pane(v["which"].as_str().unwrap_or_default()) {
+                let _ = std::process::Command::new("/usr/bin/open")
+                    .arg(url)
+                    .status();
+            }
+            Value::Null
+        }
+        "clutter" => clutter::scan(v["quick"] == true),
+        "dev" => dev::scan(),
+        "watch" => {
+            watch(v["on"] == true);
+            Value::Null
+        }
+        "enough" => {
+            clutter::STOP.store(true, Relaxed);
+            Value::Null
+        }
+        "servers" => dev::servers(),
+        "stopserver" => {
+            let pid = v["pid"].as_i64().unwrap_or(0) as i32;
+            json!(dev::stop(pid, &path()))
+        }
+        "online" => {
+            // The page only sends this from the button that explains it.
+            settings::set_online(true);
+            dev::online()
+        }
         "dark" => {
             settings::set_dark(v["on"] == true);
             Value::Null
@@ -264,7 +338,7 @@ fn command(v: &Value) -> Value {
     }
 }
 
-fn scan() -> Value {
+fn scan(kind: junk::Kind) -> Value {
     if SCANNING.swap(true, Relaxed) {
         return Value::Null;
     }
@@ -273,12 +347,13 @@ fn scan() -> Value {
     let start = std::time::Instant::now();
     let locked = std::fs::read_dir(home().join(".Trash")).is_err();
     let live = |rows: &[junk::Row]| send("progress", &json!({"rows": rows, "trashLocked": locked}));
-    let groups = junk::scan(&STOP, &seen, &[], Some(&live));
+    let groups = junk::scan(kind, &STOP, &seen, &[], Some(&live));
     let mut out = junk::to_json(&groups);
     let mut found = FOUND.lock().unwrap();
-    found.0 += 1;
-    found.1 = groups.into_iter().flat_map(|g| g.items).collect();
-    out["scan"] = json!(found.0);
+    let number = found.iter().map(|f| f.0).max().unwrap_or(0) + 1;
+    let items = groups.into_iter().flat_map(|g| g.items).collect();
+    found[kind as usize] = (number, items);
+    out["scan"] = json!(number);
     out["seconds"] = json!(start.elapsed().as_secs_f64());
     out["stopped"] = json!(STOP.load(Relaxed));
     SCANNING.store(false, Relaxed);
@@ -288,9 +363,9 @@ fn scan() -> Value {
 fn clean(v: &Value) -> Value {
     let items: Vec<(u64, Item)> = {
         let found = FOUND.lock().unwrap();
-        if v["scan"].as_u64() != Some(found.0) {
+        let Some(found) = found.iter().find(|f| f.0 > 0 && v["scan"] == f.0) else {
             return json!({"freed": 0, "errors": ["The list is out of date. Scan again."], "done": []});
-        }
+        };
         v["ids"]
             .as_array()
             .into_iter()

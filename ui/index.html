@@ -54,7 +54,7 @@ main{position:relative;overflow:hidden;display:flex;flex-direction:column}
 .cardx{display:flex;align-items:center;gap:12px;padding:16px 16px 16px 10px;border-radius:22px;background:var(--card);border:1px solid var(--rim);transition:background-color .2s}.cardx:hover{background:var(--solid)}
 .cardx img{width:84px;margin:-8px 0;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}.cardx:hover img{transform:scale(1.07)}.cardx b{display:block;font-size:26px;font-weight:700;letter-spacing:-.6px;line-height:1.2}
 /* Scan and clean */
-.scan{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:26px;align-items:center}.scan .side{text-align:center}.scan .stage{height:min(40vh,320px);margin-bottom:26px}.scan .stage img,.empty .stage img{height:112%}
+.scan{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:26px;align-items:center}.scan .side2{text-align:center}.scan .stage{height:min(40vh,320px);margin-bottom:26px}.scan .stage img,.empty .stage img{height:112%}
 .scan .total{font-size:80px;line-height:1.05;font-weight:750;letter-spacing:-3.4px;white-space:nowrap}.scan .sub{margin:8px 0 22px;font-size:16px;max-width:none}
 .live{padding:14px}.lrow .ic{color:var(--dim)}.lrow{display:flex;align-items:center;gap:16px;padding:13px 12px;font-size:16.5px;font-weight:520;transition:opacity .4s}.lrow b{font-size:20px;font-weight:650;letter-spacing:-.3px}.lrow.wait{opacity:.45}
 .ring{width:24px;height:24px;flex:none;border-radius:50%;border:3px solid var(--track)}.now .ring{border-top-color:var(--pink);animation:spin .9s linear infinite}
@@ -148,6 +148,36 @@ nav.intro>*{animation:side .5s calc(.95s + var(--n)*60ms) cubic-bezier(.2,1.2,.4
 
 dialog[open]{animation:squash .5s cubic-bezier(.25,1.5,.45,1)}@keyframes squash{from{transform:scale(.7,.45) translateY(70px);opacity:0}}dialog>img{animation:hop 4s .6s infinite;transform-origin:50% 88%}
 .go:active,.soft:active{transform:scale(1.05,.9)}.go,.soft{transition:transform .28s cubic-bezier(.3,2.2,.5,1),background-color .15s}
+/* Applications: honey. Clutter: rose. Developer: lagoon. */
+body[data-view=apps]{--page:linear-gradient(155deg,#fffdf0,#fbeebb 55%,#f3d67c);--bg:#fbf0c6;--accent:#946200;--line:#6b480030}body[data-view=clutter]{--page:linear-gradient(155deg,#fff7fa,#fdd9e5 55%,#f7b3ca);--bg:#fde3ec;--accent:#b52c64;--line:#7a1a4230}body[data-view=dev],body[data-view=builds]{--page:linear-gradient(155deg,#f2fdfd,#cdf0f1 55%,#97dadf);--bg:#d8f3f4;--accent:#0b7680;--line:#0a525a30}
+body.dark[data-view=apps]{--page:linear-gradient(155deg,#362a0c,#241b07 55%,#161003);--bg:#241b07;--accent:#b88208;--solid:#4d3c14;--sheet:#33270c;--bubble:#181103;--dim:#c9b993;--quiet:#e2d6b8}body.dark[data-view=clutter]{--page:linear-gradient(155deg,#3b1524,#270e18 55%,#19080f);--bg:#270e18;--accent:#cf3f78;--solid:#562036;--sheet:#38141f;--bubble:#1b0810;--dim:#d0a9b7;--quiet:#e8cbd6}body.dark[data-view=dev],body.dark[data-view=builds]{--page:linear-gradient(155deg,#0d3338,#092226 55%,#051517);--bg:#092226;--accent:#12909b;--solid:#174a51;--sheet:#0f3135;--bubble:#06181a;--dim:#a2c3c6;--quiet:#c8dfe1}
+.unseen{position:absolute;opacity:0;pointer-events:none}.finds .aside h1{font-size:23px;padding:6px 12px 4px}.finds .aside .soft{align-self:flex-start;margin-left:10px}.finds .pickall{padding:12px 16px 12px 21px}.finds .pickall small{margin-left:4px}.finds .kinds{overflow:auto}
+.side{width:150px;text-align:right;flex:none;white-space:nowrap}.finds .item:hover .show+.side,.finds .item:focus-within .show+.side{display:none}.finds .item>b{min-width:64px;text-align:right}.act{padding:6px 15px;font-size:13.5px;flex:none}
+.ask{margin:auto;padding:36px 20px;max-width:520px;text-align:center;display:grid;justify-items:center;gap:8px}.ask img{height:150px}.ask .go{margin-top:14px}.ask .sub{max-width:none}.ring.big{width:44px;height:44px;border-width:5px;border-top-color:var(--accent);animation:spin .9s linear infinite}.part{display:flex;align-items:baseline;gap:12px;padding:18px 13px 6px}.part b{font-size:17px}
+/* Protection: stone. */
+body[data-view=protect]{--page:linear-gradient(155deg,#fbfaf8,#e9e5de 55%,#d2cbc0);--bg:#ece8e2;--accent:#5f584e;--line:#3a342c30}body.dark[data-view=protect]{--page:linear-gradient(155deg,#2f2c28,#1e1c19 55%,#121110);--bg:#1e1c19;--accent:#8b8272;--solid:#454039;--sheet:#2c2925;--bubble:#141311;--dim:#bdb6ab;--quiet:#dcd6cc}
+.orb.small{width:36px;height:36px}.orb.small .ic{width:19px;height:19px;color:#fff}.cardx .orb{margin-left:8px}.cards{gap:12px}.cardx{padding:13px 16px 13px 10px}.cardx b{font-size:22px}
+/* The bar above a page, sorting, and the six areas. */
+.head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;min-height:40px}.head h1{font-size:19px;letter-spacing:-.2px;margin:0}.head .back{justify-self:start;margin:0}.head>.row{justify-content:flex-end}
+.sorter{display:flex;align-items:center;gap:7px;color:var(--dim);font-weight:550;white-space:nowrap}.sorter select{appearance:none;border:0;padding:8px 20px 8px 0;font:inherit;font-weight:700;color:var(--text);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.500 6l4.500 4.500L12.500 6' fill='none' stroke='%23f2700a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right center/14px no-repeat}
+.say2{text-align:center;margin:clamp(6px,2.2vh,22px) 0 clamp(12px,2.6vh,26px)}.say2 h2{font-size:clamp(28px,2.7vw,40px);letter-spacing:-1px;line-height:1.15;margin:0 0 6px}.say2 em{font-style:normal;color:var(--mint)}.say2 .sub{margin:0 auto;max-width:none}
+.six{flex:1;min-height:0;display:flex;flex-direction:column;gap:14px;margin-bottom:56px}.six>div{flex:1 1 0;min-height:0;display:flex;gap:14px;transition:flex-grow .7s cubic-bezier(.3,1.25,.4,1)}.six>div:has(.now){flex-grow:1.35}
+/* Waiting: brown and quiet. Working: larger, half its colour. Done: full colour. */
+.tilex{--b:color-mix(in srgb,var(--c) 78%,#2a0f02);position:relative;overflow:hidden;flex:1 1 0;min-width:0;display:flex;flex-direction:column;text-align:left;padding:18px 20px;border-radius:26px;color:#fff;background:var(--b);box-shadow:var(--rimlight);transition:flex-grow .7s cubic-bezier(.3,1.25,.4,1),background-color .8s,transform .3s cubic-bezier(.3,1.7,.5,1)}.tilex:hover{transform:translateY(-3px)}
+.tilex .nm{font-weight:600;font-size:15.5px}.tilex b{margin-top:auto;max-width:100%;font-size:clamp(25px,2.5vw,36px);font-weight:700;letter-spacing:-1px;line-height:1.15}.tilex .end{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:36px}.tilex small{font-size:14px;color:#ffffffe0}.tilex .soft{padding:7px 15px;font-size:13.5px;font-weight:600;flex:none;border-radius:12px;color:#fff;background:#ffffff2e}.tilex .soft:hover{background:#ffffff45}
+.toy{position:absolute;right:2px;top:-4px;height:min(74%,190px);aspect-ratio:1;background-size:1400% 100%;background-position:46.15% 0;transition:height .7s cubic-bezier(.3,1.25,.4,1),filter .6s}
+.now .toy{height:min(86%,260px);animation:turn 1.5s steps(13) infinite alternate}@keyframes turn{from{background-position:0 0}to{background-position:100% 0}}
+.tilex.wait{pointer-events:none;background:color-mix(in srgb,var(--c) 7%,var(--sheet));color:var(--text)}.tilex.wait small{color:var(--dim)}.tilex.wait>:not(.toy){opacity:.55}.tilex.wait .toy{opacity:.38;filter:saturate(.35)}
+.tilex.now{pointer-events:none;flex-grow:1.75;background:color-mix(in srgb,var(--c) 42%,var(--sheet));color:var(--text)}.tilex.now small{color:var(--quiet)}
+.line{position:absolute;left:48px;right:48px;bottom:16px;height:40px;display:flex;justify-content:space-between;gap:240px;pointer-events:none}.line>div{flex:1 1 0;min-width:0}.line b{display:block;font-size:14.5px;font-weight:600}.line small{font-size:12.5px;color:var(--dim)}.line .cut{display:block}.line>:last-child{text-align:right}.view:has(>.line){position:relative}
+/* A little glass: see-through, with light caught on the upper rim. */
+:root{--rimlight:inset 0 1px 0 #fffffff2,inset 0 0 0 .5px #ffffffb0,inset 0 -1px 0 #5a2d0a14}body.dark{--rimlight:inset 0 1px 0 #ffffff52,inset 0 0 0 .5px #ffffff26,inset 0 -1px 0 #00000040}
+nav{margin:38px 0 8px 8px;padding-top:24px!important;border-radius:24px;border:0;background:var(--pane);-webkit-backdrop-filter:blur(24px) saturate(1.6);box-shadow:var(--rimlight);position:relative;z-index:3}:root{--pane:linear-gradient(150deg,#ffffffb3,#ffffff59)}body.dark{--pane:linear-gradient(150deg,#ffffff1f,#ffffff0a)}
+nav button.on,body:not([data-view=smart]) nav button.on{box-shadow:var(--rimlight)}body:not([data-view=smart]) nav button.on{background:linear-gradient(color-mix(in srgb,var(--accent) 78%,#fff),var(--accent));box-shadow:inset 0 1px 0 #ffffff80,inset 0 0 0 .5px #ffffff40}
+.soft,.drive,.cardx{box-shadow:var(--rimlight);border-color:transparent}.soft{background-color:color-mix(in srgb,var(--solid) 72%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.5)}.soft:hover{border-color:transparent;background-color:var(--solid)}
+.go{background:linear-gradient(#ff7a2c,#f25a0a 62%);box-shadow:inset 0 1px 0 #ffffff8c,inset 0 0 0 .5px #ffffff4d,inset 0 -3px 0 #c24000}.go:hover{background:linear-gradient(#ff8a40,#ff6a1a 62%)}
+/* Names of the pages, beside the slim bar. */
+nav button{position:relative}body:not([data-view=smart]) nav button[aria-label]:not(.day)::after{content:attr(aria-label);position:absolute;left:calc(100% + 16px);top:50%;translate:-6px -50%;padding:8px 14px;border-radius:12px;font-size:14px;font-weight:600;line-height:1.2;color:#fff;background:#2b1a10e6;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s,translate .2s cubic-bezier(.3,1.6,.5,1)}body:not([data-view=smart]) nav button[aria-label]:not(.day):hover::after{opacity:1;translate:0 -50%}
 /* Endless motion stops while another app is in front. Entrances always finish, or things would stay hidden. */
 .asleep .share i::after,.asleep .mj,.asleep .radar i,.asleep dialog>img{animation-play-state:paused}.asleep .intro .mj{animation-play-state:running,paused}
 .still *{animation:none!important}
@@ -163,7 +193,7 @@ const ART={/*ART*/};
 'use strict';
 const $=s=>document.querySelector(s);
 /** Adds children, leaving out anything empty. */
-function fill(e,kids){for(const k of kids.flat())if(k!=null&&k!==false&&k!==0)e.append(k);return e}
+function fill(e,kids){for(const k of kids.flat(3))if(k!=null&&k!==false&&k!==0)e.append(k);return e}
 const set=(e,...kids)=>{e.replaceChildren();return fill(e,kids)};
 /** Builds elements. Text is always set as text, never as HTML. */
 function h(tag,props,...kids){
@@ -211,6 +241,11 @@ function count(e,bytes,after=''){
 }
 const clock_now=()=>Date.now();
 const ICONS={
+  lock:'M8 10.500V8a4 4 0 0 1 8 0v2.500M6.800 10.500h10.400a1.300 1.300 0 0 1 1.300 1.300v6.400a1.300 1.300 0 0 1-1.300 1.300H6.800a1.300 1.300 0 0 1-1.300-1.300v-6.400a1.300 1.300 0 0 1 1.300-1.300M12 14v2.500',
+  apps:'M12 3.800 19.200 8v8L12 20.200 4.800 16V8zM12 8.300l3.700 2.100v4L12 16.500l-3.700-2.100v-4z',
+  clutter:'M8.500 7.500V5.800A1.800 1.800 0 0 1 10.300 4h7.900A1.800 1.800 0 0 1 20 5.800v7.900a1.800 1.800 0 0 1-1.800 1.800h-1.700M5.800 8.500h7.900a1.800 1.800 0 0 1 1.800 1.800v7.900a1.800 1.800 0 0 1-1.800 1.800H5.800A1.800 1.800 0 0 1 4 18.200v-7.900a1.800 1.800 0 0 1 1.800-1.800M7.500 14.200h4.500',
+  server:'M6 5h12a1.500 1.500 0 0 1 1.500 1.500v3A1.500 1.500 0 0 1 18 11H6a1.500 1.500 0 0 1-1.500-1.500v-3A1.500 1.500 0 0 1 6 5M6 13h12a1.500 1.500 0 0 1 1.500 1.500v3A1.500 1.500 0 0 1 18 19H6a1.500 1.500 0 0 1-1.500-1.500v-3A1.500 1.500 0 0 1 6 13M8 8h.010M8 16h.010',
+  branch:'M7 8.500v7M7 8.500a2 2 0 1 0 0-4 2 2 0 0 0 0 4M7 19.500a2 2 0 1 0 0-4 2 2 0 0 0 0 4M17 10.500a2 2 0 1 0 0-4 2 2 0 0 0 0 4M17 10.500c0 3-3 3.500-6 3.700-2.500.200-4 .600-4 1.300',
   scan:'M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9.6v1.6M15 9.6v1.6M9 14.6c1.8 1.6 4.2 1.6 6 0',
   cleanup:'M4.5 7h15M9.5 7V5a1.2 1.2 0 0 1 1.2-1.2h2.6A1.2 1.2 0 0 1 14.5 5v2M6.5 7l.9 11.4a2 2 0 0 0 2 1.8h5.2a2 2 0 0 0 2-1.8L17.5 7M10.2 11v5M13.8 11v5',
   speed:'M13 3.5 5.8 13.2a.6.6 0 0 0 .5 1H11l-.6 6.3 7.6-9.8a.6.6 0 0 0-.5-1H13z',
@@ -242,17 +277,26 @@ function logo(app,tool,sign,name){
   const l=LOGO[SAME[tool]||tool];if(!l)return h('span',{class:'lg',style:'--c:#a0583a'},sign?ic(sign):name[0].toUpperCase());
   const e=h('span',{class:'lg',style:'--c:'+l[0]}),s=document.createElementNS('http://www.w3.org/2000/svg','svg'),p=document.createElementNS(s.namespaceURI,'path');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');p.setAttribute('d',l[1]);s.append(p);e.append(s);return e;
 }
-const VIEWS=[['smart','Smart Scan','home'],['cleanup','Cleanup','cleanup'],['performance','Speed','speed'],['space','Space Map','space']];
+const VIEWS=[['smart','Smart Scan','home'],['cleanup','Cleanup','cleanup'],['protect','Protection','shield'],['performance','Speed','speed'],['apps','Applications','apps'],['clutter','Clutter','clutter'],['dev','Developer','code'],['space','Space Map','space']];
 
-let view=/*VIEW*/'smart',scan=null,scanning=false,picked=new Set(),wide=new Set(),group=null,health=null,filter={lang:'',min:0,kind:'',drive:null,age:0,find:'',oldest:false},place=null,waiting=new Map(),next=1;
+let view=/*VIEW*/'smart',scan=null,scanning=false,picked=new Set(),wide=new Set(),group=null,health=null,filter={lang:'',min:0,kind:'',drive:null,age:0,find:'',sort:'size'},place=null,waiting=new Map(),next=1;
 const ask=(cmd,data)=>new Promise(done=>{const id=next++;waiting.set(id,done);webkit.messageHandlers.mojo.postMessage(JSON.stringify({...data,id,cmd}))});
 const mojo={
   /** From the menu bar panel. */
-  open(v){if(v==='cleanup'&&!scan){if(view!=='smart')go('smart');startScan()}else if(v!==view)go(v)},
+  open(v){if(v!==view)go(v);if(v==='cleanup'&&!scan)startScan('daily')},
+  /** What is being read right now, and how fast it goes. */
+  at({count,path}){
+    if(path)reading=path;pace.push([Date.now(),count]);if(pace.length>12)pace.shift();
+    const[a,b]=[pace[0],pace.at(-1)],s=(b[0]-a[0])/1000,f=$('#file'),r=$('#pace');
+    if(f&&reading){f.textContent=reading.split('/').pop();f.nextSibling.textContent=near(reading)}
+    if(r){r.textContent=`${(count-counted).toLocaleString('en-IN')} files`;if(s>.4)r.nextSibling.textContent=`${Math.round((b[1]-a[1])/s).toLocaleString('en-IN')} a second`}
+  },
+  pressed(){popping?.run()},
   dark(on){document.body.classList.toggle('dark',on);nav()},
   reply({id,result}){waiting.get(id)?.(result);waiting.delete(id)},
   progress({rows:list,trashLocked}){
-    if(!live)return;live.rows.find(r=>r.ids.includes('trash')).none=trashLocked?'Locked':'None';
+    if(mode==='smart'){const e=$('#at-cleanup');if(e)e.textContent=size(sum(list.flatMap(g=>g[1])));return}
+    if(!live)return;const bin=live.rows.find(r=>r.ids.includes('trash'));if(bin)bin.none=trashLocked?'Locked':'None';
     for(const row of live.rows){const mine=list.filter(g=>row.ids.includes(g[0]));if(mine.length)live.set(row,mine.reduce((t,g)=>t+sum(g[1]),0),mine.length===row.ids.length&&mine.every(g=>g[2])?'done':'now')}
     share(list);
   },
@@ -288,7 +332,7 @@ const pickedBytes=()=>all().reduce((t,i)=>t+(picked.has(i.id)?i.bytes:0),0);
 
 function nav(){
   const open=health?.fullDiskAccess;
-  set($('#nav'),h('div',{class:'brand'},pic('logo'),'MojoClean'),VIEWS.map(([id,name,art])=>h('button',{class:id===view?'on':'','aria-current':id===view&&'page',title:name,'aria-label':name,onclick:()=>go(id)},ic(art),name)),
+  set($('#nav'),h('div',{class:'brand'},pic('logo'),'MojoClean'),VIEWS.map(([id,name,art])=>h('button',{class:id===(view==='builds'?'dev':view)?'on':'','aria-current':id===view&&'page','aria-label':name,onclick:()=>go(id)},ic(art),name)),
     h('div',{class:'tail'},health&&!open&&h('button',{class:'status',title:'Allow full access','aria-label':'Allow full access',style:'--k:var(--amber)',onclick:()=>ask('access')},ic('shield'),'Allow full access'),h('button',{class:'day',role:'switch','aria-checked':String(document.body.classList.contains('dark')),title:'Dark mode','aria-label':'Dark mode',onclick:flip},h('i'))));
 }
 /** Day and night: the new look bursts out of the switch, and is remembered. */
@@ -297,11 +341,11 @@ function flip(e){
   if(calm.matches||!document.startViewTransition)return put();
   let done=false;const once=()=>{if(!done){done=true;put()}},t=document.startViewTransition(once);for(const p of[t.ready,t.finished,t.updateCallbackDone])p.catch(()=>{});setTimeout(()=>{if(!done){once();t.skipTransition()}},250);
 }
-function go(v){if(view==='space'&&v!=='space'){looking++;ask('leave')}view=v;document.body.dataset.view=v;nav();draw();if(v==='space'&&place)open(place.path,false,true)}
+function go(v){turn(v==='builds'?'dev':'daily');if(view==='space'&&v!=='space'){looking++;ask('leave')}view=v;bag(v);document.body.dataset.view=v;nav();draw();if(v==='space'&&place)open(place.path,false,true)}
 let first=true;
 /** Every new page bursts out of the last click. Mojo flies along when both pages have him. */
 function draw(){
-  const put=()=>$('#main').replaceChildren({smart,cleanup,performance,space}[view]());
+  const put=()=>{popping=null;$('#main').replaceChildren({smart,cleanup,performance,space,builds:cleanup,apps:finder,clutter:finder,dev:finder,protect:finder}[view]());peek()};
   if(first){first=false;put();if(!calm.matches){$('.view').classList.add('intro');const n=$('#nav');n.classList.add('intro');[...n.children].forEach((c,i)=>c.style.setProperty('--n',i));setTimeout(()=>n.classList.remove('intro'),2200)}return}
   if(calm.matches||document.hidden||!document.startViewTransition||$('dialog[open]'))return put();
   // The page must never wait for its animation, for example while the window is covered.
@@ -315,13 +359,72 @@ addEventListener('pointerdown',e=>{const s=document.documentElement.style;s.setP
 let tilt;addEventListener('pointermove',e=>{if(!tilt&&!calm.matches)tilt=requestAnimationFrame(()=>{tilt=0;const v=$('.poster');if(v){v.style.setProperty('--px',(e.clientX/innerWidth*2-1).toFixed(3));v.style.setProperty('--py',(e.clientY/innerHeight*2-1).toFixed(3))}})});
 const nap=()=>document.documentElement.classList.toggle('asleep',!document.hasFocus()&&!scanning);addEventListener('blur',nap);addEventListener('focus',nap);
 
-async function startScan(){
-  if(scanning)return;scanning=true;scan=live=null;draw();
-  const r=await ask('scan'),e=$('.scan .mj')?.getBoundingClientRect();if(e){const s=document.documentElement.style;s.setProperty('--bx',e.left+e.width/2+'px');s.setProperty('--by',e.top+e.height/2+'px')}
-  scanning=false;live=null;nap();if(!r)return draw();
-  scan=r;group='all';wide.clear();filter={lang:'',min:0,kind:'',drive:null,age:0,find:'',oldest:false};picked=new Set(all().filter(i=>i.safe).map(i=>i.id));
-  await learnApps(all().map(i=>i.app));if(view==='smart')go('cleanup');else draw();
+/** The bar above a page: back, its name, and tools. */
+const head=(back,title,...tools)=>h('div',{class:'head'},back?h('button',{class:'back',onclick:back[1]},ic('next'),back[0]):h('span'),h('h1',null,title),h('div',{class:'row'},tools));
+const home=()=>go('smart'),ORDERS={size:['Size',(a,b)=>b.bytes-a.bytes],name:['Name',(a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})],age:['Last used',(a,b)=>(b.days??-1)-(a.days??-1)]};
+/** "Sort by", with only the orders that make sense here. */
+function sorter(now,names,run){
+  const s=h('select',{'aria-label':'Sort by',onchange:()=>{fit();run(s.value)}},names.map(([v,n])=>h('option',{value:v},n))),fit=()=>s.style.width=s.selectedOptions[0].text.length*8.8+30+'px';
+  s.value=now;fit();return h('label',{class:'sorter'},'Sort by',s);
 }
+
+/* Everyday junk and what a developer can build again are two lists, never mixed. `scan` and `picked` belong to the open one. */
+const books={daily:{scan:null,picked:new Set()},dev:{scan:null,picked:new Set()}};let book='daily',mode='';
+const fresh=()=>{group='all';wide.clear();filter={lang:'',min:0,kind:'',drive:null,age:0,find:'',sort:'size'}};
+function turn(to){if(to===book)return;books[book]={scan,picked};({scan,picked}=books[to]);book=to;fresh()}
+function keep(to,r){const mine={scan:r,picked:new Set((r?.groups||[]).flatMap(g=>g.items).filter(i=>i.safe).map(i=>i.id))};if(to===book){({scan,picked}=mine);fresh()}else books[to]=mine}
+const read=k=>k===book?{scan,picked}:books[k];
+let reading='',pace=[],counted=0;
+async function watching(run){pace=[];reading='';counted=-1;const was=mojo.at;mojo.at=x=>{if(counted<0)counted=x.count;was(x)};ask('watch',{on:true});try{return await run()}finally{ask('watch',{on:false});mojo.at=was}}
+/** The line under a scan: the file being read on the left, the speed on the right. */
+const line=()=>h('div',{class:'line'},h('div',null,h('b',{class:'cut',id:'file'},' '),h('small',{class:'cut'})),h('div',{class:'num'},h('b',{id:'pace'},' '),h('small')));
+
+/* Smart Scan looks at every area; the scan of the Cleanup page only at junk. */
+let areas=null,halt=false;
+const AREA={cleanup:['Cleanup','cleanup','#18a06a'],protect:['Protection','shield','#7d766d'],performance:['Speed','speed','#e8502f'],apps:['Applications','apps','#c08a0a'],clutter:['Clutter','clutter','#d84a82']};
+/** What a finished area has to say, as a big word and a small line. */
+function verdict(id){
+  const d=found[id];
+  if(id==='cleanup'){const s=read('daily').scan,n=s?.groups.flatMap(g=>g.items).filter(i=>i.safe).reduce((t,i)=>t+i.bytes,0);return s?n?[size(n),'can go today']:['Clean','nothing in the way']:null}
+  if(id==='performance'){if(!health)return null;const c=condition(),s=health.swapUsed;return s>health.memoryTotal*.4?[size(s),'of memory moved to disk']:[c[0]==='Excellent'?'Fine':c[0],health.memoryFree<30?'memory is getting full':'memory and processor'] }
+  if(!d)return null;
+  if(id==='protect'){const off=d.guards.filter(g=>!g.on).length,b=d.starters.filter(s=>s.state==='broken'||s.state==='unknown').length;return off+b?[String(off+b),off+b===1?'thing to look at':'things to look at']:['Good','all guards are on']}
+  if(id==='apps'){const idle=d.apps.filter(a=>a.days>=180),b=sumOf(d.lost)+idle.reduce((t,a)=>t+a.bytes,0);return b>1e6?[size(b),'unused or left behind']:['Tidy',many(d.apps.length,'app')]}
+  if(id==='clutter'){const b=sumOf(d.copies);return b?[size(b),d.quick?'in new copies':'in copies']:d.large.length?[String(d.large.length),'large files']:['Tidy','no copies']}
+}
+/** The 3D picture of a page. It turns while `now` is on it or on its card. */
+const toy=id=>h('span',{class:'toy',style:`background-image:url(${ART['t-'+id]})`});
+/** One area as a big card. It fills in while the scan runs. */
+function tile(id,state,e=h('button',{onclick:()=>go(id)})){
+  const[name,,c]=AREA[id],w=state==='done'?verdict(id):null,busy=state==='now';e.className='tilex '+state;e.style.setProperty('--c',c);
+  return set(e,toy(id),h('span',{class:'nm'},name),h('b',{class:'num cut',id:busy&&'at-'+id},busy?'Looking…':w?w[0]:state==='wait'?'Next':'Not checked'),
+    h('span',{class:'end'},h('small',{class:'cut num'},busy?DOES[id]:w?w[1]:state==='wait'?DOES[id]:'Open to look'),state==='done'&&h('span',{class:'soft'},w?'Review':'Open')));
+}
+const DOES={cleanup:'Junk on every disk',protect:'Guards and unknown programs',performance:'Memory and processor',apps:'Unused apps and leftovers',clutter:'Copies in Downloads and Desktop'};
+const areaRow=(id,state)=>tile(id,state,areas.rows[id].e);
+async function startScan(what){
+  if(scanning)return;scanning=true;halt=false;mode=what;live=null;const to=what==='dev'?'dev':'daily';keep(to,null);
+  if(what!=='dev')areas=what==='smart'?{rows:Object.fromEntries(Object.keys(AREA).map(k=>[k,{e:h('button',{onclick:()=>go(k)})}]))}:null;
+  if(what==='smart')for(const k in AREA)areaRow(k,'wait');draw();
+  // Every card is seen working, also when it needs only a moment.
+  const step=async(id,run)=>{if(halt)return;areaRow(id,'now');await Promise.all([run(),new Promise(f=>setTimeout(f,900))]);areaRow(id,'done')},get=id=>async()=>{const r=await ask(FIND[id].cmd,{quick:true});if(r){found[id]=r;delete tab[id]}};
+  let r;const junk=async()=>{r=await ask('scan',{developer:what==='dev'});if(r)keep(to,r)};
+  await watching(async()=>{
+    if(what!=='smart')return junk();
+    await Promise.all([step('cleanup',junk),step('protect',get('protect')).then(()=>step('performance',refresh)).then(()=>step('apps',get('apps')))]);
+    await step('clutter',get('clutter'));
+  });
+  scanning=false;live=null;nap();if(!r){areas=null;return draw()}
+  if(halt)r.stopped=true;await learnApps(r.groups.flatMap(g=>g.items).map(i=>i.app));draw();
+}
+/** A scan of one list, with its rows filling up. */
+function scanLive(){
+  const rows=KINDS.filter(k=>DEV.includes(k[0])===(mode==='dev'));
+  // Leaving this page and coming back keeps the same live list.
+  if(!live){live=liveList(rows,h('div',{class:'total num'}));live.box.classList.add('glass');for(const r of live.rows)live.set(r,0,'now')}
+  return h('div',{class:'scan'},h('div',{class:'side2'},stage(),live.total,h('p',{class:'sub'},'found so far. Nothing is removed.'),h('div',{class:'share num'},(health?.drives||[]).map(d=>h('div',{class:'dk1'},h('div',{class:'t'},h('span',{class:'cut'},d.name),h('span',null,h('b',null,'0 GB'),h('small',null,' of '+size(d.total)))),meter([[USED,1-d.free/d.total],[MANGO,0]],BLOCKS))),health&&h('div',{class:'key'},[['Found',MANGO],['In use',USED],['Free','var(--free)']].map(([t,c])=>h('span',{style:`--c:${c}`},t)))),poke('Stop',halted)),live.box);
+}
+const DEV=['code','tools','xcode'];
 /** Only real measurements count, and the worst one decides. */
 function condition(){
   const H=health,low=Math.min(...H.drives.map(d=>d.free/d.total)),swap=H.swapUsed/H.memoryTotal;
@@ -335,24 +438,19 @@ function disks(e){
     state&&state[0]!=='Excellent'&&h('p',{class:'hint'},h('i'),state[1]+'. A scan will show what can go.'));
 }
 function smart(){
-  const v=h('section',{class:'view poster'});
-  if(scanning){
-    // Leaving this page and coming back keeps the same live list.
-    if(!live){live=liveList(KINDS,h('div',{class:'total num'}));live.box.classList.add('glass');for(const r of live.rows)live.set(r,0,'now')}
-    return fill(v,[h('div',{class:'scan'},h('div',{class:'side'},stage(),live.total,h('p',{class:'sub'},'found so far. Nothing is removed.'),h('div',{class:'share num'},(health?.drives||[]).map(d=>h('div',{class:'dk1'},h('div',{class:'t'},h('span',{class:'cut'},d.name),h('span',null,h('b',null,'0 GB'),h('small',null,' of '+size(d.total)))),meter([[USED,1-d.free/d.total],[MANGO,0]],BLOCKS))),health&&h('div',{class:'key'},[['Found',MANGO],['In use',USED],['Free','var(--free)']].map(([t,c])=>h('span',{style:`--c:${c}`},t)))),h('button',{class:'soft',style:'padding:12px 32px',onclick:e=>{e.currentTarget.disabled=true;ask('stop')}},'Stop')),live.box)]);
+  const v=h('section',{class:'view'});
+  if(scanning&&mode==='smart'&&areas)return fill(v,[head(null,'Smart Scan'),h('div',{class:'say2'},h('h2',null,'Looking around your Mac…'),h('p',{class:'sub'},'Nothing is removed.')),six(Object.values(areas.rows).map(r=>r.e)),line(),poke('Stop',halted)]);
+  if(!scan||scanning){
+    v.classList.add('poster');
+    return fill(v,[h('div',{class:'hero'},h('div',null,h('h1',null,h('span',{class:'lines dark'},h('b',null,'Keep your Mac')),h('span',{class:'lines'},h('b',null,'clean, fast and roomy.'))),h('p',{class:'sub'},'Checks junk, safety, speed, apps and copies. Quick enough for every day.'),h('button',{class:'go',onclick:()=>startScan('smart')},'Run Smart Scan')),stage('mojo-party')),disks(h('div',{id:'disks'}))]);
   }
-  if(!scan){
-    return fill(v,[h('div',{class:'hero'},h('div',null,h('h1',null,h('span',{class:'lines dark'},h('b',null,'Keep your Mac')),h('span',{class:'lines'},h('b',null,'clean, fast and roomy.'))),h('p',{class:'sub'},'Finds junk on every disk. You decide what goes.'),h('button',{class:'go',onclick:startScan},'Run Smart Scan')),stage('mojo-party')),disks(h('div',{id:'disks'}))]);
-  }
-  const items=(...ids)=>scan.groups.filter(g=>ids.includes(g.id)).flatMap(g=>g.items),look=(id,age=0)=>()=>{group=id;filter={lang:'',min:0,kind:'',drive:null,age,find:'',oldest:false};go('cleanup')},safe=pickedBytes(),old=items('projects').filter(i=>i.days>=365);
-  const card=(icon,name,list,on)=>h('button',{class:'cardx',onclick:on},pic('g-'+icon),h('span',{class:'grow'},h('b',{class:'num'},list.length?size(sumOf(list)):'None'),h('small',null,name)));
-  return fill(v,[h('div',{class:'hero'},h('div',null,h('h1',{class:'num'},h('span',{class:'dark'},count(h('b',{style:'font-weight:inherit'}),scan.bytes,' found.')),h('span',null,safe?size(safe)+' can go.':'Nothing picked yet.')),
-      h('p',{class:'sub'},scan.stopped?'You stopped early, so this is not everything.':all().some(i=>picked.has(i.id)&&!i.safe)?'This includes things you picked yourself.':'Only things that come back by themselves are picked.'),
-      h('div',{class:'row'},h('button',{class:'go',onclick:()=>go('cleanup')},'Review'),h('button',{class:'soft',style:'padding:15px 24px',disabled:!picked.size,onclick:()=>confirmClean()},'Clean now'),h('button',{class:'plain',onclick:startScan},'Scan again'))),stage('mojo-party')),
-    pop(h('div',{class:'cards'},card('cleanup','Caches and tools',items('caches','appdata','logs','system','developer','xcode'),look('all')),
-      old.length?card('developer','Year-old projects',old,look('projects',365)):card('developer','Project leftovers',items('projects'),look('projects')),
-      card('installers','Old installers',items('installers'),look('installers'))))]);
+  const safe=pickedBytes();
+  return fill(v,[head(['Start over',()=>{scan=areas=null;picked.clear();draw()}],'Smart Scan',h('button',{class:'soft',onclick:()=>startScan('smart')},'Scan again')),
+    h('div',{class:'say2'},h('h2',{class:'num'},safe?[count(h('em'),safe),' can go today.']:'Your Mac is clean.'),h('p',{class:'sub'},scan.stopped?'You stopped early, so this is not everything.':all().some(i=>picked.has(i.id)&&!i.safe)?'This includes things you picked yourself.':'Nothing here slows you down tomorrow.')),
+    pop(six(Object.keys(AREA).map(id=>tile(id,'done')))),safe?poke('Clean',()=>confirmClean()):null]);
 }
+const six=e=>h('div',{class:'six'},h('div',null,e.slice(0,3)),h('div',null,e.slice(3)));
+function halted(){halt=true;ask('stop');ask('enough');popping=null;peek()}
 const AGES=[[0,'Any time'],[30,'1 month'],[180,'6 months'],[365,'1 year'],[730,'2 years']];
 const near=p=>{const a=p.replace(/^\/Users\/[^/]+/,'/Home').replace(/^\/Volumes/,'').split('/').slice(1,-1);return a.length>2?a[0]+' / … / '+a.at(-1):a.join(' / ')};
 const ago=d=>d==null?'Age unknown':d<1?'Today':d<2?'Yesterday':d<60?`${d} days ago`:d<730?`${Math.round(d/30.4)} months ago`:`${Math.floor(d/365)} years ago`;
@@ -367,13 +465,15 @@ const sortOf=i=>i.care?'care':i.safe?'safe':'ask';
 const fits=(i,but)=>(!filter.drive||i.drive===filter.drive)&&(but==='age'||!filter.age||i.days!=null&&i.days>=filter.age)&&(but==='lang'||!filter.lang||LANG[i.logo]===filter.lang)&&(but==='min'||!filter.min||i.bytes>=filter.min)&&(but==='kind'||!filter.kind||sortOf(i)===filter.kind)&&(!filter.find||(i.name+' '+(apps[i.app]?.[0]||'')+' '+i.path).toLowerCase().includes(filter.find));
 function cleanup(){
   const v=h('section',{class:'view'});
-  if(!scan){v.classList.add('poster');v.append(h('div',{class:'empty'},stage(),h('h1',null,scanning?'Still scanning…':'Nothing scanned yet'),h('p',{class:'sub',style:'margin:8px auto 22px'},'A scan shows every item before anything is removed.'),!scanning&&h('button',{class:'go',onclick:()=>{go('smart');startScan()}},'Start scan')));return v}
+  const dev=view==='builds';
+  if(scanning&&mode===book)return v.classList.add('poster'),fill(v,[scanLive(),line()]);
+  if(!scan){v.classList.add('poster');v.append(h('div',{class:'empty'},stage(),h('h1',null,scanning?'Another scan is running':dev?'Build leftovers':'Everyday junk'),h('p',{class:'sub',style:'margin:8px auto 22px'},dev?'Build folders, downloaded packages and simulators. Work you still do will need them again.':'Caches of idle apps, logs, old installers and Trash.'),!scanning&&poke('Scan',()=>startScan(dev?'dev':'daily'))));return v}
   if(!scan.groups.length){v.classList.add('poster');v.append(h('div',{class:'empty'},stage('mojo-party'),h('h1',null,'All clean!')));return v}
   const drives=h('div',{class:'drives'}),left=h('div',{class:'list kinds'}),menu=(key,label,choices)=>{const e=h('select',{class:'soft pickage','aria-label':label,onchange:()=>{filter[key]=typeof filter[key]==='number'?+e.value:e.value;show()}});
       // Only what is there can be chosen, with its size.
       e.fresh=list=>{const mine=list.filter(i=>fits(i,key));set(e,choices().map(([v,name,has])=>{const n=!v?0:sumOf(mine.filter(has));return(!v||n>0||filter[key]===v)&&h('option',{value:v},v?`${name} · ${size(n)}`:name)}));e.value=filter[key];e.style.width=(e.selectedOptions[0]?.text.length||8)*7.3+46+'px';e.classList.toggle('on',!!filter[key]);e.hidden=e.options.length<2};return e},
     menus=[menu('lang','Language',()=>[['','Any language'],...Object.keys(LANGS).map(l=>[l,l,i=>LANG[i.logo]===l])]),menu('age','Not used for a while',()=>AGES.map(([d,n])=>[d,d?`Unused ${n}`:'Any age',i=>i.days!=null&&i.days>=d])),menu('min','Size',()=>SIZES.map(([b,n])=>[b,n,i=>i.bytes>=b])),menu('kind','How safe',()=>SORTS.map(([s,n])=>[s,n,i=>sortOf(i)===s]))],
-    every=h('input',{type:'checkbox','aria-label':'Pick all shown'}),allText=h('b',{class:'grow num'}),order=h('button',{class:'plain',onclick:()=>{filter.oldest=!filter.oldest;show()}}),right=h('div',{class:'list'}),sum=h('div',{class:'big num'}),hidden=h('small'),
+    every=h('input',{type:'checkbox','aria-label':'Pick all shown'}),allText=h('b',{class:'grow num'}),order=sorter(filter.sort,Object.entries(ORDERS).map(([k,[n]])=>[k,n]),v=>{filter.sort=v;show()}),right=h('div',{class:'list'}),sum=h('div',{class:'big num'}),hidden=h('small'),
     clean=h('button',{class:'go',style:'padding:14px 38px;font-size:16.5px',onclick:()=>confirmClean(all().filter(i=>picked.has(i.id)&&fits(i)))},'Clean'),none=h('button',{class:'soft',onclick:()=>{for(const i of all())if(fits(i))picked.delete(i.id);update()}},'Pick nothing');
   const find=h('input',{type:'search',placeholder:'Find by name','aria-label':'Find by name',oninput:()=>{filter.find=find.value.trim().toLowerCase();show()}});find.value=filter.find;
   let marks=[],shown=[],boxes=[];
@@ -422,14 +522,15 @@ function cleanup(){
       const key=i.top||(G.id==='appdata'?'app:'+i.app:'id:'+i.id);
       if(!units.has(key))units.set(key,{key,group:G.id,top:i.top,name:i.project||apps[i.app]?.[0]||(G.id==='appdata'?i.app:i.name),items:[]});units.get(key).items.push(i);
     }
-    const age=u=>Math.min(...u.items.map(i=>i.days??-1)),rows=[...units.values()].sort((a,b)=>filter.oldest?age(b)-age(a):sumOf(b.items)-sumOf(a.items));
-    const L=easy(),rest=shown.length-L.length;allText.textContent=`Pick all, ${size(sumOf(L))}`;allText.title=rest?`${rest} marked "Look first" are never picked for you`:'';order.textContent=filter.oldest?'Oldest first':'Biggest first';
+    for(const u of units.values()){u.bytes=sumOf(u.items);u.days=Math.min(...u.items.map(i=>i.days??-1))}
+    const rows=[...units.values()].sort(ORDERS[filter.sort][1]);
+    const L=easy(),rest=shown.length-L.length;allText.textContent=`Pick all, ${size(sumOf(L))}`;allText.title=rest?`${rest} marked "Look first" are never picked for you`:'';
     set(right,rows.map(u=>row(u,u.group)),!rows.length&&h('p',{class:'sub',style:'padding:40px;text-align:center;max-width:none'},'Nothing matches. Change or clear a filter above.'));
     update();
   };
   show();
-  v.append(h('div',{class:'top'},h('button',{class:'back',onclick:()=>go('smart')},ic('next'),'Summary'),h('h1',null,'Review'),h('div',{class:'row',style:'justify-content:flex-end'},find,h('button',{class:'soft',onclick:()=>{go('smart');startScan()}},'Scan again'))),
-    h('div',{class:'cols'},h('div',{class:'aside'},left,drives),h('div',{class:'panel'},h('div',{class:'pickall'},every,allText,menus,order),pop(right))),
+  v.append(head(['Back',dev?()=>go('dev'):home],dev?'Build leftovers':'Cleanup',find,order),
+    h('div',{class:'cols'},h('div',{class:'aside'},left,drives),h('div',{class:'panel'},h('div',{class:'pickall'},every,allText,menus),pop(right))),
     h('div',{class:'foot'},h('div',null,sum,hidden),h('div',{class:'row'},none,clean)));
   return v;
 }
@@ -437,7 +538,7 @@ function cleanup(){
 function confirmClean(items=all().filter(i=>picked.has(i.id))){
   const toTrash=items.filter(i=>i.trash),risky=items.filter(i=>!i.safe&&!i.care),look=items.filter(i=>i.care),fresh=risky.filter(i=>i.days!=null&&i.days<14),split=(health?.drives||[]).map(d=>[d.name,sumOf(items.filter(i=>i.drive===d.id))]).filter(x=>x[1]),d=$('#dlg');
   set(d,pic('mojo'),h('h2',null,`Clean ${items.length} item${items.length===1?'':'s'}, ${size(sumOf(items))}?`),
-    h('p',{class:'sub'},toTrash.length===items.length?'They go to the Trash, so you can still get them back.':'Caches and build files are deleted for good and made again when needed.'+(toTrash.length?` ${toTrash.length} go to the Trash instead.`:'')),
+    h('p',{class:'sub'},toTrash.length===items.length?'They go to the Trash, so you can still get them back.':'These are deleted for good. Apps make them again when needed.'+(toTrash.length?` ${toTrash.length} go to the Trash instead.`:'')),
     split.length>1&&h('p',{class:'sub'},split.map(([n,b])=>`${size(b)} on ${n}`).join(' and ')+'.'),
     fresh.length>0&&h('div',{class:'note'},`${fresh.length} of these changed in the last two weeks, so you may still be using them.`),
     risky.length>0&&h('div',{class:'note'},`You added ${risky.length} that MojoClean did not pick itself: `+[...new Set(risky.map(i=>i.project||i.name))].slice(0,4).join(', ')+(risky.length>4?' and more.':'.')),
@@ -476,7 +577,8 @@ function performance(){
 }
 
 /** What is picked by hand, kept while you walk through folders: path to {path,name,bytes,folder}. */
-const basket=new Map(),past=[],ahead=[];
+let basket=new Map();const past=[],ahead=[],bags={};
+function bag(v){basket=bags[v]||=new Map()}
 const isApp=i=>i.folder&&/\.app$/i.test(i.name);
 const above=p=>[...basket.keys()].find(k=>p.startsWith(k+'/'));
 /** A picked folder stands for everything in it, so single picks inside it are dropped. */
@@ -521,8 +623,100 @@ async function removePicks(list){
   for(const p of r.gone)basket.delete(p);
   const errs=e=>e.length>0&&h('div',{class:'errs'},e.map(t=>h('div',null,t)));
   set(d,pic(r.gone.length?'mojo-party':'mojo'),h('h2',{class:'num'},r.gone.length?`${size(r.bytes)} moved to the Trash`:'Nothing was removed'),r.gone.length>0&&h('p',{class:'sub'},'Empty the Trash to get the space back.'),errs(r.errors),
-    h('div',{class:'foot'},r.gone.length>0&&h('button',{class:'soft',onclick:async e=>{e.target.disabled=true;const b=await ask('putback');set(d,pic('mojo'),h('h2',null,b.back?`${b.back} put back`:'Could not put them back'),errs(b.errors),h('div',{class:'foot'},h('button',{class:'go',onclick:()=>d.close()},'Done')));open(place.path)}},'Put back'),h('button',{class:'go',onclick:()=>d.close()},'Done')));
-  if(r.gone.length)splash($('#dlg>img'));open(place.path);refresh();
+    h('div',{class:'foot'},r.gone.length>0&&h('button',{class:'soft',onclick:async e=>{e.target.disabled=true;const b=await ask('putback');set(d,pic('mojo'),h('h2',null,b.back?`${b.back} put back`:'Could not put them back'),errs(b.errors),h('div',{class:'foot'},h('button',{class:'go',onclick:()=>d.close()},'Done')));again(b.gone||[])}},'Put back'),h('button',{class:'go',onclick:()=>d.close()},'Done')));
+  if(r.gone.length)splash($('#dlg>img'));again(r.gone);refresh();
+}
+/** After something went to the Trash or came back. */
+function again(gone){
+  if(view==='space')return open(place.path);if(!FIND[view])return;if(!gone.length)return find(view);
+  const left=l=>l.filter(i=>!gone.includes(i.path)),d=found[view];for(const k in d)if(Array.isArray(d[k]))d[k]=left(d[k]).map(i=>i.with?{...i,with:left(i.with)}:i);draw();
+}
+/* ---- Applications, Clutter and Developer: one page, three sources ---- */
+let popping=null;const found={},busy={},tab={};
+/** The button that peeks over the window's edge. The one in the page is for the keyboard. */
+const poke=(word,run)=>{popping={word,run};return h('button',{class:'unseen',onclick:run},word)};
+function peek(){const m=$('#main').getBoundingClientRect();webkit.messageHandlers.mojo.postMessage(JSON.stringify({cmd:'pop',word:popping?.word||null,x:m.left+m.width/2}))}
+let peeking;addEventListener('resize',()=>{if(popping){clearTimeout(peeking);peeking=setTimeout(peek,120)}});
+const FIND={
+  apps:{cmd:'installed',art:'mojo-search',busy:'Meeting your apps…'},
+  protect:{cmd:'protect',art:'mojo',word:'Check',title:'Who starts, and who made it',sub:'Checks what runs by itself, who signed your apps and your Mac’s own guards. It is not an antivirus.',busy:'Checking signatures…'},
+  clutter:{cmd:'clutter',art:'mojo',word:'Find',title:'Big, old and double',sub:'Looks through your own folders and other disks.',busy:'Looking through your files…'},
+  dev:{cmd:'dev',art:'mojo-party',word:'Check',title:'Care for your code',sub:'Forgotten servers, old tool versions and work that was never pushed.',busy:'Visiting your projects…'}};
+async function find(v){busy[v]=true;if(view===v)draw();const r=await watching(()=>ask(FIND[v].cmd));busy[v]=false;if(r){found[v]=r;delete tab[v]}if(view===v)draw()}
+const many=(n,one,more=one+'s')=>`${n} ${n===1?one:more}`;
+/** A button that needs a second click. */
+function sure(text,run){const b=h('button',{class:'soft act',onclick:()=>{if(b.dataset.sure){b.disabled=true;run(b)}else{b.dataset.sure=1;b.textContent='Sure?';setTimeout(()=>{delete b.dataset.sure;if(!b.disabled)b.textContent=text},3500)}}},text);return b}
+function copy(text,b){const t=h('textarea',{style:'position:fixed;opacity:0'});t.value=text;document.body.append(t);t.select();document.execCommand('copy');t.remove();const was=b.textContent;b.textContent='Copied';setTimeout(()=>b.textContent=was,1500)}
+/** What each page can show: id, name, icon, one line about it, rows, and what a row looks like. */
+function kinds(v,d){
+  if(v==='apps'){
+    const all=d.apps.map(a=>({...a,sum:a.bytes+sumOf(a.with)})).sort((a,b)=>b.sum-a.sum),row=a=>({logo:()=>logo(a.path,'',null,a.title),name:a.title,note:[a.version&&'Version '+a.version,a.with.length>0&&size(sumOf(a.with))+' of its own files'].filter(Boolean).join(' · '),side:a.days==null?'':a.days<1?'Opened today':'Opened '+ago(a.days).toLowerCase(),bytes:a.sum});
+    return[['all','All apps','apps','Picking an app also picks the files it keeps in your Library.',all,row],['idle','Not opened for months','clock','Nobody opened these for half a year or longer.',all.filter(a=>a.days>=180),row],
+      ['lost','Left by deleted apps','cleanup','No app from their maker was found on this Mac. Look before you pick.',d.lost,i=>({logo:()=>logo('','',i.folder?'folder':'logs'),name:i.name,note:'In '+i.note,bytes:i.bytes})]];
+  }
+  if(v==='clutter'){
+    const row=i=>({logo:()=>face(i,COLOR(i)),name:i.name,note:i.keep?'Stays: '+near(i.keep)+' / '+i.keep.split('/').pop():near(i.path)+(i.project?' · in a code project':''),side:ago(i.days),bytes:i.bytes});
+    return[['copies','Copies','clutter','The same photo, video or document again. The oldest one always stays.',d.copies,row],['large','Large files','drive','Everything over 100 MB in your own folders and on other disks.',d.large,row],['downloads','Old downloads','installers','Not touched for three months or longer.',d.downloads,row],['shots','Screenshots','scan','Oldest first.',d.shots,row]];
+  }
+  if(v==='protect'){
+    const mark={broken:'Does nothing',unknown:'Unknown maker',script:'Script'};
+    return[['guards','Your Mac’s guards','shield','What macOS itself does to keep this Mac safe.',d.guards,g=>({logo:()=>h('span',{class:'orb small',style:`--c:${g.on?'#1fa56b':'#e0692a'}`},ic(g.on?'shield':'lock')),name:g.name,note:g.note,side:g.on?'On':'Off',act:!g.on&&g.pane&&h('button',{class:'soft act',onclick:()=>ask('pane',{which:g.pane})},'Open settings')})],
+      ['starters','Starts by itself','play','Small programs that run in the background without being opened. Removed ones stop after a restart.',d.starters,s=>({logo:()=>logo('','',s.state==='script'?'code':'server',s.name),name:s.name,note:s.note,side:mark[s.state]})],
+      ['unsigned','Apps by unknown makers','apps','Nobody vouches for these. Fine if you made them or trust where they came from.',d.unsigned,a=>({logo:()=>logo(a.path,'',null,a.name),name:a.name,note:a.signed?`Signed as “${a.signed}”, a name Apple does not know. It may be a changed copy.`:near(a.path),act:h('button',{class:'soft act',onclick:()=>ask('reveal',{path:a.path})},'Show')})]];
+  }
+  const risk=p=>[!p.remote&&'Only on this Mac',p.ahead>0&&many(p.ahead,'commit')+' not pushed',p.changed>0&&many(p.changed,'changed file'),p.stashed>0&&many(p.stashed,'stash','stashes')].filter(Boolean).join(' · ');
+  return[['projects','Work at risk','branch',`${many(d.count,'Git project')} found. These hold work that exists nowhere else.`,d.projects,p=>({logo:()=>logo('','github',null,p.name),name:p.name,note:risk(p),side:p.days==null?'No commits yet':ago(p.days),act:h('button',{class:'soft act',onclick:()=>ask('reveal',{path:p.path})},'Show')})],
+    ['servers','Running servers','server','Programs waiting for connections right now.',d.servers,s=>({logo:()=>logo(s.app.endsWith('.app')?s.app:'',s.name.toLowerCase(),null,s.name),name:s.name,note:(s.folder?near(s.folder+'/x')+' · ':'')+(s.open?'Other devices on your network can reach it':'Only this Mac can reach it'),side:'Port '+s.ports.slice(0,3).join(', '),act:sure('Stop',async()=>{await ask('stopserver',{pid:s.pid,path:s.path});await new Promise(f=>setTimeout(f,1200));d.servers=await ask('servers')||d.servers;if(view==='dev')draw()})})],
+    ['versions','Tool versions','tools','The newest one and the one in use always stay.',d.versions,t=>({logo:()=>logo('',t.logo,'tools',t.title),name:t.title,note:t.lock?'Stays: '+t.lock:near(t.path),bytes:t.bytes})],
+    ['builds','Build leftovers','cleanup','',[],null],
+    ['online','Updates and safety','shield','',d.news?[...d.news.problems,...d.news.brew,...d.news.npm]:[],null]];
+}
+const COLOR=i=>/\.(mov|mp4|m4v|mkv|avi|webm)$/i.test(i.name)?'#ef4a36':/\.(jpe?g|png|heic|tiff?|gif|webp|psd|dng)$/i.test(i.name)?'#2b8fe6':/\.(zip|dmg|rar|7z|iso|gz|tar)$/i.test(i.name)?'#a8683a':/\.(mp3|wav|m4a|flac|aiff|aac)$/i.test(i.name)?'#18a96c':'#ff7a14';
+function news(d){
+  const start=async()=>{d.checking=true;draw();d.news=await ask('online');d.checking=false;d.online=true;if(view==='dev')draw()};
+  if(d.checking)return h('div',{class:'ask'},h('i',{class:'ring big'}),h('h2',null,'Asking the package servers…'),h('p',{class:'sub'},'This can take a minute.'));
+  if(!d.news)return h('div',{class:'ask'},h('span',{class:'orb',style:'--c:#0c8a94'},ic('shield')),h('h2',null,'Check online for problems and updates?'),
+    h('p',{class:'sub'},'MojoClean then sends the names and versions of the public packages in your projects to osv.dev, a free list of known problems. Homebrew and npm ask their own servers for updates. Your code, your files and private packages are never sent.'),h('button',{class:'go',onclick:start},'Yes, check now'));
+  const N=d.news,line=(l,name,note,...end)=>h('div',{class:'item'},l,h('span',{class:'grow'},h('div',{class:'name'},name),h('small',{class:'cut'},note)),end),part=(title,note,rows)=>[h('div',{class:'part'},h('b',null,title),h('small',null,note)),rows];
+  const cmd=(text,c)=>h('button',{class:'soft act',onclick:e=>copy(c,e.currentTarget)},text);
+  return h('div',{class:'list'},N.error&&h('p',{class:'note'},N.error==='not allowed'?'The online check is not allowed yet.':'The problem list could not be reached. Try again later.'),
+    part('Known problems',N.problems.length?`Found in ${many(N.problems.length,'project')}, after checking ${N.asked.toLocaleString('en-IN')} packages`:`None in ${N.asked.toLocaleString('en-IN')} packages`,N.problems.map(p=>line(logo('','github',null,p.name),p.name,p.hits.slice(0,4).map(x=>x.name+' '+x.version).join(', ')+(p.hits.length>4?` and ${p.hits.length-4} more`:''),h('span',{class:'tag'},many(p.hits.length,'package')),h('button',{class:'soft act',onclick:()=>ask('reveal',{path:p.path})},'Show')))),
+    part('Homebrew',N.brew.length?many(N.brew.length,'update')+' ready':'Everything is up to date',[N.brew.length>1&&line(logo('','homebrew','tools','Homebrew'),'Update everything','brew upgrade',cmd('Copy command','brew upgrade')),...N.brew.map(p=>line(logo('','homebrew','tools',p.name),p.name,`${p.old} → ${p.new}`,cmd('Copy command','brew upgrade '+p.name)))]),
+    part('npm, global',N.npm.length?many(N.npm.length,'update')+' ready':'Everything is up to date',N.npm.map(p=>line(logo('','npm',null,p.name),p.name,`${p.old} → ${p.new}`,cmd('Copy command',`npm install -g ${p.name}@latest`)))),h('button',{class:'soft',style:'margin:14px',onclick:start},'Check again'));
+}
+/** The order the scan gives by itself. */
+const NATURAL={all:'size',idle:'size',lost:'size',copies:'size',large:'size',downloads:'size',shots:'age'},sorts={};
+function finder(){
+  const V=view,F=FIND[V],d=found[V],v=h('section',{class:'view'});
+  if(!d){
+    v.classList.add('poster');if(!busy[V]&&!F.word)queueMicrotask(()=>find(V));const wait=busy[V]||!F.word;
+    v.append(h('div',{class:'empty'},stage(wait?'mojo-search':F.art),h('h1',null,wait?F.busy:F.title),h('p',{class:'sub num'},wait?'Nothing is removed.':F.sub),wait?V==='clutter'&&h('button',{class:'soft',onclick:e=>{e.target.disabled=true;ask('enough')}},'Enough, show me'):poke(F.word,()=>find(V))),wait&&line());return v;
+  }
+  const K=kinds(V,d),id=tab[V]||=(K.find(k=>k[4].length)||K[0])[0],[,title,,about,rows,look]=K.find(k=>k[0]===id),old=$('.finds .list')?.dataset.of===V+id?$('.finds .list').scrollTop:0;
+  const picks=look&&rows.some(r=>r.bytes!=null&&'path'in r),boxes=[],entry=r=>[{path:r.path,name:r.name,bytes:r.bytes,folder:r.folder,lock:r.lock},...(r.with||[])];
+  const every=h('input',{type:'checkbox','aria-label':'Pick all of these',onchange:()=>{const on=!boxes.every(([r])=>r.lock||basket.has(r.path));for(const[r]of boxes)for(const e of entry(r))hold(e,on);marks()}});
+  const find_=h('input',{type:'search',placeholder:'Find by name','aria-label':'Find by name',oninput:()=>list.replaceChildren(...items(find_.value))}),key=V+id,natural=NATURAL[id]||'',orders=rows.length>1&&look&&id!=='guards'?[!natural&&['','Suggested'],...['size','name','age'].filter(k=>k==='name'||rows.some(r=>k==='size'?r.bytes>1e6:r.days!=null)).map(k=>[k,ORDERS[k][0]])].filter(Boolean):[];
+  const num=h('b',{class:'num'}),what=h('button',{class:'plain',onclick:()=>reviewPicks()},'See the list'),clear=h('button',{class:'soft',onclick:()=>{basket.clear();marks()}},'Pick nothing'),remove=h('button',{class:'go',style:'padding:13px 30px;font-size:16px',onclick:()=>reviewPicks()},'Review and remove');
+  function marks(){
+    for(const[r,box]of boxes){box.checked=basket.has(r.path);box.disabled=!!r.lock}
+    const free=boxes.filter(([r])=>!r.lock),n=free.filter(([r])=>basket.has(r.path)).length;every.disabled=!free.length;every.checked=n>0&&n===free.length;every.indeterminate=n>0&&n<free.length;
+    const all=[...basket.values()];num.textContent=all.length?`${many(all.length,'item')} picked, ${size(sumOf(all))}`:'Nothing picked';what.hidden=!all.length;clear.disabled=remove.disabled=!all.length;
+  }
+  function items(q=''){
+    boxes.length=0;const by=sorts[key]??natural,plain=r=>({name:r.title||r.name,bytes:r.sum??r.bytes??0,days:r.days});let mine=rows.filter(r=>(r.title||r.name).toLowerCase().includes(q.toLowerCase()));if(by&&by!==natural)mine=mine.sort((a,b)=>ORDERS[by][1](plain(a),plain(b)));const out=mine.slice(0,300).map(r=>{
+      const l=look(r),box=picks&&h('input',{type:'checkbox','aria-label':'Pick '+l.name,onchange:()=>{for(const e of entry(r))hold(e,box.checked);marks()}});if(box)boxes.push([r,box]);
+      return h(picks?'label':'div',{class:'item',title:r.path},box,l.logo(),h('span',{class:'grow'},h('div',{class:'name'},l.name),h('small',{class:'cut'},l.note)),picks&&h('button',{class:'soft show',onclick:e=>{e.preventDefault();ask('reveal',{path:r.path})}},'Show'),l.side&&h('small',{class:'side num'},l.side),l.bytes!=null&&h('b',{class:'num'},size(l.bytes)),l.act)});
+    if(!mine.length)out.push(h('div',{class:'ask'},pic('mojo-party'),h('h2',null,q?'Nothing by that name':'Nothing here'),!q&&h('p',{class:'sub'},'That is a good thing.')));
+    if(mine.length>300)out.push(h('small',{style:'padding:12px 14px'},`And ${mine.length-300} smaller ones.`));if(picks)marks();return out;
+  }
+  const list=look?h('div',{class:'list'},items()):news(d);list.dataset.of=V+id;
+  const left=h('div',{class:'kinds'},K.map(([k,name,icon,,r])=>{const b=r.reduce((t,x)=>t+(x.sum??x.bytes??0),0);return h('button',{class:'g'+(k===id?' on':''),onclick:()=>{if(k==='builds')return go('builds');tab[V]=k;draw()}},ic(icon),h('span',{class:'grow cut'},name),h('small',{class:'num'},k==='online'?'':k==='builds'?read('dev').scan?size(read('dev').scan.bytes):'':b>1e6?size(b):r.length||'None'))}));
+  v.append(head(['Back',home],VIEWS.find(x=>x[0]===V)[1],rows.length>8&&find_,orders.length>1&&sorter(sorts[key]??natural,orders,o=>{sorts[key]=o;list.replaceChildren(...items(find_.value))})),h('div',{class:'cols finds'},h('div',{class:'aside'},left,h('button',{class:'soft',onclick:()=>{basket.clear();find(V)}},d.quick?'Look everywhere':'Look again')),
+    h('div',{class:'panel'},look&&h('div',{class:'pickall'},picks&&every,h('span',{class:'grow'},h('b',null,title),h('small',null,about))),list)));
+  if(picks||basket.size)v.append(h('div',{class:'foot'},h('div',{class:'row'},num,what),h('div',{class:'row'},clear,remove)));
+  if(picks||basket.size)marks();requestAnimationFrame(()=>list.scrollTop=old);
+  const want=V==='apps'?d.apps.map(a=>a.path):V==='protect'?d.unsigned.map(a=>a.path):V==='dev'?d.servers.map(s=>s.app).filter(a=>a.endsWith('.app')):[];if(want.some(p=>!(p in apps)))learnApps(want).then(()=>{if(view===V&&!$('dialog[open]')&&!find_.value)$('#main').replaceChildren(finder())});
+  return v;
 }
 /** Shows a folder at once with what is known, and looks again until the reading is done. */
 let looking=0,holding=false;
@@ -593,6 +787,6 @@ async function refresh(){
 }
 /** Any empty spot moves the window. Things you can use keep the click. */
 addEventListener('mousedown',e=>{if(e.button===0&&!e.target.closest('button,input,label,a,dialog,.list,.bubbles button,.errs'))webkit.messageHandlers.mojo.postMessage(JSON.stringify({cmd:'grab',twice:e.detail===2&&e.clientY<60}))});
-document.body.classList.toggle('dark',!!/*DARK*/0);{const asked=view;if(asked==='cleanup')view='smart';document.body.dataset.view=view;nav();draw();refresh();if(asked==='cleanup')startScan()}setInterval(refresh,3000);
+document.body.classList.toggle('dark',!!/*DARK*/0);{const asked=view;bag(view);document.body.dataset.view=view;nav();draw();refresh();if(asked==='cleanup')startScan('daily')}setInterval(refresh,3000);
 </script>
 </html>
