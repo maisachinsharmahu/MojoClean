@@ -82,4 +82,8 @@ Measured on an M4 while other programs were running.
 
 ## Menu bar
 
-`src/bar.rs` is what starts and stays on; it is native, reads nothing until clicked, and starts the window as a second process (`MojoClean window`). Measured on 28 Dec 2026: 10 MB footprint, 0% CPU while idle.
+`src/bar.rs` is what starts and stays on; it is native and reads nothing until clicked. The window is a second process (`MojoClean window <page>`), told what to show through its standard input; it quits when the icon quits.
+
+`src/sense.rs` gives the readings: memory split, each core, heat sensors, network, Bluetooth, and Apple's `networkQuality` for the speed test (only on a click). "Free up memory" lets a throwaway process ask for memory until macOS's first sign of pressure, at most 8 s, never with under 8 GB of disk left. Measured on 28 Dec 2026: 1.1 GB gained in 5 s, nothing moved to swap; the panel uses about 4% of one core while open, 0% closed, 26 MB after use.
+
+Dark is the standard look; `~/Library/Application Support/MojoClean/light` exists when light was chosen.
