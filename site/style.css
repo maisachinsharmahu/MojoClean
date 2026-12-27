@@ -11,6 +11,7 @@ h1{font-size:clamp(46px,6.6vw,104px)}
 h2{font-size:clamp(38px,5.6vw,86px)}
 h3{font-weight:750;letter-spacing:-.02em;line-height:1.15}
 p{text-wrap:pretty}
+.hero-art img,.three img,.moon,.bed img,.weight,.press{aspect-ratio:1}
 .skip{position:fixed;left:12px;top:-60px;z-index:20;background:#fff;padding:10px 16px;border-radius:12px}.skip:focus{top:12px}
 
 /* the Mac's menu bar, with a clock that follows the page */
