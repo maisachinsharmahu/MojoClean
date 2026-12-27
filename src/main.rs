@@ -17,6 +17,16 @@ pub fn home() -> PathBuf {
 }
 
 fn main() {
+    // `MojoClean bench <folder>...` times the measuring alone.
+    let args: Vec<_> = std::env::args_os().skip(1).collect();
+    if args.first().is_some_and(|a| a == "bench") {
+        let roots: Vec<PathBuf> = args[1..].iter().map(PathBuf::from).collect();
+        let start = std::time::Instant::now();
+        let r = size::measure(&roots, &AtomicBool::new(false), &AtomicU64::new(0));
+        let (files, bytes) = r.iter().fold((0, 0), |t, s| (t.0 + s.files, t.1 + s.bytes));
+        println!("{files} files, {bytes} bytes, {:.2?}", start.elapsed());
+        return;
+    }
     // Read-only report for the terminal.
     let start = std::time::Instant::now();
     static STOP: AtomicBool = AtomicBool::new(false);

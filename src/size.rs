@@ -11,6 +11,13 @@ use std::sync::{Condvar, Mutex};
 
 const THREADS: usize = 8;
 
+fn threads() -> usize {
+    std::env::var("MOJO_THREADS")
+        .ok()
+        .and_then(|n| n.parse().ok())
+        .unwrap_or(THREADS)
+}
+
 #[derive(Clone, Copy, Default, Debug, PartialEq)]
 pub struct Size {
     pub bytes: u64,
@@ -59,7 +66,7 @@ pub fn measure(roots: &[PathBuf], stop: &AtomicBool, seen_bytes: &AtomicU64) -> 
         more: Condvar::new(),
     };
     std::thread::scope(|s| {
-        for _ in 0..THREADS {
+        for _ in 0..threads() {
             s.spawn(|| {
                 let mut found = Vec::new();
                 let mut buf = Vec::new();

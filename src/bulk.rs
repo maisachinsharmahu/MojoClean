@@ -47,7 +47,7 @@ pub fn read(dir: &Path, buf: &mut Vec<u64>, mut each: impl FnMut(Entry)) -> bool
     if fd.0 < 0 {
         return false;
     }
-    buf.resize(16 * 1024, 0);
+    buf.resize(4 * 1024, 0);
     let mut want: libc::attrlist = unsafe { std::mem::zeroed() };
     want.bitmapcount = 5;
     want.commonattr = RETURNED | ERROR | NAME | DEVICE | KIND | MODIFIED | FILE_ID;

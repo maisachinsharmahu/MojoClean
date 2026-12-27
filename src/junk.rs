@@ -104,12 +104,22 @@ pub fn full_disk_access() -> bool {
 }
 
 pub fn scan(stop: &AtomicBool, seen: &AtomicU64, extra_roots: &[PathBuf]) -> Vec<Group> {
+    let start = std::time::Instant::now();
+    let timing = |what: &str| {
+        if std::env::var_os("MOJO_TIMING").is_some() {
+            eprintln!("{what}: {:.1?}", start.elapsed());
+        }
+    };
     let running = procs::running();
     let fda = full_disk_access();
     // The slow finders run side by side.
     let mut groups: Vec<Group> = std::thread::scope(|s| {
         let finders = [
-            s.spawn(|| vec![xcode()]),
+            s.spawn(|| {
+                let g = vec![xcode()];
+                timing("xcode found");
+                g
+            }),
             s.spawn(|| {
                 vec![
                     user_caches(&running, fda),
@@ -118,7 +128,11 @@ pub fn scan(stop: &AtomicBool, seen: &AtomicU64, extra_roots: &[PathBuf]) -> Vec
                 ]
             }),
             s.spawn(|| vec![logs(), system_caches(), installers(), trash()]),
-            s.spawn(|| vec![projects(extra_roots, stop)]),
+            s.spawn(|| {
+                let g = vec![projects(extra_roots, stop)];
+                timing("projects found");
+                g
+            }),
         ];
         finders
             .into_iter()
@@ -126,6 +140,7 @@ pub fn scan(stop: &AtomicBool, seen: &AtomicU64, extra_roots: &[PathBuf]) -> Vec
             .collect()
     });
 
+    timing("all found");
     // One shared pass measures everything, so all threads stay busy.
     let need: Vec<(usize, usize)> = groups
         .iter()
@@ -145,6 +160,7 @@ pub fn scan(stop: &AtomicBool, seen: &AtomicU64, extra_roots: &[PathBuf]) -> Vec
     for ((g, i), size) in need.into_iter().zip(size::measure(&paths, stop, seen)) {
         groups[g].items[i].size = size;
     }
+    timing("measured");
     for g in &mut groups {
         g.items.retain(|i| i.size.bytes >= 100_000);
         g.items.sort_by_key(|i| std::cmp::Reverse(i.size.bytes));
