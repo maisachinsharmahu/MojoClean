@@ -79,17 +79,17 @@ def lamp(at, size, power, color='#ffffff', aim=(0, 0, 0)):
 
 
 def mojo(mood='happy'):
-    """Pearl body, dark glass face, violet lights."""
-    pearl = material('#f4f5fb', .24, 1, soft=.12, second='#d3d8ea')
+    """Pearl body, dark glass face, orange lights."""
+    pearl = material('#fbf8f4', .24, 1, soft=.12, second='#d9d2ca')
     white = material('#ffffff', .2, 1)
-    glow = material('#c58bff', .3, 0, glow=1.15)
+    glow = material('#ff8a1f', .3, 0, glow=1.1)
     b = ball((0, 0, 0), (1.14, .98, 1.02), pearl)
     for v in b.data.vertices:  # squarer than a ball, heavier at the bottom
         c = v.co
         k = 1 + .07 * math.sin(2 * math.atan2(abs(c.z), abs(c.x) + 1e-6)) ** 2 + (.05 * -c.z if c.z < 0 else 0)
         c.x, c.z = c.x * k, c.z * k
     fx, fz, fy, fd = .86, .6, -.5, .6  # the face: half width, half height, centre, depth
-    ball((0, fy, .1), (fx, fd, fz), material('#0b0f22', .06, 1))
+    ball((0, fy, .1), (fx, fd, fz), material('#0c0a09', .06, 1))
     on = lambda x, z, out=.0: (x, fy - fd * math.sqrt(max(.02, 1 - (x / fx) ** 2 - ((z - .1) / fz) ** 2)) - out, z)
     arc = lambda pts, w: (tube([on(x, z, .012) for x, z in pts], w, glow))
     up, shift = mood == 'party', .07 if mood == 'search' else 0
@@ -356,12 +356,12 @@ def wallpaper(w=1200, h=720):
     import numpy as np
     x, z = np.meshgrid(np.linspace(-1, 1, w), np.linspace(-1, 1, h))
     mix = lambda a, b, t: a + (b - a) * t[..., None]
-    deep, violet, pink = (np.array(rgb(c)[:3]) for c in ('#0a0618', '#4a1fd0', '#c05cff'))
-    c = mix(deep, violet, np.clip(.5 * np.exp(-((x * 1.1) ** 2 + (z - .05) ** 2) * 2.2), 0, 1))
+    deep, warm, bright = (np.array(rgb(c)[:3]) for c in ('#080605', '#7a2c04', '#ff8a1f'))
+    c = mix(deep, warm, np.clip(.5 * np.exp(-((x * 1.1) ** 2 + (z - .05) ** 2) * 2.2), 0, 1))
     for base, amp, f, p, t in ((-.12, .3, 2.1, 1.1, .5), (-.42, .22, 2.9, 3.4, .85), (-.74, .16, 2.3, .4, 1)):
         d = base + amp * np.sin(f * x + p) - z
-        c = np.where((d > 0)[..., None], mix(violet * .55 * t + deep * (1 - t), deep, np.clip(d * 1.7, 0, 1)), c)
-        c += pink * (np.exp(-np.abs(d) * 55) * .55 * t)[..., None]
+        c = np.where((d > 0)[..., None], mix(warm * .55 * t + deep * (1 - t), deep, np.clip(d * 1.7, 0, 1)), c)
+        c += bright * (np.exp(-np.abs(d) * 55) * .55 * t)[..., None]
     im = bpy.data.images.new('wall', w, h, float_buffer=True)
     im.colorspace_settings.name = 'Linear Rec.709'
     im.pixels = np.dstack([c, np.ones((h, w))]).astype('f').ravel()
@@ -370,10 +370,10 @@ def wallpaper(w=1200, h=720):
 
 
 def mac():
-    metal = material('#a48be8', .22, .6, second='#5b3fc0')
+    metal = material('#6d6864', .26, .6, second='#2b2826')
     metal.node_tree.nodes['Principled BSDF'].inputs['Metallic'].default_value = .85
     box((0, 0, .3), (2.5, .1, 1.66), metal, .06)
-    box((0, -.05, .4), (2.42, .03, 1.4), material('#05030c', .08), .05)
+    box((0, -.05, .4), (2.42, .03, 1.4), material('#050404', .08), .05)
     m = material('#000000', .12, 1, glow=1)
     n = m.node_tree.nodes
     t = n.new('ShaderNodeTexImage')
@@ -382,11 +382,11 @@ def mac():
     bpy.ops.mesh.primitive_plane_add(size=1, location=(0, -.068, .4), rotation=(math.pi / 2, 0, 0))
     bpy.context.object.scale = (2.28, 1.28, 1)
     finish(m)
-    letter((0, -.16, .43), .62, ['#ff9df5', '#b06bff', '#7f7bff'], .7)
+    letter((0, -.16, .43), .62, ['#ffc23d', '#ff8a1f', '#ff5a1f'], .7)
     box((0, .12, -.72), (.56, .06, .62), metal, .03, (-.16, 0, 0))
     box((0, .0, -1.02), (1.0, .6, .05), metal, .024)
     group_turn((0, 0, -.42))
-    halo = ramp(material('#ffffff', .2, 0), ['#d44fd0', '#7a4bff', '#c9a6ff'], glow=.8)
+    halo = ramp(material('#ffffff', .2, 0), ['#ff5a1f', '#ff7a1a', '#ff8a1f'], glow=.55)
     bpy.ops.mesh.primitive_torus_add(major_radius=1.72, minor_radius=.016, major_segments=240, minor_segments=20, location=(0, 0, .12), rotation=(.2, -.2, 0))
     finish(halo)
 
@@ -414,7 +414,7 @@ def disk():
 
 def logo():
     k = 1.5
-    letter((0, 0, .1), k, ['#ff9df5', '#b06bff', '#6f7bff'], .25, .18)
+    letter((0, 0, .1), k, ['#ffc23d', '#ff8a1f', '#ff5a1f'], .25, .18)
 
 
 if name.startswith('mojo'):
@@ -423,15 +423,16 @@ else:
     {'hero': hero, 'mac': mac, 'disk': disk, 'logo': logo, 'g-xcode': g_xcode, 'g-installers': g_installers, 'g-cleanup': g_cleanup, 'g-performance': g_performance, 'g-space': g_space, 'g-apps': g_apps, 'g-clutter': g_clutter, 'g-protection': g_protection, 'g-developer': g_developer, 'cleanup': cleanup, 'performance': performance, 'space': space, 'apps': apps, 'clutter': clutter, 'protection': protection}[name]()
 
 lamp((-3.2, -3.6, 4.4), 3, 300 if name.startswith('mojo') else 420)
-side = lamp((4, -2.4, 1.2), 2.4, 170, '#ffffff' if name.startswith('mojo') else '#ff9ed0')
+warm = name in ('hero', 'logo') or name.startswith('mojo')  # white light, so the orange stays orange
+side = lamp((4, -2.4, 1.2), 2.4, 170, '#ffe2c4' if warm else '#ff9ed0')
 side.visible_glossy = False  # else flat glass mirrors a hard square
-lamp((0, 4, 2.6), 4, 520, '#9f7bff')
-floor = lamp((0, -2.5, -3.6), 3, 70, '#5fd8ff')
+lamp((0, 4, 2.6), 4, 520, '#ffd3a8' if warm else '#9f7bff')
+floor = lamp((0, -2.5, -3.6), 3, 70, '#ffb066' if warm else '#5fd8ff')
 floor.visible_glossy = not name.startswith(('mojo', 'hero'))
 world = bpy.data.worlds.new('w')
 scene.world = world
 world.use_nodes = True
-world.node_tree.nodes['Background'].inputs[0].default_value = rgb('#c9b8ff')
+world.node_tree.nodes['Background'].inputs[0].default_value = rgb('#efe6dd' if warm else '#c9b8ff')
 world.node_tree.nodes['Background'].inputs[1].default_value = .45
 
 cam = bpy.data.cameras.new('cam')
