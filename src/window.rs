@@ -13,73 +13,44 @@ use serde_json::{json, Value};
 use std::cell::RefCell;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering::Relaxed};
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 const PAGE: &str = include_str!("../ui/index.html");
-const ART: [(&str, &[u8]); 14] = [
-    ("mojo-light", include_bytes!("../ui/art/mojo-light.png")),
-    (
-        "mojo-search-light",
-        include_bytes!("../ui/art/mojo-search-light.png"),
-    ),
-    (
-        "mojo-party-light",
-        include_bytes!("../ui/art/mojo-party-light.png"),
-    ),
-    (
-        "mojo-sleep-light",
-        include_bytes!("../ui/art/mojo-sleep-light.png"),
-    ),
+const ART: [(&str, &[u8]); 10] = [
+    ("hero", include_bytes!("../ui/art/hero.png")),
+    ("mojo", include_bytes!("../ui/art/mojo.png")),
+    ("mojo-search", include_bytes!("../ui/art/mojo-search.png")),
+    ("mojo-party", include_bytes!("../ui/art/mojo-party.png")),
+    ("logo", include_bytes!("../ui/art/logo.png")),
+    ("disk", include_bytes!("../ui/art/disk.png")),
     ("g-cleanup", include_bytes!("../ui/art/g-cleanup.png")),
+    ("g-developer", include_bytes!("../ui/art/g-developer.png")),
     (
         "g-performance",
         include_bytes!("../ui/art/g-performance.png"),
     ),
-    ("g-space", include_bytes!("../ui/art/g-space.png")),
-    ("g-clutter", include_bytes!("../ui/art/g-clutter.png")),
-    ("g-protection", include_bytes!("../ui/art/g-protection.png")),
-    ("g-developer", include_bytes!("../ui/art/g-developer.png")),
-    ("mojo", include_bytes!("../ui/art/mojo.png")),
-    ("mojo-search", include_bytes!("../ui/art/mojo-search.png")),
-    ("mojo-party", include_bytes!("../ui/art/mojo-party.png")),
-    ("mojo-sleep", include_bytes!("../ui/art/mojo-sleep.png")),
+    ("g-installers", include_bytes!("../ui/art/g-installers.png")),
 ];
+/// Figtree, SIL Open Font License, see ui/fonts.
+const FONT: &[u8] = include_bytes!("../ui/fonts/figtree.woff2");
 
 /// The page with its pictures inside, so nothing is loaded from anywhere.
 fn page() -> Retained<NSString> {
+    let text = |data: &[u8]| {
+        NSData::with_bytes(data)
+            .base64EncodedStringWithOptions(NSDataBase64EncodingOptions(0))
+            .to_string()
+    };
     let art: String = ART
         .iter()
-        .map(|(name, png)| {
-            let data = NSData::with_bytes(png);
-            let text = data.base64EncodedStringWithOptions(NSDataBase64EncodingOptions(0));
-            format!("'{name}':'data:image/png;base64,{text}',")
-        })
+        .map(|(name, png)| format!("'{name}':'data:image/png;base64,{}',", text(png)))
         .collect();
-    let theme = std::fs::read_to_string(theme_file()).unwrap_or_default();
     NSString::from_str(
         &PAGE
-            .replace("/*THEME*/", &plain(&theme))
+            .replace("/*FONT*/", &text(FONT))
             .replace("/*ART*/", &art),
     )
-}
-
-fn theme_file() -> PathBuf {
-    // Test runs must not change the user's own choice.
-    #[cfg(debug_assertions)]
-    if let Ok(dir) = std::env::var("MOJO_SHOT_DIR") {
-        return PathBuf::from(dir).join("theme");
-    }
-    home().join("Library/Application Support/MojoClean/theme")
-}
-
-/// A theme is a name or a list of colours. No other characters are let
-/// through, so it can never break the page.
-fn plain(name: &str) -> String {
-    name.chars()
-        .filter(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || "#,:;".contains(*c))
-        .take(300)
-        .collect()
 }
 
 thread_local! {
@@ -141,7 +112,9 @@ fn command(v: &Value) -> Value {
     match v["cmd"].as_str().unwrap_or_default() {
         "health" => {
             let apps = procs::heavy(Duration::from_millis(500));
-            json!({"health": procs::health().json(), "apps": apps})
+            let mut health = procs::health().json();
+            health["fullDiskAccess"] = json!(junk::full_disk_access());
+            json!({"health": health, "apps": apps})
         }
         "scan" => scan(),
         "stop" => {
@@ -149,13 +122,6 @@ fn command(v: &Value) -> Value {
             Value::Null
         }
         "clean" => clean(v),
-        "theme" => {
-            let file = theme_file();
-            let name = plain(v["name"].as_str().unwrap_or_default());
-            let saved = std::fs::create_dir_all(file.parent().unwrap())
-                .and_then(|()| std::fs::write(&file, name));
-            json!(saved.is_ok())
-        }
         "quit" => json!(mac::quit(&path())),
         "reveal" => {
             let _ = std::process::Command::new("/usr/bin/open")
@@ -240,6 +206,8 @@ fn clean(v: &Value) -> Value {
 }
 
 /// What is inside one folder, biggest first.
+static MEASURING: Mutex<Option<Arc<AtomicBool>>> = Mutex::new(None);
+
 fn space(dir: PathBuf) -> Value {
     let paths: Vec<PathBuf> = std::fs::read_dir(&dir)
         .into_iter()
@@ -247,7 +215,23 @@ fn space(dir: PathBuf) -> Value {
         .flatten()
         .map(|e| e.path())
         .collect();
-    let sizes = size::measure(&paths, &AtomicBool::new(false), &AtomicU64::new(0));
+    // Opening another folder ends the measuring of this one.
+    let stop = Arc::new(AtomicBool::new(false));
+    if let Some(older) = MEASURING.lock().unwrap().replace(stop.clone()) {
+        older.store(true, Relaxed);
+    }
+    let tell = |now: &[(u64, bool)]| {
+        send(
+            "measuring",
+            &json!({"bytes": now.iter().map(|n| n.0).sum::<u64>(),
+                    "done": now.iter().filter(|n| n.1).count(), "of": now.len()}),
+        )
+    };
+    let links = size::Links::default();
+    let sizes = size::measure_live(&paths, &stop, &AtomicU64::new(0), &links, Some(&tell));
+    if stop.load(Relaxed) {
+        return Value::Null;
+    }
     let mut list: Vec<_> = paths
         .iter()
         .zip(sizes)
@@ -274,7 +258,7 @@ pub fn run() {
     app.setDelegate(Some(ProtocolObject::from_ref(&*bridge)));
     menus(&app, mtm);
 
-    let frame = NSRect::new(NSPoint::new(0., 0.), NSSize::new(1160., 760.));
+    let frame = NSRect::new(NSPoint::new(0., 0.), NSSize::new(1240., 800.));
     let window = unsafe {
         NSWindow::initWithContentRect_styleMask_backing_defer(
             NSWindow::alloc(mtm),
@@ -292,7 +276,7 @@ pub fn run() {
     window.setTitle(&NSString::from_str("MojoClean"));
     window.setTitlebarAppearsTransparent(true);
     window.setTitleVisibility(NSWindowTitleVisibility::Hidden);
-    window.setMinSize(NSSize::new(960., 640.));
+    window.setMinSize(NSSize::new(1080., 700.));
     window.setBackgroundColor(Some(&NSColor::colorWithSRGBRed_green_blue_alpha(
         0.06, 0.05, 0.11, 1.,
     )));
@@ -432,14 +416,4 @@ fn test_shots(window: &NSWindow) -> bool {
         std::process::exit(0);
     });
     true
-}
-
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn themes_cannot_carry_code() {
-        let own = "own:#0067c7,#00998f,#19e3c2,#2a5bff,#ffe14d,120;hills;135";
-        assert_eq!(super::plain(own), own);
-        assert_eq!(super::plain("a'+alert(1)//</script>\n"), "aalert1script");
-    }
 }
