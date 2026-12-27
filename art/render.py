@@ -1,0 +1,254 @@
+"""Renders MojoClean's own 3D art. Everything is modelled here, from scratch.
+usage: python art/render.py <name> <pixels> <samples>"""
+import math, os, sys
+import bpy
+from mathutils import Vector
+
+name, px, samples = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
+bpy.ops.wm.read_factory_settings(use_empty=True)
+scene = bpy.context.scene
+
+
+def rgb(h):
+    c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    return [x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4 for x in c] + [1]
+
+
+def material(color, rough=.18, coat=1, glass=0, glow=0, soft=0, second=None):
+    m = bpy.data.materials.new('m')
+    m.use_nodes = True
+    n, link = m.node_tree.nodes, m.node_tree.links
+    b = n['Principled BSDF']
+    b.inputs['Base Color'].default_value = rgb(color)
+    b.inputs['Roughness'].default_value = rough
+    b.inputs['Coat Weight'].default_value = coat
+    b.inputs['Coat Roughness'].default_value = .04
+    b.inputs['Transmission Weight'].default_value = glass
+    b.inputs['Subsurface Weight'].default_value = soft
+    b.inputs['Subsurface Radius'].default_value = (.5, .25, .3)
+    b.inputs['Emission Color'].default_value = rgb(color)
+    b.inputs['Emission Strength'].default_value = glow
+    if second:  # colour melts from bottom to top
+        co, sep, ramp = n.new('ShaderNodeTexCoord'), n.new('ShaderNodeSeparateXYZ'), n.new('ShaderNodeValToRGB')
+        ramp.color_ramp.elements[0].color, ramp.color_ramp.elements[1].color = rgb(second), rgb(color)
+        ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[1].position = .12, .85
+        link.new(co.outputs['Generated'], sep.inputs[0])
+        link.new(sep.outputs['Z'], ramp.inputs[0])
+        link.new(ramp.outputs[0], b.inputs['Base Color'])
+    return m
+
+
+def finish(mat, smooth=0):
+    o = bpy.context.object
+    if smooth:
+        s = o.modifiers.new('s', 'SUBSURF')
+        s.levels = s.render_levels = smooth
+    bpy.ops.object.shade_smooth()
+    o.data.materials.append(mat)
+    return o
+
+
+def ball(at, size, mat, turn=(0, 0, 0)):
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=96, ring_count=48, location=at, rotation=turn)
+    bpy.context.object.scale = size if isinstance(size, tuple) else (size,) * 3
+    return finish(mat)
+
+
+def tube(points, radius, mat):
+    c = bpy.data.curves.new('c', 'CURVE')
+    c.dimensions, c.bevel_depth, c.bevel_resolution, c.use_fill_caps = '3D', radius, 10, True
+    s = c.splines.new('NURBS')
+    s.points.add(len(points) - 1)
+    for p, q in zip(s.points, points):
+        p.co = (*q, 1)
+    s.use_endpoint_u, s.order_u, s.resolution_u = True, 3, 24
+    o = bpy.data.objects.new('c', c)
+    scene.collection.objects.link(o)
+    c.materials.append(mat)
+    return o
+
+
+def lamp(at, size, power, color='#ffffff', aim=(0, 0, 0)):
+    d = bpy.data.lights.new('l', 'AREA')
+    d.energy, d.size, d.color = power, size, rgb(color)[:3]
+    o = bpy.data.objects.new('l', d)
+    o.location = at
+    o.rotation_euler = (Vector(aim) - Vector(at)).to_track_quat('-Z', 'Y').to_euler()
+    scene.collection.objects.link(o)
+
+
+def mojo(mood='happy'):
+    body = material('#ff7fb0', .22, 1, soft=.25, second='#8a4dff')
+    white, black = material('#ffffff', .1), material('#160b2e', .04)
+    b = ball((0, 0, 0), (1.12, 1, 1.02), body)
+    for v in b.data.vertices:  # a heavy, cuddly bottom
+        if v.co.z < 0:
+            k = 1 + .13 * math.sin(-v.co.z * math.pi * .8)
+            v.co.x *= k
+            v.co.y *= k
+            v.co.z *= .86
+    up = mood == 'party'
+    for s in (-1, 1):
+        if mood == 'party':  # eyes squeezed shut with joy
+            tube([(s * .36 - .17, -.93, .14), (s * .36 - .1, -.985, .33), (s * .36 + .1, -.985, .33), (s * .36 + .17, -.93, .14)], .042, black)
+        elif mood == 'sleep':
+            tube([(s * .36 - .17, -.93, .2), (s * .36 - .1, -.985, .08), (s * .36 + .1, -.985, .08), (s * .36 + .17, -.93, .2)], .036, black)
+        else:
+            look = .05 if mood == 'search' else 0
+            ball((s * .36, -.86, .2), (.215, .12, .275), black, (.12, 0, s * .36))
+            ball((s * .36 - .055 + look, -.985, .31), (.07, .035, .085), white, (0, 0, s * .3))
+            ball((s * .36 + .06 + look, -.985, .1), .03, white)
+        ball((s * .69, -.71, -.07), (.15, .05, .085), material('#ff4f8f', .5, 0), (0, 0, s * .75))
+        ball((s * (1.12 if up else 1.13), -.24, .42 if up else -.3), (.2, .19, .31), body, (0, s * (.75 if up else -.55), 0))
+        ball((s * .46, -.4, -.94), (.33, .4, .19), body)
+    if up:
+        ball((0, -.95, -.05), (.17, .07, .13), black)
+        ball((0, -1.0, -.115), (.1, .035, .05), material('#ff5c86', .3))
+    elif mood == 'sleep':
+        ball((0, -.985, -.1), (.075, .05, .085), black)
+    else:
+        tube([(-.13, -.985, .02), (-.07, -1.01, -.075), (.07, -1.01, -.075), (.13, -.985, .02)], .026, black)
+    tube([(0, 0, .95), (.02, 0, 1.2), (.15, -.02, 1.36)], .045, body)
+    ball((.2, -.03, 1.45), .15, material('#ffd36b', .1, glow=.5))
+    if mood == 'search':
+        gold = material('#ffc24d', .12)
+        bpy.ops.mesh.primitive_torus_add(location=(1.02, -.95, -.02), rotation=(math.pi / 2, 0, 0), major_radius=.36, minor_radius=.06, major_segments=96, minor_segments=32)
+        finish(gold)
+        ball((1.02, -.95, -.02), (.34, .03, .34), material('#bff4ff', .02, glow=.25, glass=.6))
+        tube([(1.1, -.95, -.38), (1.16, -.93, -.62), (1.22, -.9, -.84)], .075, gold)
+
+
+def box(at, size, mat, round_=.2, turn=(0, 0, 0)):
+    bpy.ops.mesh.primitive_cube_add(size=1, location=at, rotation=turn)
+    o = bpy.context.object
+    o.scale = size
+    bpy.ops.object.transform_apply(location=False, rotation=False)
+    v = o.modifiers.new('b', 'BEVEL')
+    v.width, v.segments = round_, 12
+    return finish(mat)
+
+
+def slab(points, depth, mat, at=(0, 0, 0), turn=(0, 0, 0), curvy=False, bevel=.14):
+    """A flat outline (x, z) pushed out into a thick, soft-edged shape."""
+    c = bpy.data.curves.new('s', 'CURVE')
+    c.dimensions, c.fill_mode, c.extrude, c.bevel_depth, c.bevel_resolution = '2D', 'BOTH', depth, bevel, 10
+    s = c.splines.new('NURBS' if curvy else 'POLY')
+    s.points.add(len(points) - 1)
+    for p, (x, z) in zip(s.points, points):
+        p.co = (x, z, 0, 1)
+    s.use_cyclic_u = True
+    s.order_u, s.resolution_u = 3, 24
+    o = bpy.data.objects.new('s', c)
+    o.location, o.rotation_euler = at, (math.pi / 2 + turn[0], turn[1], turn[2])
+    scene.collection.objects.link(o)
+    c.materials.append(mat)
+    return o
+
+
+def group_turn(turn):
+    pivot = bpy.data.objects.new('p', None)
+    scene.collection.objects.link(pivot)
+    for o in list(scene.collection.objects):
+        if o != pivot and o.parent is None:
+            o.parent = pivot
+    pivot.rotation_euler = turn
+
+
+def cleanup():  # a fat little bin, lid popping off, full of bubbles
+    green, light = material('#3df0b8', .16, second='#0a9c94'), material('#b8ffe6', .1)
+    bpy.ops.mesh.primitive_cone_add(vertices=96, radius1=.78, radius2=.98, depth=1.5, location=(0, 0, -.35))
+    v = bpy.context.object.modifiers.new('b', 'BEVEL')
+    v.width, v.segments, v.limit_method = .2, 10, 'ANGLE'
+    finish(green)
+    for x in (-.42, 0, .42):
+        y = -math.sqrt(max(0, .9 ** 2 - x * x))
+        tube([(x, y - .06, .1), (x * .95, y + .02, -.3), (x * .88, y + .1, -.72)], .065, light)
+    for at, r_, c in (((-.38, -.2, .62), .34, '#ff8fc4'), ((.28, -.3, .66), .38, '#ffd36b'), ((0, .25, .78), .36, '#7fd4ff'), ((.62, .1, .5), .25, '#b69bff')):
+        ball(at, r_, material(c, .08))
+    bpy.ops.mesh.primitive_cylinder_add(vertices=96, radius=1.02, depth=.24, location=(.2, .1, 1.35), rotation=(.18, .3, 0))
+    v = bpy.context.object.modifiers.new('b', 'BEVEL')
+    v.width, v.segments, v.limit_method = .11, 10, 'ANGLE'
+    finish(green)
+    ball((.27, .06, 1.55), (.2, .2, .13), light, (.18, .3, 0))
+
+
+def performance():
+    o = slab([(.3, 1.12), (-.74, -.14), (-.08, -.14), (-.3, -1.12), (.74, .2), (.08, .2)], .2, material('#ffe45c', .14, second='#ff7a1a'), bevel=.12)
+    bpy.context.view_layer.objects.active = o
+    o.select_set(True)
+    bpy.ops.object.convert(target='MESH')
+    v = o.modifiers.new('r', 'REMESH')  # melts the sharp corners
+    v.mode, v.voxel_size, v.use_smooth_shade = 'VOXEL', .025, True
+    v = o.modifiers.new('s', 'SMOOTH')
+    v.factor, v.iterations = .5, 90
+    group_turn((0, .1, .38))
+
+
+def space():
+    ball((0, 0, 0), .92, material('#7fd9ff', .15, second='#3c4dff'))
+    for at, r_ in (((-.35, -.8, .32), .15), ((.3, -.84, -.2), .2), ((.42, -.72, .42), .09)):
+        ball(at, (r_, .07, r_), material('#2f6bff', .3), (0, 0, at[0]))
+    bpy.ops.mesh.primitive_torus_add(major_radius=1.42, minor_radius=.11, major_segments=160, minor_segments=32, rotation=(.38, .36, 0))
+    bpy.context.object.scale.z = .55
+    finish(material('#ffc24d', .12, second='#ff6fae'))
+    ball((-1.1, -.75, .95), .14, material('#ffffff', .1, glow=.3))
+
+
+def apps():
+    for at, c, d, t in (((-.55, .35, .5), '#ff8fc4', '#ff3d7f', -.16), ((.6, .15, .38), '#ffd36b', '#ff8a1f', .14), ((0, -.35, -.5), '#8fb4ff', '#4a4dff', -.05)):
+        box(at, (1.12, .5, 1.12), material(c, .15, second=d), .24, (0, t, .22))
+    white = material('#ffffff', .1)
+    ball((-.12, -.68, -.46), (.2, .08, .2), white)
+    ball((.2, -.62, -.46), (.1, .06, .1), white)
+
+
+def clutter():
+    paper = material('#ffffff', .35, .3)
+    box((0, .28, -.1), (2.1, .22, 1.5), material('#5ad7ff', .16, second='#1b7dff'), .11)
+    box((-.6, .28, .68), (.86, .22, .36), material('#5ad7ff', .16), .1)
+    box((-.2, .08, .32), (1.35, .05, 1.3), paper, .02, (0, -.12, 0))
+    box((.3, .0, .28), (1.3, .05, 1.2), material('#ffe3f0', .35, .3), .02, (0, .13, 0))
+    box((0, -.18, -.28), (2.24, .24, 1.22), material('#9beaff', .14, second='#2f8dff'), .12, (.16, 0, 0))
+    group_turn((0, 0, .32))
+
+
+def protection():
+    shape = [(0, 1.2), (.5, .98), (1.0, .95), (1.02, .1), (.72, -.75), (0, -1.3), (-.72, -.75), (-1.02, .1), (-1.0, .95), (-.5, .98)]
+    slab(shape, .16, material('#ff9ad5', .14, second='#c026ff'), curvy=True, bevel=.2)
+    tube([(-.36, -.5, .0), (-.2, -.52, -.16), (-.1, -.53, -.28), (.05, -.53, -.1), (.42, -.5, .36)], .1, material('#ffffff', .1))
+    group_turn((0, 0, .3))
+
+
+if name.startswith('mojo'):
+    mojo(name[5:] or 'happy')
+else:
+    {'cleanup': cleanup, 'performance': performance, 'space': space, 'apps': apps, 'clutter': clutter, 'protection': protection}[name]()
+
+lamp((-3.2, -3.6, 4.4), 3, 420)
+lamp((4, -2.4, 1.2), 2.4, 170, '#ff9ed0')
+lamp((0, 4, 2.6), 4, 520, '#9f7bff')
+lamp((0, -2.5, -3.6), 3, 70, '#5fd8ff')
+world = bpy.data.worlds.new('w')
+scene.world = world
+world.use_nodes = True
+world.node_tree.nodes['Background'].inputs[0].default_value = rgb('#c9b8ff')
+world.node_tree.nodes['Background'].inputs[1].default_value = .45
+
+cam = bpy.data.cameras.new('cam')
+cam.lens = 85
+eye = bpy.data.objects.new('cam', cam)
+eye.location = (0, -9.4, 1.3)
+eye.rotation_euler = (Vector((0, 0, .14)) - eye.location).to_track_quat('-Z', 'Y').to_euler()
+scene.collection.objects.link(eye)
+scene.camera = eye
+
+r = scene.render
+r.engine, r.film_transparent = 'CYCLES', True
+r.resolution_x = r.resolution_y = px
+r.threads_mode, r.threads = 'FIXED', 6
+r.image_settings.file_format, r.image_settings.color_mode = 'PNG', 'RGBA'
+scene.view_settings.view_transform = 'Standard'
+scene.cycles.samples, scene.cycles.use_denoising = samples, True
+scene.cycles.film_transparent_glass = True
+r.filepath = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out', name + '.png')
+bpy.ops.render.render(write_still=True)
