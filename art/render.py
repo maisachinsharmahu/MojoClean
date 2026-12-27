@@ -78,45 +78,57 @@ def lamp(at, size, power, color='#ffffff', aim=(0, 0, 0)):
     return o
 
 
+ACCENT = []  # parts that take the theme's colour in the app
+
+
+def lit(o):
+    ACCENT.append(o)
+    return o
+
+
 def mojo(mood='happy'):
-    body = material('#ff7fb0', .22, 1, soft=.25, second='#8a4dff')
-    white, black = material('#ffffff', .1), material('#160b2e', .04)
-    b = ball((0, 0, 0), (1.12, 1, 1.02), body)
-    for v in b.data.vertices:  # a heavy, cuddly bottom
-        if v.co.z < 0:
-            k = 1 + .13 * math.sin(-v.co.z * math.pi * .8)
-            v.co.x *= k
-            v.co.y *= k
-            v.co.z *= .86
-    up = mood == 'party'
+    """Pearl body, dark glass face. Eyes, mouth and lights are drawn again as a mask the app colours."""
+    pearl = material('#f4f5fb', .24, 1, soft=.12, second='#d3d8ea')
+    white = material('#ffffff', .2, 1)
+    glow = material('#ffffff', .3, 0, glow=1.1)
+    b = ball((0, 0, 0), (1.14, .98, 1.02), pearl)
+    for v in b.data.vertices:  # squarer than a ball, heavier at the bottom
+        c = v.co
+        k = 1 + .07 * math.sin(2 * math.atan2(abs(c.z), abs(c.x) + 1e-6)) ** 2 + (.05 * -c.z if c.z < 0 else 0)
+        c.x, c.z = c.x * k, c.z * k
+    fx, fz, fy, fd = .86, .6, -.5, .6  # the face: half width, half height, centre, depth
+    ball((0, fy, .1), (fx, fd, fz), material('#0b0f22', .06, 1))
+    on = lambda x, z, out=.0: (x, fy - fd * math.sqrt(max(.02, 1 - (x / fx) ** 2 - ((z - .1) / fz) ** 2)) - out, z)
+    arc = lambda pts, w: lit(tube([on(x, z, .012) for x, z in pts], w, glow))
+    up, shift = mood == 'party', .07 if mood == 'search' else 0
     for s in (-1, 1):
-        if mood == 'party':  # eyes squeezed shut with joy
-            tube([(s * .36 - .17, -.93, .14), (s * .36 - .1, -.985, .33), (s * .36 + .1, -.985, .33), (s * .36 + .17, -.93, .14)], .042, black)
+        x = s * .34 + shift
+        if up:
+            arc([(x - .13, .12), (x - .09, .26), (x + .09, .26), (x + .13, .12)], .046)
         elif mood == 'sleep':
-            tube([(s * .36 - .17, -.93, .2), (s * .36 - .1, -.985, .08), (s * .36 + .1, -.985, .08), (s * .36 + .17, -.93, .2)], .036, black)
+            arc([(x - .13, .18), (x - .08, .08), (x + .08, .08), (x + .13, .18)], .04)
         else:
-            look = .05 if mood == 'search' else 0
-            ball((s * .36, -.86, .2), (.215, .12, .275), black, (.12, 0, s * .36))
-            ball((s * .36 - .055 + look, -.985, .31), (.07, .035, .085), white, (0, 0, s * .3))
-            ball((s * .36 + .06 + look, -.985, .1), .03, white)
-        ball((s * .69, -.71, -.07), (.15, .05, .085), material('#ff4f8f', .5, 0), (0, 0, s * .75))
-        ball((s * (1.12 if up else 1.13), -.24, .42 if up else -.3), (.2, .19, .31), body, (0, s * (.75 if up else -.55), 0))
-        ball((s * .46, -.4, -.94), (.33, .4, .19), body)
+            lit(ball(on(x, .17), (.125, .045, .2), glow, (0, 0, s * .28)))
+        ball((s * 1.2, -.1, .1), (.13, .3, .3), white)
+        lit(ball((s * 1.29, -.12, .1), (.07, .17, .17), glow))
+        ball((s * (1.42 if up else 1.4), -.42, .62 if up else -.46), (.2, .2, .27), pearl, (0, s * (.6 if up else -.45), 0))
+        ball((s * .44, -.34, -1.08), (.3, .38, .15), white)
     if up:
-        ball((0, -.95, -.05), (.17, .07, .13), black)
-        ball((0, -1.0, -.115), (.1, .035, .05), material('#ff5c86', .3))
+        lit(ball(on(0, -.12), (.13, .04, .09), glow))
     elif mood == 'sleep':
-        ball((0, -.985, -.1), (.075, .05, .085), black)
+        lit(ball(on(0, -.14), (.045, .03, .05), glow))
     else:
-        tube([(-.13, -.985, .02), (-.07, -1.01, -.075), (.07, -1.01, -.075), (.13, -.985, .02)], .026, black)
-    tube([(0, 0, .95), (.02, 0, 1.2), (.15, -.02, 1.36)], .045, body)
-    ball((.2, -.03, 1.45), .15, material('#ffd36b', .1, glow=.5))
+        arc([(-.15 + shift, -.13), (-.08 + shift, -.24), (.08 + shift, -.24), (.15 + shift, -.13)], .034)
+    tube([(0, 0, .98), (0, 0, 1.2), (0, 0, 1.3)], .045, white)
+    lit(ball((0, 0, 1.4), .125, glow))
     if mood == 'search':
-        gold = material('#ffc24d', .12)
-        bpy.ops.mesh.primitive_torus_add(location=(1.02, -.95, -.02), rotation=(math.pi / 2, 0, 0), major_radius=.36, minor_radius=.06, major_segments=96, minor_segments=32)
-        finish(gold)
-        ball((1.02, -.95, -.02), (.34, .03, .34), material('#bff4ff', .02, glow=.25, glass=.6))
-        tube([(1.1, -.95, -.38), (1.16, -.93, -.62), (1.22, -.9, -.84)], .075, gold)
+        at = (1.2, -1.15, -.32)
+        bpy.ops.mesh.primitive_torus_add(location=at, rotation=(math.pi / 2, 0, 0), major_radius=.37, minor_radius=.062, major_segments=96, minor_segments=32)
+        finish(white)
+        lens = material('#ffffff', .0, 0, glass=1)
+        lens.node_tree.nodes['Principled BSDF'].inputs['IOR'].default_value = 1.15
+        ball(at, (.34, .05, .34), lens)
+        tube([(1.42, -1.14, -.64), (1.52, -1.12, -.8), (1.64, -1.1, -.98)], .08, white)
 
 
 def box(at, size, mat, round_=.2, turn=(0, 0, 0)):
@@ -320,11 +332,12 @@ if name.startswith('mojo'):
 else:
     {'g-xcode': g_xcode, 'g-installers': g_installers, 'g-cleanup': g_cleanup, 'g-performance': g_performance, 'g-space': g_space, 'g-apps': g_apps, 'g-clutter': g_clutter, 'g-protection': g_protection, 'g-developer': g_developer, 'cleanup': cleanup, 'performance': performance, 'space': space, 'apps': apps, 'clutter': clutter, 'protection': protection}[name]()
 
-lamp((-3.2, -3.6, 4.4), 3, 420)
-side = lamp((4, -2.4, 1.2), 2.4, 170, '#ff9ed0')
-side.visible_glossy = not name.startswith('g-')  # else flat glass mirrors a hard square
+lamp((-3.2, -3.6, 4.4), 3, 300 if name.startswith('mojo') else 420)
+side = lamp((4, -2.4, 1.2), 2.4, 170, '#ffffff' if name.startswith('mojo') else '#ff9ed0')
+side.visible_glossy = False  # else flat glass mirrors a hard square
 lamp((0, 4, 2.6), 4, 520, '#9f7bff')
-lamp((0, -2.5, -3.6), 3, 70, '#5fd8ff')
+floor = lamp((0, -2.5, -3.6), 3, 70, '#5fd8ff')
+floor.visible_glossy = not name.startswith('mojo')
 world = bpy.data.worlds.new('w')
 scene.world = world
 world.use_nodes = True
@@ -334,7 +347,7 @@ world.node_tree.nodes['Background'].inputs[1].default_value = .45
 cam = bpy.data.cameras.new('cam')
 cam.lens = 85
 eye = bpy.data.objects.new('cam', cam)
-eye.location = (0, -9.4, 1.3)
+eye.location = (0, -9.9 if name.startswith('mojo') else -9.4, 1.3)
 eye.rotation_euler = (Vector((0, 0, .14)) - eye.location).to_track_quat('-Z', 'Y').to_euler()
 scene.collection.objects.link(eye)
 scene.camera = eye
@@ -349,3 +362,9 @@ scene.cycles.samples, scene.cycles.use_denoising = samples, True
 scene.cycles.film_transparent_glass = True
 r.filepath = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out', name + '.png')
 bpy.ops.render.render(write_still=True)
+if ACCENT:  # everything else cuts a hole, so only the coloured parts are left
+    for o in scene.collection.objects:
+        if o not in ACCENT:
+            o.is_holdout = True
+    r.filepath = r.filepath.replace('.png', '-light.png')
+    bpy.ops.render.render(write_still=True)

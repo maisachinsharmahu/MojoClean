@@ -17,16 +17,26 @@ use std::sync::Mutex;
 use std::time::Duration;
 
 const PAGE: &str = include_str!("../ui/index.html");
-const ART: [(&str, &[u8]); 13] = [
-    ("g-xcode", include_bytes!("../ui/art/g-xcode.png")),
-    ("g-installers", include_bytes!("../ui/art/g-installers.png")),
+const ART: [(&str, &[u8]); 14] = [
+    ("mojo-light", include_bytes!("../ui/art/mojo-light.png")),
+    (
+        "mojo-search-light",
+        include_bytes!("../ui/art/mojo-search-light.png"),
+    ),
+    (
+        "mojo-party-light",
+        include_bytes!("../ui/art/mojo-party-light.png"),
+    ),
+    (
+        "mojo-sleep-light",
+        include_bytes!("../ui/art/mojo-sleep-light.png"),
+    ),
     ("g-cleanup", include_bytes!("../ui/art/g-cleanup.png")),
     (
         "g-performance",
         include_bytes!("../ui/art/g-performance.png"),
     ),
     ("g-space", include_bytes!("../ui/art/g-space.png")),
-    ("g-apps", include_bytes!("../ui/art/g-apps.png")),
     ("g-clutter", include_bytes!("../ui/art/g-clutter.png")),
     ("g-protection", include_bytes!("../ui/art/g-protection.png")),
     ("g-developer", include_bytes!("../ui/art/g-developer.png")),
