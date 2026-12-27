@@ -17,6 +17,31 @@ use std::sync::Mutex;
 use std::time::Duration;
 
 const PAGE: &str = include_str!("../ui/index.html");
+const ART: [(&str, &[u8]); 10] = [
+    ("mojo", include_bytes!("../ui/art/mojo.png")),
+    ("mojo-search", include_bytes!("../ui/art/mojo-search.png")),
+    ("mojo-party", include_bytes!("../ui/art/mojo-party.png")),
+    ("mojo-sleep", include_bytes!("../ui/art/mojo-sleep.png")),
+    ("cleanup", include_bytes!("../ui/art/cleanup.png")),
+    ("performance", include_bytes!("../ui/art/performance.png")),
+    ("space", include_bytes!("../ui/art/space.png")),
+    ("apps", include_bytes!("../ui/art/apps.png")),
+    ("clutter", include_bytes!("../ui/art/clutter.png")),
+    ("protection", include_bytes!("../ui/art/protection.png")),
+];
+
+/// The page with its pictures inside, so nothing is loaded from anywhere.
+fn page() -> Retained<NSString> {
+    let art: String = ART
+        .iter()
+        .map(|(name, png)| {
+            let data = NSData::with_bytes(png);
+            let text = data.base64EncodedStringWithOptions(NSDataBase64EncodingOptions(0));
+            format!("'{name}':'data:image/png;base64,{text}',")
+        })
+        .collect();
+    NSString::from_str(&PAGE.replace("/*ART*/", &art))
+}
 
 thread_local! {
     static WEB: RefCell<Option<Retained<WKWebView>>> = const { RefCell::new(None) };
@@ -243,7 +268,7 @@ pub fn run() {
     }
     let web =
         unsafe { WKWebView::initWithFrame_configuration(WKWebView::alloc(mtm), frame, &config) };
-    unsafe { web.loadHTMLString_baseURL(&NSString::from_str(PAGE), None) };
+    unsafe { web.loadHTMLString_baseURL(&page(), None) };
     window.setContentView(Some(&web));
     WEB.with_borrow_mut(|w| *w = Some(web));
     window.center();
@@ -313,6 +338,10 @@ fn test_shots(window: &NSWindow) -> bool {
         return false;
     };
     window.orderBack(None);
+    // Otherwise a covered window stops drawing and the pictures are stale.
+    WEB.with_borrow(|w| unsafe {
+        let _: () = msg_send![w.as_ref().unwrap(), _setWindowOcclusionDetectionEnabled: false];
+    });
     std::thread::spawn(move || {
         std::thread::sleep(Duration::from_secs(2));
         for step in steps.split(";;") {
