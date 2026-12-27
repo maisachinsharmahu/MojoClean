@@ -17,17 +17,23 @@ use std::sync::Mutex;
 use std::time::Duration;
 
 const PAGE: &str = include_str!("../ui/index.html");
-const ART: [(&str, &[u8]); 10] = [
+const ART: [(&str, &[u8]); 13] = [
+    ("g-xcode", include_bytes!("../ui/art/g-xcode.png")),
+    ("g-installers", include_bytes!("../ui/art/g-installers.png")),
+    ("g-cleanup", include_bytes!("../ui/art/g-cleanup.png")),
+    (
+        "g-performance",
+        include_bytes!("../ui/art/g-performance.png"),
+    ),
+    ("g-space", include_bytes!("../ui/art/g-space.png")),
+    ("g-apps", include_bytes!("../ui/art/g-apps.png")),
+    ("g-clutter", include_bytes!("../ui/art/g-clutter.png")),
+    ("g-protection", include_bytes!("../ui/art/g-protection.png")),
+    ("g-developer", include_bytes!("../ui/art/g-developer.png")),
     ("mojo", include_bytes!("../ui/art/mojo.png")),
     ("mojo-search", include_bytes!("../ui/art/mojo-search.png")),
     ("mojo-party", include_bytes!("../ui/art/mojo-party.png")),
     ("mojo-sleep", include_bytes!("../ui/art/mojo-sleep.png")),
-    ("cleanup", include_bytes!("../ui/art/cleanup.png")),
-    ("performance", include_bytes!("../ui/art/performance.png")),
-    ("space", include_bytes!("../ui/art/space.png")),
-    ("apps", include_bytes!("../ui/art/apps.png")),
-    ("clutter", include_bytes!("../ui/art/clutter.png")),
-    ("protection", include_bytes!("../ui/art/protection.png")),
 ];
 
 /// The page with its pictures inside, so nothing is loaded from anywhere.
@@ -49,6 +55,11 @@ fn page() -> Retained<NSString> {
 }
 
 fn theme_file() -> PathBuf {
+    // Test runs must not change the user's own choice.
+    #[cfg(debug_assertions)]
+    if let Ok(dir) = std::env::var("MOJO_SHOT_DIR") {
+        return PathBuf::from(dir).join("theme");
+    }
     home().join("Library/Application Support/MojoClean/theme")
 }
 
@@ -56,8 +67,8 @@ fn theme_file() -> PathBuf {
 /// through, so it can never break the page.
 fn plain(name: &str) -> String {
     name.chars()
-        .filter(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || "#,:|".contains(*c))
-        .take(80)
+        .filter(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || "#,:;".contains(*c))
+        .take(300)
         .collect()
 }
 
@@ -165,19 +176,9 @@ fn scan() -> Value {
     }
     STOP.store(false, Relaxed);
     let seen = AtomicU64::new(0);
-    let done = AtomicBool::new(false);
     let start = std::time::Instant::now();
-    let groups = std::thread::scope(|s| {
-        s.spawn(|| {
-            while !done.load(Relaxed) {
-                send("progress", &json!({"bytes": seen.load(Relaxed)}));
-                std::thread::sleep(Duration::from_millis(200));
-            }
-        });
-        let g = junk::scan(&STOP, &seen, &[]);
-        done.store(true, Relaxed);
-        g
-    });
+    let live = |rows: &[(&str, usize, u64, bool)]| send("progress", &json!(rows));
+    let groups = junk::scan(&STOP, &seen, &[], Some(&live));
     let mut out = junk::to_json(&groups);
     let mut found = FOUND.lock().unwrap();
     found.0 += 1;
@@ -206,7 +207,7 @@ fn clean(v: &Value) -> Value {
     for (n, (id, item)) in items.iter().enumerate() {
         send(
             "cleaning",
-            &json!({"name": item.name, "at": n, "of": items.len(), "freed": freed}),
+            &json!({"id": id, "name": item.name, "at": n, "of": items.len(), "freed": freed}),
         );
         let (bytes, mut problems) = clean::remove(item);
         // Things in the Trash still take up space.
@@ -362,6 +363,9 @@ fn test_shots(window: &NSWindow) -> bool {
     let (Ok(steps), Ok(dir)) = (std::env::var("MOJO_SHOTS"), std::env::var("MOJO_SHOT_DIR")) else {
         return false;
     };
+    // Off the screen and deaf to the mouse, so it is never in the user's way.
+    window.setIgnoresMouseEvents(true);
+    window.setFrameOrigin(NSPoint::new(-20000., -20000.));
     window.orderBack(None);
     // Otherwise a covered window stops drawing and the pictures are stale.
     WEB.with_borrow(|w| unsafe {
@@ -421,8 +425,8 @@ fn test_shots(window: &NSWindow) -> bool {
 mod tests {
     #[test]
     fn themes_cannot_carry_code() {
-        let own = "own:#0067c7,#00998f,#19e3c2,#2a5bff,#ffe14d,120|hills|135";
+        let own = "own:#0067c7,#00998f,#19e3c2,#2a5bff,#ffe14d,120;hills;135";
         assert_eq!(super::plain(own), own);
-        assert_eq!(super::plain("a';alert(1)//</script>\n"), "aalert1script");
+        assert_eq!(super::plain("a'+alert(1)//</script>\n"), "aalert1script");
     }
 }
