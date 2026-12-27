@@ -95,6 +95,10 @@ def mojo(mood='happy'):
     up, shift = mood == 'party', .07 if mood == 'search' else 0
     for s in (-1, 1):
         x = s * .34 + shift
+        if mood == 'button':  # the word is written on the face by the app
+            ball((s * 1.2, -.1, .1), (.13, .3, .3), white)
+            ball((s * 1.29, -.12, .1), (.07, .17, .17), glow)
+            continue
         if up:
             arc([(x - .13, .12), (x - .09, .26), (x + .09, .26), (x + .13, .12)], .046)
         elif mood == 'sleep':
@@ -105,7 +109,9 @@ def mojo(mood='happy'):
         (ball((s * 1.29, -.12, .1), (.07, .17, .17), glow))
         ball((s * (1.42 if up else 1.4), -.42, .62 if up else -.46), (.2, .2, .27), pearl, (0, s * (.6 if up else -.45), 0))
         ball((s * .44, -.34, -1.08), (.3, .38, .15), white)
-    if up:
+    if mood == 'button':
+        pass
+    elif up:
         (ball(on(0, -.12), (.13, .04, .09), glow))
     elif mood == 'sleep':
         (ball(on(0, -.14), (.045, .03, .05), glow))
@@ -417,13 +423,90 @@ def logo():
     letter((0, 0, .1), k, ['#ffc23d', '#ff8a1f', '#ff5a1f'], .25, .18)
 
 
+# ---- Toys: the picture of each page. They stand by themselves and can turn. ----
+def t_cleanup():  # a bin with its lid popping up over a ball of paper
+    green, light = material('#35d796', .2, second='#0b7f55'), material('#d9ffe9', .22)
+    bpy.ops.mesh.primitive_cone_add(vertices=96, radius1=.74, radius2=.94, depth=1.5, location=(0, 0, -.42))
+    v = bpy.context.object.modifiers.new('b', 'BEVEL')
+    v.width, v.segments, v.limit_method = .2, 10, 'ANGLE'
+    finish(green)
+    for i in range(10):
+        a = i * math.tau / 10
+        at = lambda r_, z: (r_ * math.cos(a), r_ * math.sin(a), z)
+        tube([at(.9, .02), at(.85, -.36), at(.78, -.86)], .05, light)
+    paper = material('#fffaf0', .6, .1)
+    ball((-.2, -.12, .5), .44, paper)
+    ball((.34, .1, .46), .36, material('#ffb03a', .3))
+    bpy.ops.mesh.primitive_cylinder_add(vertices=96, radius=1.0, depth=.24, location=(.16, .06, 1.08), rotation=(.1, .32, 0))
+    v = bpy.context.object.modifiers.new('b', 'BEVEL')
+    v.width, v.segments, v.limit_method = .11, 10, 'ANGLE'
+    finish(green)
+    ball((.23, .04, 1.27), (.2, .2, .13), light, (.1, .32, 0))
+
+
+SHIELD = [(0, 1.15), (.5, .95), (1.0, .9), (1.02, .1), (.72, -.75), (0, -1.28), (-.72, -.75), (-1.02, .1), (-1.0, .9), (-.5, .95)]
+
+
+def t_protect():  # a pearl shield with a mango heart
+    slab(SHIELD, .15, material('#f6f1ea', .2, second='#a59a8b'), curvy=True, bevel=.2)
+    small = [(x * .68, z * .68 + .02) for x, z in SHIELD]
+    slab(small, .1, material('#ffa63a', .18, second='#ee5a10'), (0, -.24, 0), curvy=True, bevel=.1)
+    tube([(-.3, -.5, .02), (-.16, -.52, -.14), (-.08, -.53, -.24), (.05, -.53, -.06), (.36, -.5, .32)], .09, material('#ffffff', .15))
+
+
+def t_performance():  # a little rocket
+    white, red = material('#fffaf5', .2, soft=.1, second='#e0d3c8'), material('#ff6a45', .18, second='#d4320f')
+    ball((0, 0, .12), (.56, .56, 1.12), white)
+    ball((0, 0, .86), (.36, .36, .46), red)
+    ball((0, -.47, .3), (.27, .13, .27), red)
+    ball((0, -.54, .3), (.18, .1, .18), material('#173a4c', .05))
+    for i in range(3):
+        a = i * math.tau / 3 + math.pi / 2 + .5
+        o = slab([(.34, .1), (.86, -.42), (.9, -.92), (.4, -.62)], .05, red, (0, 0, 0), bevel=.08)
+        o.rotation_euler = (math.pi / 2, 0, a)
+    ball((0, 0, -1.08), (.27, .27, .42), material('#ff8a1f', .4, 0, glow=.7))
+    ball((0, 0, -1.04), (.16, .16, .27), material('#ffe07a', .4, 0, glow=1.0))
+    group_turn((0, .5, 0))
+
+
+def t_apps():  # four blocks, one jumping out
+    for x, z, a, b in ((-.52, -.55, '#ffd34d', '#d99200'), (.52, -.55, '#fff3cf', '#e0c98f'), (-.52, .48, '#fff3cf', '#e0c98f'), (.62, .66, '#ff9d2e', '#e85c0c')):
+        jump = x > 0 and z > 0
+        box((x, 0, z), (.92, .8, .92), material(a, .18, second=b), .24, (0, .28 if jump else 0, 0))
+    ball((.62, -.42, .66), (.2, .09, .2), material('#ffffff', .15))
+
+
+def t_clutter():  # a leaning pile of photos
+    pink = [('#ffd0e0', '#f28cb0'), ('#ff8fb8', '#d9437c'), ('#ffffff', '#f3dbe4')]
+    for i, (a, b) in enumerate(pink):
+        box((-.24 + i * .24, .34 - i * .3, .24 - i * .2), (1.56, .16, 1.56), material(a, .22, second=b), .2, (0, -.2 + i * .17, 0))
+    y = -.4
+    slab([(-.4, .28), (.86, .28), (.86, -.62), (-.4, -.62)], .015, material('#ff5f97', .2, second='#ffb36b'), (.0, y, 0), (0, .14, 0), bevel=.05)
+    slab([(-.36, -.6), (.02, -.08), (.26, -.36), (.48, -.18), (.82, -.6)], .015, material('#8a1f4d', .3), (0, y - .07, 0), (0, .14, 0), bevel=.035)
+    ball((.58, y - .08, .04), (.12, .04, .12), material('#fff2c4', .3))
+
+
+def t_dev():  # a small laptop, awake
+    body = material('#4fd3d8', .2, second='#0a7f8a')
+    box((0, .3, .34), (2.1, .17, 1.5), body, .18, (-.16, 0, 0))
+    box((0, .19, .36), (1.8, .06, 1.2), material('#062a30', .1), .1, (-.16, 0, 0))
+    glow = material('#ffb03a', .3, 0, glow=.8)
+    tube([(-.52, .13, .64), (-.2, .12, .4), (-.52, .06, .14)], .065, glow)
+    tube([(.02, .06, .13), (.44, .06, .13)], .065, material('#ffffff', .3, 0, glow=.5))
+    box((0, -.38, -.56), (2.2, 1.3, .2), body, .17, (.06, 0, 0))
+    for z in range(3):
+        box((0, -.12 - z * .26, -.44 - z * .016), (1.6, .16, .05), material('#c9f6f7', .3), .05, (.06, 0, 0))
+
+
 if name.startswith('mojo'):
     mojo(name[5:] or 'happy')
+elif name.startswith('t-'):
+    globals()['t_' + name[2:]]()
 else:
     {'hero': hero, 'mac': mac, 'disk': disk, 'logo': logo, 'g-xcode': g_xcode, 'g-installers': g_installers, 'g-cleanup': g_cleanup, 'g-performance': g_performance, 'g-space': g_space, 'g-apps': g_apps, 'g-clutter': g_clutter, 'g-protection': g_protection, 'g-developer': g_developer, 'cleanup': cleanup, 'performance': performance, 'space': space, 'apps': apps, 'clutter': clutter, 'protection': protection}[name]()
 
 lamp((-3.2, -3.6, 4.4), 3, 300 if name.startswith('mojo') else 420)
-warm = name in ('hero', 'mac', 'logo') or name.startswith('mojo')  # white light, so the orange stays orange
+warm = name in ('hero', 'mac', 'logo') or name.startswith(('mojo', 't-'))  # white light, so the orange stays orange
 side = lamp((4, -2.4, 1.2), 2.4, 170, '#ffe2c4' if warm else '#ff9ed0')
 side.visible_glossy = False  # else flat glass mirrors a hard square
 lamp((0, 4, 2.6), 4, 520, '#ffd3a8' if warm else '#9f7bff')
@@ -452,4 +535,19 @@ scene.view_settings.view_transform = 'Standard'
 scene.cycles.samples, scene.cycles.use_denoising = samples, True
 scene.cycles.film_transparent_glass = True
 r.filepath = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out', name + '.png')
-bpy.ops.render.render(write_still=True)
+if len(sys.argv) > 4:  # turning: that many pictures from one side to the other
+    scene.cycles.use_persistent_data, frames, whole = True, int(sys.argv[4]), r.filepath[:-4]
+    spin = bpy.data.objects.new('spin', None)
+    scene.collection.objects.link(spin)
+    for o in scene.collection.objects:
+        if o != spin and o.parent is None and o.type not in ('LIGHT', 'CAMERA'):
+            o.parent = spin
+    for f in range(frames):
+        k = -math.cos(math.pi * f / (frames - 1))  # slower at both ends
+        spin.rotation_euler, spin.location.z = (.1, .05 * k, .3 + .62 * k), .07 * (1 - k * k)
+        r.filepath = f'{whole}-{f:02}.png'
+        bpy.ops.render.render(write_still=True)
+else:
+    if name.startswith('t-'):
+        group_turn((.1, 0, .3))
+    bpy.ops.render.render(write_still=True)
