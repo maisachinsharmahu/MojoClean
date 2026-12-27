@@ -78,6 +78,11 @@ define_class!(
             let Ok(v) = serde_json::from_str::<Value>(&text.to_string()) else {
                 return;
             };
+            // The page covers the title bar, so it says when it was grabbed.
+            if v["cmd"] == "grab" {
+                grab(self.mtm(), v["twice"] == true);
+                return;
+            }
             std::thread::spawn(move || {
                 let result = command(&v);
                 send("reply", &json!({"id": v["id"], "result": result}));
@@ -92,6 +97,42 @@ define_class!(
         }
     }
 );
+
+/// Moves the window with the mouse, or zooms it after a double click.
+fn grab(mtm: MainThreadMarker, twice: bool) {
+    let window = WEB.with_borrow(|w| w.as_ref().and_then(|w| w.window()));
+    let Some(window) = window else { return };
+    if twice {
+        window.performZoom(None);
+        return;
+    }
+    // Too late if the button is already up again.
+    if NSEvent::pressedMouseButtons() & 1 == 0 {
+        return;
+    }
+    let mouse = |e: &Retained<NSEvent>| {
+        [NSEventType::LeftMouseDown, NSEventType::LeftMouseDragged].contains(&e.r#type())
+    };
+    let event = NSApplication::sharedApplication(mtm)
+        .currentEvent()
+        .filter(mouse)
+        .or_else(|| {
+            NSEvent::mouseEventWithType_location_modifierFlags_timestamp_windowNumber_context_eventNumber_clickCount_pressure(
+                NSEventType::LeftMouseDown,
+                window.mouseLocationOutsideOfEventStream(),
+                NSEventModifierFlags::empty(),
+                NSProcessInfo::processInfo().systemUptime(),
+                window.windowNumber(),
+                None,
+                0,
+                1,
+                1.,
+            )
+        });
+    if let Some(event) = event {
+        window.performWindowDragWithEvent(&event);
+    }
+}
 
 /// Calls `mojo.<function>(value)` in the page, from any thread.
 fn send(function: &'static str, value: &Value) {
@@ -292,6 +333,15 @@ pub fn run() {
         unsafe { WKWebView::initWithFrame_configuration(WKWebView::alloc(mtm), frame, &config) };
     unsafe { web.loadHTMLString_baseURL(&page(), None) };
     window.setContentView(Some(&web));
+    // An empty native strip where the title bar is, so it always moves the window.
+    let strip = NSView::initWithFrame(
+        NSView::alloc(mtm),
+        NSRect::new(NSPoint::new(0., 0.), NSSize::new(frame.size.width, 36.)),
+    );
+    strip.setAutoresizingMask(
+        NSAutoresizingMaskOptions::ViewWidthSizable | NSAutoresizingMaskOptions::ViewMaxYMargin,
+    );
+    web.addSubview(&strip);
     WEB.with_borrow_mut(|w| *w = Some(web));
     window.center();
 

@@ -331,6 +331,8 @@ async function refresh(){
   if(!old&&view!=='performance'&&!scanning&&!place)draw();
   if(view==='performance'){const y=$('.list')?.scrollTop||0;$('#main').replaceChildren(performance());$('.view').style.animation='none';$('.list').scrollTop=y}
 }
+/** Any empty spot moves the window. Things you can use keep the click. */
+addEventListener('mousedown',e=>{if(e.button===0&&!e.target.closest('button,input,label,a,dialog,.list,.donut path,.errs'))webkit.messageHandlers.mojo.postMessage(JSON.stringify({cmd:'grab',twice:e.detail===2&&e.clientY<60}))});
 nav();draw();refresh();setInterval(refresh,3000);
 </script>
 </html>
