@@ -79,3 +79,7 @@ Measured on an M4 while other programs were running.
 - `src/picked.rs`: hand-picked things only go to the Trash, and "Put back" returns the last ones without replacing anything. Every pick is checked again just before it moves.
 - Locked: protected home folders, macOS's hidden folders on a disk, MojoClean itself, folders that a link on this Mac leads into, anything a running program uses.
 - Not yet tried for real: the final move to the Trash and "Put back" (the checks before it have a test).
+
+## Menu bar
+
+`src/bar.rs` is what starts and stays on; it is native, reads nothing until clicked, and starts the window as a second process (`MojoClean window`). Measured on 28 Dec 2026: 10 MB footprint, 0% CPU while idle.

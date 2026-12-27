@@ -1,5 +1,6 @@
 //! MojoClean: finds what fills and slows a Mac.
 
+mod bar;
 mod bulk;
 mod changes;
 mod clean;
@@ -62,8 +63,16 @@ fn main() {
         }
         return;
     }
-    if args.first().is_none_or(|a| a != "report") {
+    #[cfg(debug_assertions)]
+    if args.first().is_some_and(|a| a == "panel") {
+        return bar::picture(&args[1].to_string_lossy());
+    }
+    // The menu bar icon starts a second copy of the program for the window.
+    if args.first().is_some_and(|a| a == "window") || std::env::var_os("MOJO_SHOTS").is_some() {
         return window::run();
+    }
+    if args.first().is_none_or(|a| a != "report") {
+        return bar::run();
     }
     // Read-only report for the terminal.
     let start = std::time::Instant::now();
