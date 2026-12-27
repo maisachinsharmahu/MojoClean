@@ -21,6 +21,8 @@ Repeat with `MojoClean bench <folder>...`; `MOJO_THREADS` sets the thread count.
 Home folder and one external SSD, with a heavy unrelated job running: 51 to 53 s,
 19 MB peak memory footprint. To be repeated on a quiet machine.
 
+After measuring categories side by side (one run, other apps open): 36.6 s, 20 MB peak.
+
 ## CleanMyMac 5, for comparison (27 Dec 2026)
 
 Window open: 604 to 694 MB for the app, 465 MB for its health monitor, 50 MB for its menu.

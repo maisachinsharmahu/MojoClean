@@ -6,8 +6,8 @@ Everything asked for, and what is done. A feature is done only when it is tested
 - [x] Mojo, our own character, with moods
 - [x] Sidebar layout, read left to right, roomy
 - [x] Colour Lab: 12 themes, 9 background styles, own colours, Mojo's colour, shuffle
-- [ ] Glass 3D symbols and glass cards
-- [ ] Light and dark mode, with 12 separate dark themes
+- [x] Glass 3D symbols and glass cards
+- [x] Light and dark mode, with 12 separate dark themes
 
 ## CleanMyMac parity
 - [x] Smart Scan, cleanup with review, simulators, heavy apps with quit, space map
