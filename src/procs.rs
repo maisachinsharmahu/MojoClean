@@ -30,7 +30,7 @@ pub fn list() -> Vec<Proc> {
         .collect()
 }
 
-fn working_folder(pid: i32) -> Option<PathBuf> {
+pub fn working_folder(pid: i32) -> Option<PathBuf> {
     let mut info: libc::proc_vnodepathinfo = unsafe { zeroed() };
     let size = size_of::<libc::proc_vnodepathinfo>() as i32;
     let n = unsafe {

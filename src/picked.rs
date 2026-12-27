@@ -2,8 +2,9 @@
 //! only ever go to the Trash, and can be put back.
 
 use crate::junk::{Action, Item};
-use crate::{clean, guard, home, mac, map, procs};
+use crate::{clean, clutter, guard, home, mac, map, procs, size};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, AtomicU64};
 use std::sync::Mutex;
 
 /// Places other programs reach through a link: where the link is, and where it leads.
@@ -22,7 +23,25 @@ pub fn links() -> Links {
         h.join("Applications"),
         "/Applications".into(),
     ];
-    links_in(&places)
+    let mut all = links_in(&places);
+    // A disk image that is open right now holds a whole disk in use.
+    let out = std::process::Command::new("/usr/bin/hdiutil")
+        .arg("info")
+        .output();
+    let text = out.map_or(String::new(), |o| {
+        String::from_utf8_lossy(&o.stdout).into_owned()
+    });
+    all.0.extend(
+        images(&text).filter_map(|p| Some(("/An open disk".into(), p.canonicalize().ok()?))),
+    );
+    all
+}
+
+/// The files behind open disk images, from `hdiutil info`.
+fn images(text: &str) -> impl Iterator<Item = &Path> {
+    text.lines()
+        .filter(|l| l.starts_with("image-path"))
+        .filter_map(|l| Some(Path::new(l.split_once(':')?.1.trim())))
 }
 
 fn links_in(places: &[PathBuf]) -> Links {
@@ -33,6 +52,18 @@ fn links_in(places: &[PathBuf]) -> Links {
         .filter(|e| e.file_type().is_ok_and(|t| t.is_symlink()))
         .filter_map(|e| Some((e.path(), e.path().canonicalize().ok()?)));
     Links(all.collect())
+}
+
+/// Where apps on this Mac keep their data through a link, outside the home Library.
+pub fn linked_data() -> Vec<PathBuf> {
+    let h = home();
+    let apps_place = |l: &Path| {
+        l.strip_prefix(&h).is_ok_and(|r| {
+            r.starts_with("Library") || r.as_os_str().as_encoded_bytes().first() == Some(&b'.')
+        })
+    };
+    let all = links().0.into_iter().filter(|(l, _)| apps_place(l));
+    all.map(|(_, to)| to).collect()
 }
 
 /// Why this may never be removed by hand, if there is a reason.
@@ -63,7 +94,9 @@ fn locked_at(path: &Path, links: &Links, home: &Path) -> Option<String> {
         return Some("MojoClean itself is in here".into());
     }
     for (link, to) in &links.0 {
-        if to.starts_with(path) {
+        // An app kept on another disk may go; the link to it is offered with it.
+        let own = to == path && path.extension().is_some_and(|e| e == "app");
+        if to.starts_with(path) && !own {
             let name = link.file_name().unwrap_or_default().to_string_lossy();
             return Some(format!("{name} on this Mac leads in here"));
         }
@@ -91,17 +124,25 @@ pub fn check(paths: &[PathBuf]) -> Vec<Check> {
     paths
         .iter()
         .map(|path| {
-            let bytes = map::size_of(path);
-            let refuse = if path.symlink_metadata().is_err() {
+            // Space Map knows many sizes already; anything else is measured now.
+            let there = path.symlink_metadata().is_ok();
+            let bytes = map::size_of(path).or_else(|| {
+                let all = [path.clone()];
+                let s = size::measure(&all, &AtomicBool::new(false), &AtomicU64::new(0));
+                there.then(|| s[0].bytes)
+            });
+            let refuse = if !there {
                 Some("no longer there".into())
             } else if bytes.is_none() {
                 Some("not in the map, read it again".into())
             } else {
-                locked(path, &links).or_else(|| {
-                    running
-                        .inside(path)
-                        .then(|| "a running program is using it".into())
-                })
+                locked(path, &links)
+                    .or_else(|| {
+                        running
+                            .inside(path)
+                            .then(|| "a running program is using it".into())
+                    })
+                    .or_else(|| clutter::copy_problem(path, paths))
             };
             let project = path.join(".git").exists();
             let inside = !project && guard::repo_of(path).is_some();
@@ -221,5 +262,14 @@ mod tests {
         }
         let top = locked_at(Path::new("/Volumes/SSD/.fseventsd"), &links, &home);
         assert!(top.is_some());
+    }
+
+    #[test]
+    fn finds_open_disk_images() {
+        let t = "image-path      : /Volumes/A b/x.dmg\nimage-alias : /y\n";
+        assert_eq!(
+            images(t).collect::<Vec<_>>(),
+            [Path::new("/Volumes/A b/x.dmg")]
+        );
     }
 }

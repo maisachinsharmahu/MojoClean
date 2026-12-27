@@ -2,25 +2,42 @@
 
 use std::path::PathBuf;
 
-/// The dark look is the standard one. This file is there when light was chosen.
-fn light_file() -> Option<PathBuf> {
-    Some(crate::clean::history().parent()?.join("light"))
+fn file(name: &str) -> Option<PathBuf> {
+    Some(crate::clean::history().parent()?.join(name))
 }
 
+fn is_set(name: &str) -> bool {
+    file(name).is_some_and(|f| f.exists())
+}
+
+fn set(name: &str, on: bool) {
+    let Some(file) = file(name) else { return };
+    if on {
+        let _ = std::fs::create_dir_all(file.parent().unwrap());
+        let _ = std::fs::write(file, "");
+    } else {
+        let _ = std::fs::remove_file(file);
+    }
+}
+
+/// The dark look is the standard one; `light` is there when light was chosen.
 pub fn dark() -> bool {
     #[cfg(debug_assertions)]
     if let Some(v) = std::env::var_os("MOJO_DARK") {
         return v == "1";
     }
-    !light_file().is_some_and(|f| f.exists())
+    !is_set("light")
 }
 
 pub fn set_dark(on: bool) {
-    let Some(file) = light_file() else { return };
-    if on {
-        let _ = std::fs::remove_file(file);
-    } else {
-        let _ = std::fs::create_dir_all(file.parent().unwrap());
-        let _ = std::fs::write(file, "");
-    }
+    set("light", !on);
+}
+
+/// May the Developer page ask package servers? Never without a yes.
+pub fn online() -> bool {
+    is_set("online")
+}
+
+pub fn set_online(on: bool) {
+    set("online", on);
 }
