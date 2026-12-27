@@ -102,10 +102,15 @@ input[type=checkbox]:checked{background:#e25200 url("data:image/svg+xml,%3Csvg x
 .empty{margin:auto;text-align:center;min-width:min(440px,100%)}.empty .stage{height:300px;margin-bottom:8px}.empty .sub{margin:8px auto 22px}
 /* Space Map */
 .reading{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:14px;color:var(--dim)}.reading .ring{width:18px;height:18px;border-top-color:var(--accent);animation:spin .9s linear infinite}.reading .fill{flex:1;min-width:80px;--h:14px;margin:0}.reading span{white-space:nowrap}
-.map{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:18px;margin-top:16px}
-.donut{position:relative;display:grid;place-items:center;min-height:0;min-width:0}.donut svg{width:100%;height:100%;max-height:520px;overflow:visible}.donut path{stroke:var(--bg);stroke-width:1.1;transition:opacity .2s,transform .25s cubic-bezier(.3,1.4,.5,1)}
-.map.pick .donut path:not(.hot){opacity:.28}.donut path.hot{transform:scale(1.035)}.donut div{position:absolute;inset:0;margin:auto;width:46%;height:max-content;text-align:center;pointer-events:none}.donut b{display:block;font-size:34px;font-weight:720;letter-spacing:-1.2px;line-height:1.1}
-.sw{width:11px;height:11px;border-radius:4px;background:var(--c);flex:none}.item.hot{background:var(--hover)}.crumbs{display:flex;align-items:center;gap:3px;margin-left:-8px;min-width:0}.crumbs button{padding:3px 8px;border-radius:9px;color:var(--dim);max-width:210px}.crumbs button:hover{background:var(--hover);color:var(--text)}.crumbs .ic{width:13px;height:13px;color:var(--dim)}
+.map{flex:1;min-height:0;display:grid;grid-template-columns:minmax(300px,1fr) minmax(0,1.45fr);gap:18px;margin-top:14px}.map .pickall{padding:10px 16px}.map .pickall>b{flex:1 1 auto;min-width:0}.map .item{padding:7px 12px 7px 4px;gap:10px;contain-intrinsic-size:0 52px}.map .item>b{min-width:58px;text-align:right}.item.hot{background:var(--hover)}.map .item.on .name{font-weight:650}
+.tap{display:grid;place-items:center;width:36px;height:36px;flex:none}input[type=checkbox]:disabled{opacity:.35}.step{padding:0;width:36px;height:36px;display:grid;place-items:center}.step .ic{width:16px;height:16px}.step.back .ic{transform:scaleX(-1)}.crumbs .here{color:var(--text)!important;font-weight:650}
+.face{width:30px;height:30px;flex:none;display:grid;place-items:center;color:var(--c)}.face .ic{width:100%;height:100%}.face:not(.dir):not(.app) .ic{width:78%;height:78%}.face.dir .ic path{fill:color-mix(in srgb,var(--c) 82%,#fff);stroke:color-mix(in srgb,var(--c) 80%,#3a0d00);stroke-width:1.1}.face img{width:100%;height:100%}
+.bubbles{container-type:size;min-width:0;min-height:0;display:grid;place-items:center}.field{--u:min(100cqw/var(--w),100cqh/var(--h));position:relative;width:calc(var(--u)*var(--w));height:calc(var(--u)*var(--h))}
+.bub{--d:calc(var(--u)*var(--r)*2);position:absolute;left:calc(var(--u)*var(--x));top:calc(var(--u)*var(--y));width:var(--d);height:var(--d);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;padding:0 calc(var(--d)*.05);color:#2a1a10;font-size:clamp(11px,calc(var(--d)*.082),19px);line-height:1.25;background:color-mix(in srgb,var(--c) 26%,#fff);border:2px solid color-mix(in srgb,var(--c) 62%,#fff);box-shadow:inset 0 calc(var(--d)*-.045) 0 color-mix(in srgb,var(--c) 46%,#fff);transition:transform .35s cubic-bezier(.3,1.7,.5,1),background-color .2s}
+.bub .face,.bub>.ic{width:calc(var(--d)*.4);height:calc(var(--d)*.4)}.bub>.ic{color:#8d7f74;width:calc(var(--d)*.28);height:calc(var(--d)*.28);margin-bottom:4%}.bub .num{white-space:nowrap}.bub .nm{font-weight:650;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bub:hover,.bub.hot{transform:scale(1.045);background:color-mix(in srgb,var(--c) 38%,#fff)}.bub.on{border:4px solid #e25200}
+.bub{animation:blob .65s calc(var(--n)*45ms) cubic-bezier(.25,1.5,.45,1) backwards}@keyframes blob{from{transform:scale(0) translateY(60px)}}
+dialog:has(.picks){width:600px}.picks{max-height:46vh;margin-top:16px;text-align:left}.picks .item{padding:8px 10px}
+.crumbs{display:flex;align-items:center;gap:3px;margin-left:-8px;min-width:0}.crumbs button{padding:3px 8px;border-radius:9px;color:var(--dim);max-width:210px}.crumbs button:hover{background:var(--hover);color:var(--text)}.crumbs .ic{width:13px;height:13px;color:var(--dim)}
 /* Mojo's screens have one mango sun behind him. */
 .sun{position:absolute;inset:0;margin:auto;height:92%;max-height:400px;aspect-ratio:1;border-radius:50%;background:linear-gradient(155deg,#ffd04f,#ff8a1f 48%,#ea3f0b);view-transition-name:sun;translate:calc(var(--px,0)*-10px) calc(var(--py,0)*-8px)}
 .poster h1 span:not(.lines,.dark),.lines:not(.dark) b{background:linear-gradient(95deg,#ee6a00,#cf3200);-webkit-background-clip:text;color:transparent}.poster h1 .dark{color:var(--text)}#disks{min-height:64px}.lines b{font-weight:inherit}
@@ -134,7 +139,7 @@ nav.intro>*{animation:side .5s calc(.95s + var(--n)*60ms) cubic-bezier(.2,1.2,.4
 .scan .stage .mj{animation:search 3.4s ease-in-out infinite;transform-origin:50% 90%}@keyframes search{0%,100%{transform:rotate(-7deg) translateX(-14px)}25%{transform:translateY(-12px)}50%{transform:rotate(7deg) translateX(14px)}75%{transform:translateY(-12px)}}
 .radar{position:absolute;inset:0;margin:auto;height:62%;aspect-ratio:1;pointer-events:none}.radar i{position:absolute;inset:0;border-radius:50%;border:2.5px solid #ff8a1f;opacity:0;animation:radar 3s linear infinite}.radar i+i{animation-delay:1s}.radar i+i+i{animation-delay:2s}@keyframes radar{from{transform:scale(.7);opacity:.75}to{transform:scale(1.95);opacity:0}}
 .fly{position:fixed;z-index:9;border-radius:50%;background:linear-gradient(150deg,#ffcb45,#ff6a13);pointer-events:none}
-.donut svg{mask-image:conic-gradient(#000 var(--turn),transparent 0);animation:turn 1s cubic-bezier(.3,0,.1,1)}@keyframes turn{from{--turn:0deg}}.donut div{animation:pop-in .5s .45s cubic-bezier(.2,1.35,.4,1) backwards;--n:0}
+
 dialog[open]{animation:squash .5s cubic-bezier(.25,1.5,.45,1)}@keyframes squash{from{transform:scale(.7,.45) translateY(70px);opacity:0}}dialog>img{animation:hop 4s .6s infinite;transform-origin:50% 88%}
 .go:active,.soft:active{transform:scale(1.05,.9)}.go,.soft{transition:transform .28s cubic-bezier(.3,2.2,.5,1),background-color .15s}
 /* Endless motion stops while another app is in front. Entrances always finish, or things would stay hidden. */
@@ -211,6 +216,7 @@ const ICONS={
   caches:'M12 4 20 8l-8 4-8-4zM4 12l8 4 8-4M4 16l8 4 8-4',
   installers:'M12 4v10.500M7.800 10.700 12 14.800l4.200-4.100M4.500 16.500v1.800a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-1.800',
   logs:'M7 3.800h7l4.500 4.500V18.500a1.800 1.800 0 0 1-1.800 1.800H7a1.800 1.800 0 0 1-1.800-1.800V5.600A1.800 1.800 0 0 1 7 3.800M13.800 4v4.600h4.500M8.800 12.500h6.400M8.800 16h4.400',
+  folder:'M3.500 7.200A1.700 1.700 0 0 1 5.200 5.500h4l2.300 2.500h7.300a1.700 1.700 0 0 1 1.700 1.700v7.600a1.700 1.700 0 0 1-1.700 1.700H5.200a1.700 1.700 0 0 1-1.700-1.700z',
   home:'M4 11 12 4.200 20 11M6 9.500V18.200a1.600 1.600 0 0 0 1.600 1.600h8.800A1.600 1.600 0 0 0 18 18.200V9.500M10 19.500V14.500h4v5',
   shield:'M12 3.600 18.800 6v5.600c0 4.200-2.800 7.200-6.800 8.800-4-1.600-6.800-4.600-6.800-8.800V6zM9 11.900l2.200 2.200 4-4.300',
   clock:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16M12 7.800V12l2.800 1.800',next:'M9.500 6 15.500 12l-6 6',play:'M7.500 5.200 18.500 12l-11 6.800z',
@@ -242,7 +248,7 @@ const mojo={
     share(list);
   },
   cleaning({id,name,at,of,freed}){
-    const e=$('#doing');if(!e||!live)return;e.textContent=`${at+1} of ${of}: ${name}`;$('#freed').textContent=size(freed)+' freed';
+    const e=$('#doing');if(!e)return;e.textContent=`${at+1} of ${of}: ${name}`;if(!live)return;$('#freed').textContent=size(freed)+' freed';
     const now=live.rows.findIndex(r=>r.items.has(id));live.rows.forEach((r,i)=>live.set(r,r.to,i<now?'done':i===now?'now':'wait'));
   }
 };
@@ -454,12 +460,62 @@ function performance(){
   return v;
 }
 
+/** What is picked by hand, kept while you walk through folders: path to {path,name,bytes,folder}. */
+const basket=new Map(),past=[],ahead=[];
+const isApp=i=>i.folder&&/\.app$/i.test(i.name);
+const above=p=>[...basket.keys()].find(k=>p.startsWith(k+'/'));
+/** A picked folder stands for everything in it, so single picks inside it are dropped. */
+function hold(i,on){
+  if(!on)return basket.delete(i.path);if(i.lock||above(i.path))return;
+  for(const k of[...basket.keys()])if(k.startsWith(i.path+'/'))basket.delete(k);
+  basket.set(i.path,{path:i.path,name:i.name,bytes:i.bytes,folder:i.folder});
+}
+const face=(i,c)=>isApp(i)&&apps[i.path]?h('span',{class:'face app'},h('img',{src:'data:image/png;base64,'+apps[i.path][1],alt:'',draggable:'false'})):h('span',{class:'face'+(i.folder?' dir':''),style:'--c:'+c},ic(i.folder?'folder':'logs'));
+/** Circles side by side without touching, biggest in the middle. */
+function pack(sizes){
+  const top=Math.sqrt(sizes[0]||1),R=sizes.map(b=>Math.max(.4,Math.sqrt(b)/top)),gap=.05,put=[],W=1.12;
+  for(const r of R){
+    if(!put.length){put.push({x:0,y:0,r});continue}
+    let best=null;const fits=(x,y)=>put.every(o=>Math.hypot(o.x-x,o.y-y)>=o.r+r+gap-1e-6),test=(x,y)=>{if(!fits(x,y))return;const far=Math.hypot(x/W,y*W)+r*.4;if(!best||far<best.far-1e-6)best={x,y,r,far}};
+    for(const a of put){
+      const d=a.r+r+gap;for(let k=0;k<12;k++)test(a.x+d*Math.cos(k*Math.PI/6-.35),a.y+d*Math.sin(k*Math.PI/6-.35));
+      for(const b of put){if(a===b)continue;const e=b.r+r+gap,l=Math.hypot(b.x-a.x,b.y-a.y);if(l>d+e||!l)continue;const t=(d*d-e*e+l*l)/(2*l),s=Math.sqrt(Math.max(0,d*d-t*t)),ux=(b.x-a.x)/l,uy=(b.y-a.y)/l;test(a.x+ux*t-uy*s,a.y+uy*t+ux*s);test(a.x+ux*t+uy*s,a.y+uy*t-ux*s)}
+    }
+    put.push(best);
+  }
+  const x0=Math.min(...put.map(p=>p.x-p.r)),y0=Math.min(...put.map(p=>p.y-p.r)),out=put.map(p=>({x:p.x-p.r-x0,y:p.y-p.r-y0,r:p.r}));
+  out.w=Math.max(...put.map(p=>p.x+p.r))-x0;out.h=Math.max(...put.map(p=>p.y+p.r))-y0;return out;
+}
+function step(from,to){const p=from.pop();if(!p)return;to.push(place.path);open(p,false,false,true)}
+/** The last look: every pick with a checkbox, and nothing moves before this. */
+async function reviewPicks(){
+  const picks=[...basket.values()].sort((a,b)=>b.bytes-a.bytes);if(!picks.length)return;
+  const info=new Map((await ask('check',{paths:picks.map(p=>p.path)})||[]).map(c=>[c.path,c])),d=$('#dlg');
+  const keep=new Set(picks.filter(p=>info.get(p.path)?.refuse===null).map(p=>p.path)),head=h('h2',{class:'num'}),yes=h('button',{class:'go'},'Move to Trash'),mine=()=>picks.filter(p=>keep.has(p.path));
+  const tell=()=>{const m=mine();head.textContent=m.length?`Remove ${m.length} item${m.length===1?'':'s'}, ${size(sumOf(m.map(p=>({bytes:info.get(p.path).bytes}))))}?`:'Nothing left to remove';yes.disabled=!m.length};
+  const row=p=>{const c=info.get(p.path)||{refuse:'could not be checked',bytes:p.bytes},box=h('input',{type:'checkbox',checked:!c.refuse,disabled:!!c.refuse,'aria-label':'Remove '+p.name,onchange:()=>{box.checked?keep.add(p.path):keep.delete(p.path);tell()}});
+    return h('label',{class:'item',title:p.path},box,face(p,'#c98a4b'),h('span',{class:'grow'},h('div',{class:'name'},p.name),h('small',{class:'cut'},c.refuse?`Stays: ${c.refuse}`:near(p.path)+(c.note?' · '+c.note:''))),h('b',{class:'num'},size(c.bytes||p.bytes)))};
+  yes.onclick=()=>removePicks(mine());tell();
+  set(d,head,h('p',{class:'sub'},'They go to the Trash. You can put them back.'),h('div',{class:'list picks'},picks.map(row)),h('div',{class:'foot'},h('button',{class:'soft',onclick:()=>d.close(),autofocus:true},'Cancel'),yes));
+  d.showModal();
+}
+async function removePicks(list){
+  const d=$('#dlg'),block=e=>e.preventDefault();d.addEventListener('cancel',block);const eater=pic('mojo-search');
+  set(d,eater,h('h2',null,'Moving to the Trash…'),h('p',{class:'sub cut',id:'doing'},'Getting started'));
+  const r=await ask('trash',{paths:list.map(p=>p.path)})||{bytes:0,gone:[],errors:['MojoClean could not do this.']};d.removeEventListener('cancel',block);
+  for(const p of r.gone)basket.delete(p);
+  const errs=e=>e.length>0&&h('div',{class:'errs'},e.map(t=>h('div',null,t)));
+  set(d,pic(r.gone.length?'mojo-party':'mojo'),h('h2',{class:'num'},r.gone.length?`${size(r.bytes)} moved to the Trash`:'Nothing was removed'),r.gone.length>0&&h('p',{class:'sub'},'Empty the Trash to get the space back.'),errs(r.errors),
+    h('div',{class:'foot'},r.gone.length>0&&h('button',{class:'soft',onclick:async e=>{e.target.disabled=true;const b=await ask('putback');set(d,pic('mojo'),h('h2',null,b.back?`${b.back} put back`:'Could not put them back'),errs(b.errors),h('div',{class:'foot'},h('button',{class:'go',onclick:()=>d.close()},'Done')));open(place.path)}},'Put back'),h('button',{class:'go',onclick:()=>d.close()},'Done')));
+  if(r.gone.length)splash($('#dlg>img'));open(place.path);refresh();
+}
 /** Shows a folder at once with what is known, and looks again until the reading is done. */
 let looking=0,holding=false;
 addEventListener('pointerdown',()=>holding=true);addEventListener('pointerup',()=>setTimeout(()=>holding=false,60));
-async function open(path,again,start){
+async function open(path,again,start,stepping){
   const mine=++looking,look=more=>ask('space',{...(path&&{path}),...more}),fresh=r=>mine===looking&&r&&view==='space';
   let r=await look({again:!!again,start:!!start||!place});if(!fresh(r))return;
+  if(place&&place.path!==r.path&&!stepping){past.push(place.path);ahead.length=0}
   place=r;draw();path=r.path;
   for(let wait=350;!r.done;wait=1000){
     await new Promise(f=>setTimeout(f,wait));if(!fresh(r))return;
@@ -479,30 +535,38 @@ function space(){
   if(!place.bytes&&!place.done){v.classList.add('poster');v.append(h('div',{class:'empty'},stage(),h('h1',null,'Reading your disk…'),h('p',{class:'sub'},'Folders show up as soon as they are found.')));return v}
   const P=place,disk=(health?.drives||[]).find(d=>d.id!=='/'&&(P.path+'/').startsWith(d.id+'/')),root=P.path===P.home||P.path.startsWith(P.home+'/')?P.home:disk?disk.id:'/',name=root===P.home?'Home folder':disk?.name||'Macintosh HD';
   const parts=P.path.slice(root.length).split('/').filter(Boolean),crumbs=[[name,root],...parts.map((x,i)=>[x,(root==='/'?'':root)+'/'+parts.slice(0,i+1).join('/')])];
-  // The ring shows the biggest, the list shows everything.
-  const main=P.items.filter((i,n)=>n<8&&i.bytes>P.bytes*.012),left=P.bytes-sumOf(main),rows=new Map(),box=h('div',{class:'map'}),mid=h('div'),svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-  svg.setAttribute('viewBox','-52 -52 104 104');svg.setAttribute('aria-hidden','true');
-  const say=i=>set(mid,h('small',{class:'cut'},i?i.name:name===crumbs.at(-1)[0]?name:crumbs.at(-1)[0]),h('b',{class:'num'},size(i?i.bytes:P.bytes)),h('small',{class:'num'},i?Math.max(1,Math.round(100*i.bytes/P.bytes))+'% of this folder':P.items.length+P.more+' items')),
-    hot=i=>{box.classList.toggle('pick',!!i);box.querySelectorAll('.hot').forEach(e=>e.classList.remove('hot'));if(i)for(const e of rows.get(i)||[])e.classList.add('hot');say(i)};
-  let at=0;
-  const arc=(i,c)=>{
-    const from=at,to=at+=Math.min(.99999,i.bytes/P.bytes),pt=(r,t)=>`${(r*Math.sin(t*2*Math.PI)).toFixed(3)} ${(-r*Math.cos(t*2*Math.PI)).toFixed(3)}`,big=to-from>.5?1:0,p=document.createElementNS(svg.namespaceURI,'path');
-    p.setAttribute('d',`M${pt(49,from)}A49 49 0 ${big} 1 ${pt(49,to)}L${pt(32,to)}A32 32 0 ${big} 0 ${pt(32,from)}Z`);p.setAttribute('fill',c);
-    p.onmouseenter=()=>hot(i);p.onmouseleave=()=>hot();p.onclick=()=>i.folder&&open(i.path);svg.append(p);rows.set(i,[p]);
-  };
-  main.forEach((i,n)=>arc(i,RAMP[n]));if(left>P.bytes*.002)arc({name:'Everything else',bytes:left},REST);
-  const list=h('div',{class:'list glass'},P.items.map((i,n)=>{
-    const c=main.includes(i)?RAMP[n]:REST,go=()=>i.folder?open(i.path):ask('reveal',{path:i.path});
-    const e=h('div',{class:'item',title:i.path,role:'button',tabindex:0,onclick:go,onkeydown:e=>{if(e.key==='Enter'&&e.target===e.currentTarget)go()},onmouseenter:()=>main.includes(i)&&hot(i),onmouseleave:()=>hot()},h('i',{class:'sw',style:'--c:'+c}),
-      h('span',{class:'grow'},h('div',{class:'name'},i.name),h('small',{class:'cut num'},WHAT[i.name]||(i.folder?`${i.files.toLocaleString('en-IN')} file${i.files===1?'':'s'}${i.open?' so far':''}`:'File')),i.bytes>P.items[0].bytes*.01&&meter([[c,i.bytes/P.items[0].bytes]],30,'--h:12px;margin-top:6px')),
-      h('button',{class:'soft show',onclick:e=>{e.stopPropagation();ask('reveal',{path:i.path})}},'Show'),h('b',{class:'num',style:'width:66px;text-align:right'},size(i.bytes)),h('span',{style:i.folder?'':'visibility:hidden'},ic('next')));
-    if(rows.has(i))rows.get(i).push(e);return e}),!P.items.length&&h('p',{class:'sub',style:'padding:40px;text-align:center'},'Nothing in here, or macOS does not allow a look inside.'),P.more>0&&h('small',{style:'padding:12px 14px'},`And ${P.more} smaller ones.`));
-  say();fill(box,[h('div',{class:'donut'},svg,mid),pop(list)]);
-  const spots=[['Home folder',P.home],...(health?.drives||[]).filter(d=>d.id!=='/').map(d=>[d.name,d.id])];
-  v.append(h('div',{class:'row'},h('div',{class:'grow'},h('h1',null,'Space Map'),h('div',{class:'crumbs'},crumbs.flatMap(([n,p],i)=>[i>0&&ic('next'),h('button',{class:'cut',onclick:()=>open(p)},n)]))),
-    h('div',{class:'seg'},spots.map(([n,p])=>h('button',{class:p===root?'on':'',onclick:()=>open(p,false,true)},n))),h('button',{class:'soft',disabled:!P.done,onclick:()=>open(P.path,true)},'Read all again')));
-  if(!P.done){const used=disk?disk.total-disk.free:0;v.append(h('div',{class:'reading num'},h('i',{class:'ring'}),h('span',null,P.reading?`${size(P.seen)} in ${P.files.toLocaleString('en-IN')} files read. You can already look around.`:'Checking what changed since last time…'),P.reading&&used>0&&P.root===disk?.id&&meter([[MANGO,P.seen/used]],40)))}
-  v.append(box);
+  const main=P.items.filter((i,n)=>n<9&&i.bytes>P.bytes*.004),left=P.bytes-sumOf(main),color=i=>main.includes(i)?RAMP[main.indexOf(i)%RAMP.length]:REST;
+  for(const i of P.items)if(basket.has(i.path))basket.get(i.path).bytes=i.bytes;
+  const boxes=[],rows=new Map(),hot=i=>{v.querySelectorAll('.hot').forEach(e=>e.classList.remove('hot'));if(i)for(const e of rows.get(i.path)||[])e.classList.add('hot')};
+  const go=i=>i.folder&&!isApp(i)?open(i.path):ask('reveal',{path:i.path});
+  const list=h('div',{class:'list'},P.items.map(i=>{
+    const box=h('input',{type:'checkbox','aria-label':'Pick '+i.name,onclick:e=>e.stopPropagation(),onchange:()=>{hold(i,box.checked);marks()}});
+    const e=h('div',{class:'item',title:i.lock?`Stays: ${i.lock}`:i.path,onclick:()=>go(i),onmouseenter:()=>hot(i),onmouseleave:()=>hot()},h('label',{class:'tap',onclick:e=>e.stopPropagation()},box),face(i,color(i)),
+      h('span',{class:'grow'},h('div',{class:'name'},i.name),h('small',{class:'cut num'},WHAT[i.name]||(i.folder?`${i.files.toLocaleString('en-IN')} file${i.files===1?'':'s'}${i.open?' so far':''}`:'File'))),
+      h('button',{class:'soft show',onclick:e=>{e.stopPropagation();ask('reveal',{path:i.path})}},'Show'),h('b',{class:'num'},size(i.bytes)),h('button',{class:'more'+(i.folder&&!isApp(i)?'':' none'),'aria-label':'Open '+i.name},ic('next')));
+    rows.set(i.path,[e]);boxes.push([i,box,e]);return e}),!P.items.length&&h('p',{class:'sub',style:'padding:40px;text-align:center'},'Nothing in here, or macOS does not allow a look inside.'),P.more>0&&h('small',{style:'padding:12px 14px'},`And ${P.more} smaller ones.`));
+  // Bubbles: the biggest things here, as big as they are.
+  const things=[...main,...(left>P.bytes*.004&&P.items.length>main.length?[{name:'Other items',bytes:left,rest:true,path:''}]:[])],spots=pack(things.map(i=>i.bytes));
+  const bubbles=h('div',{class:'bubbles'},h('div',{class:'field',style:`--w:${spots.w};--h:${spots.h}`},things.map((i,n)=>{
+    const s=spots[n],c=i.rest?REST:color(i),b=h('button',{class:'bub'+(i.rest?' rest':''),style:`--c:${c};--x:${s.x};--y:${s.y};--r:${s.r};--n:${n}`,title:i.rest?'Everything smaller':i.name,onclick:()=>i.rest?list.scrollTo({top:rows.get(main.at(-1).path)[0].offsetTop-list.offsetTop,behavior:'smooth'}):go(i),onmouseenter:()=>!i.rest&&hot(i),onmouseleave:()=>hot()},
+      i.rest?ic('caches'):face(i,c),h('span',{class:'nm'},i.name),h('span',{class:'num'},size(i.bytes)));
+    rows.get(i.path)?.push(b);return b})));
+  const every=h('input',{type:'checkbox','aria-label':'Pick everything here',onchange:()=>{const free=P.items.filter(i=>!i.lock&&!above(i.path)),on=!free.every(i=>basket.has(i.path));for(const i of free)hold(i,on);marks()}}),
+    num=h('b',{class:'num'}),what=h('button',{class:'plain',onclick:()=>reviewPicks()},'See the list'),clear=h('button',{class:'soft',onclick:()=>{basket.clear();marks()}},'Pick nothing'),remove=h('button',{class:'go',style:'padding:13px 30px;font-size:16px',onclick:()=>reviewPicks()},'Review and remove');
+  function marks(){
+    for(const[i,box,e]of boxes){const up=above(i.path),on=basket.has(i.path)||!!up;box.checked=on;box.disabled=!!i.lock||!!up;box.indeterminate=!on&&[...basket.keys()].some(p=>p.startsWith(i.path+'/'));box.title=i.lock?`Stays: ${i.lock}`:up?'Its folder is already picked':'';for(const x of rows.get(i.path))x.classList.toggle('on',on)}
+    const free=P.items.filter(i=>!i.lock&&!above(i.path)),n=free.filter(i=>basket.has(i.path)).length;every.disabled=!free.length;every.checked=n>0&&n===free.length;every.indeterminate=n>0&&n<free.length;
+    const all=[...basket.values()];num.textContent=all.length?`${all.length} picked, ${size(sumOf(all))}`:'Nothing picked';what.hidden=!all.length;clear.disabled=!all.length;remove.disabled=!all.length||!P.done;
+  }
+  const places=[['Home folder',P.home],...(health?.drives||[]).filter(d=>d.id!=='/').map(d=>[d.name,d.id])],D=disk||(health?.drives||[]).find(d=>d.id==='/');
+  v.append(h('div',{class:'row'},h('div',{class:'row',style:'gap:6px'},h('button',{class:'soft step back',disabled:!past.length,'aria-label':'Back',onclick:()=>step(past,ahead)},ic('next')),h('button',{class:'soft step',disabled:!ahead.length,'aria-label':'Forward',onclick:()=>step(ahead,past)},ic('next'))),
+    h('div',{class:'grow crumbs',style:'margin:0'},crumbs.flatMap(([n,p],i)=>[i>0&&ic('next'),h('button',{class:'cut'+(i===crumbs.length-1?' here':''),onclick:()=>open(p)},n)])),
+    h('div',{class:'seg'},places.map(([n,p])=>h('button',{class:p===root?'on':'',onclick:()=>open(p,false,true)},n))),h('button',{class:'soft',disabled:!P.done,onclick:()=>open(P.path,true)},'Read all again')));
+  if(!P.done&&P.reading){const used=disk?disk.total-disk.free:0;v.append(h('div',{class:'reading num'},h('i',{class:'ring'}),h('span',null,`${size(P.seen)} in ${P.files.toLocaleString('en-IN')} files read. You can already look around.`),used>0&&P.root===disk?.id&&meter([[MANGO,P.seen/used]],40)))}
+  v.append(h('div',{class:'map'},h('div',{class:'aside'},D&&h('div',{class:'drive'},h('div',{class:'t'},h('b',null,D.name),h('span',{class:'num'},`${size(D.total-D.free)} of ${size(D.total)} used`)),meter([[D.free/D.total<.05?RED:MANGO,1-D.free/D.total]],30)),
+      h('div',{class:'panel',style:'flex:1'},h('label',{class:'pickall'},every,h('b',{class:'cut'},crumbs.at(-1)[0]),h('span',{class:'num'},size(P.bytes))),pop(list))),bubbles),
+    h('div',{class:'foot'},h('div',{class:'row'},num,what),h('div',{class:'row'},clear,remove)));
+  marks();learnApps(P.items.filter(isApp).slice(0,30).map(i=>i.path)).then(()=>{for(const i of P.items)if(isApp(i)&&apps[i.path])for(const e of rows.get(i.path)||[])e.querySelector('.face')?.replaceWith(face(i,color(i)))});
   return v;
 }
 
@@ -513,7 +577,7 @@ async function refresh(){
   if(view==='performance'){const y=$('.list')?.scrollTop||0;$('#main').replaceChildren(performance());$('.view').classList.add('still');$('.list').scrollTop=y}
 }
 /** Any empty spot moves the window. Things you can use keep the click. */
-addEventListener('mousedown',e=>{if(e.button===0&&!e.target.closest('button,input,label,a,dialog,.list,.donut path,.errs'))webkit.messageHandlers.mojo.postMessage(JSON.stringify({cmd:'grab',twice:e.detail===2&&e.clientY<60}))});
+addEventListener('mousedown',e=>{if(e.button===0&&!e.target.closest('button,input,label,a,dialog,.list,.bubbles button,.errs'))webkit.messageHandlers.mojo.postMessage(JSON.stringify({cmd:'grab',twice:e.detail===2&&e.clientY<60}))});
 document.body.dataset.view=view;nav();draw();refresh();setInterval(refresh,3000);
 </script>
 </html>
