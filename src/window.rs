@@ -53,6 +53,7 @@ fn page() -> Retained<NSString> {
         &PAGE
             .replace("/*FONT*/", &text(FONT))
             .replace("/*ART*/", &art)
+            .replace("/*LOUD*/0", if settings::sounds() { "1" } else { "0" })
             .replace("/*DARK*/0", if settings::dark() { "1" } else { "0" })
             .replace("/*VIEW*/'smart'", &format!("'{}'", start_view())),
     )
@@ -122,6 +123,9 @@ define_class!(
                 return;
             };
             // The page covers the title bar, so it says when it was grabbed.
+            if v["cmd"] == "sound" {
+                return crate::sound::play(v["name"].as_str().unwrap_or_default());
+            }
             if v["cmd"] == "grab" {
                 grab(self.mtm(), v["twice"] == true);
                 return;
@@ -374,6 +378,10 @@ fn command(v: &Value) -> Value {
             // The page only sends this from the button that explains it.
             settings::set_online(true);
             dev::online()
+        }
+        "sounds" => {
+            settings::set_sounds(v["on"] == true);
+            Value::Null
         }
         "dark" => {
             settings::set_dark(v["on"] == true);

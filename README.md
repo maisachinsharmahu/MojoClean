@@ -181,6 +181,8 @@ bash scripts/build_app.sh
 open dist/MojoClean.app
 ```
 
+A build of your own is signed for your Mac only, so macOS asks for Full Disk Access again after each build. Releases are all signed with one key and keep it.
+
 </details>
 
 ## Fast, with numbers

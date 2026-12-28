@@ -14,6 +14,7 @@ body.dark[data-view=cleanup]{--page:linear-gradient(155deg,#123526,#0c2419 55%,#
 body.dark .soft:hover,body.dark .plain:hover,body.dark .g.on .ic{color:#fff}
 /* The switch: a little sun that turns into a sleeping moon. */
 .tail{margin-top:auto;display:flex;flex-direction:column;gap:8px}nav .tail .day{position:relative;width:60px;height:32px;padding:0;border-radius:99px;background:#ffc46b;margin-left:12px;transition:background-color .35s;flex:none;overflow:hidden;box-shadow:inset 0 3px 0 #e79a35}body:not([data-view=smart]) nav .tail{align-items:center}body:not([data-view=smart]) nav .tail .day{width:52px;height:30px;margin:0}
+.ends{display:flex;align-items:center;gap:8px}nav .tail .loud{width:40px;height:34px;padding:0;justify-content:center;border-radius:11px}nav .loud .ic{width:20px;height:20px}body:not([data-view=smart]) .ends{flex-direction:column}
 .dark nav .tail .day{background:#4b5f93;box-shadow:inset 0 3px 0 #35466f}.day::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 13px 11px,#fff 1.2px,transparent 1.6px),radial-gradient(circle at 21px 20px,#fff 1px,transparent 1.4px),radial-gradient(circle at 26px 9px,#fff .8px,transparent 1.2px);opacity:0;transition:opacity .35s}.dark .day::before{opacity:1}
 .day i{position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#ff7a14;box-shadow:inset 0 -3px 0 #d65a00;transition:translate .5s cubic-bezier(.3,1.6,.5,1),rotate .5s,background-color .35s}body:not([data-view=smart]) .day i{top:3px;left:3px}.dark .day i{translate:28px 0;rotate:360deg;background:#ffefc9;box-shadow:inset 0 -3px 0 #dcc48c}body.dark:not([data-view=smart]) .day i{translate:22px 0}
 .day i::before{content:'';position:absolute;left:6px;top:8px;width:12px;height:4px;background:radial-gradient(circle at 2px 2px,#3a1400 1.7px,transparent 2px),radial-gradient(circle at 10px 2px,#3a1400 1.7px,transparent 2px)}.dark .day i::before{background:linear-gradient(#5a4520,#5a4520) 0 2px/4.500px 1.600px no-repeat,linear-gradient(#5a4520,#5a4520) 7.500px 2px/4.500px 1.600px no-repeat}.day i::after{content:'';position:absolute;left:9.500px;top:13px;width:5px;height:3px;border-radius:0 0 5px 5px;background:#3a1400}.dark .day i::after{width:3px;left:10.500px;height:3px;border-radius:50%;background:#5a4520}
@@ -111,7 +112,7 @@ input[type=checkbox]:checked{background:#e25200 url("data:image/svg+xml,%3Csvg x
 .speed{padding:10px}.speed .item{gap:16px;padding:9px 12px;contain-intrinsic-size:0 60px}.speed .lg,.speed .lg img{width:42px;height:42px}.speed .name{width:clamp(130px,19vw,220px);flex:none;font-size:15.5px;font-weight:600!important}.speed .fill{flex:1;min-width:60px;--h:22px;margin:0}.speed .item>b{width:72px;text-align:right;font-size:16.5px}.cpu{width:88px;flex:none;text-align:center;padding:4px 0;border-radius:99px;font-size:13px;font-weight:600;color:var(--dim);background:var(--sel)}.cpu.hot{background:#ff6a4a2e;color:var(--hot)}
 .empty{margin:auto;text-align:center;min-width:min(440px,100%)}.empty .stage{height:300px;margin-bottom:8px}.empty .sub{margin:8px auto 22px}
 /* Space Map */
-.reading{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:14px;color:var(--dim)}.reading .ring{width:18px;height:18px;border-top-color:var(--accent);animation:spin .9s linear infinite}.reading .fill{flex:1;min-width:80px;--h:14px;margin:0}.reading span{white-space:nowrap}
+.reading{display:flex;align-items:center;gap:15px;margin-top:14px;font-size:14px;color:var(--dim)}.reading[hidden]{display:none}.reading b{font-size:17px;font-weight:650;color:var(--text);margin-right:12px}.reading>div:nth-child(2){display:grid;gap:1px;min-width:0;max-width:62%}.reading .cut{font-size:13px}.map .item.open small::before{content:'';display:inline-block;width:11px;height:11px;margin-right:7px;vertical-align:-1.5px;border-radius:50%;border:2px solid var(--track);border-top-color:var(--accent);animation:spin .9s linear infinite}.map .item{content-visibility:visible}.reading:not([hidden])+.map .bub{transition:transform .35s cubic-bezier(.3,1.7,.5,1),background-color .2s,left .6s,top .6s,width .6s,height .6s}.reading .ring{width:26px;height:26px;border-top-color:var(--accent);animation:spin .9s linear infinite}.reading .fill{flex:1;min-width:80px;--h:14px;margin:0}.reading span{white-space:nowrap}
 .map{flex:1;min-height:0;display:grid;grid-template-columns:minmax(300px,1fr) minmax(0,1.45fr);gap:18px;margin-top:14px}.map .pickall{padding:10px 16px}.map .pickall>b{flex:1 1 auto;min-width:0}.map .item{padding:7px 12px 7px 4px;gap:10px;contain-intrinsic-size:0 52px}.map .item>b{min-width:58px;text-align:right}.item.hot{background:var(--hover)}.map .item.on .name{font-weight:650}
 .tap{display:grid;place-items:center;width:36px;height:36px;flex:none}input[type=checkbox]:disabled{opacity:.35}.step{padding:0;width:36px;height:36px;display:grid;place-items:center}.step .ic{width:16px;height:16px}.step.back .ic{transform:scaleX(-1)}.crumbs .here{color:var(--text)!important;font-weight:650}
 .face{width:30px;height:30px;flex:none;display:grid;place-items:center;color:var(--c)}.face .ic{width:100%;height:100%}.face:not(.dir):not(.app) .ic{width:78%;height:78%}.face.dir .ic path{fill:color-mix(in srgb,var(--c) 82%,#fff);stroke:color-mix(in srgb,var(--c) 80%,#3a0d00);stroke-width:1.1}.face img{width:100%;height:100%}
@@ -195,6 +196,8 @@ const ART={/*ART*/};
 const $=s=>document.querySelector(s);
 /** Adds children, leaving out anything empty. */
 function fill(e,kids){for(const k of kids.flat(3))if(k!=null&&k!==false&&k!==0)e.append(k);return e}
+/** Writes only what has changed. */
+const say=(e,t)=>{if(e.textContent!==t)e.textContent=t};
 const set=(e,...kids)=>{e.replaceChildren();return fill(e,kids)};
 /** Builds elements. Text is always set as text, never as HTML. */
 function h(tag,props,...kids){
@@ -241,7 +244,7 @@ function count(e,bytes,after=''){
   const start=clock_now();const step=()=>{const t=Math.min(1,(clock_now()-start)/900);e.textContent=size(bytes*(1-(1-t)**4)||1)+after;if(t<1)requestAnimationFrame(step)};step();return e;
 }
 const clock_now=()=>Date.now();
-const ICONS={
+const ICONS={sound:'M4 9.500h3.500L12 5.500v13l-4.500-4H4zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11',quiet:'M4 9.500h3.500L12 5.500v13l-4.500-4H4zM16 9.500l5 5M21 9.500l-5 5',
   lock:'M8 10.500V8a4 4 0 0 1 8 0v2.500M6.800 10.500h10.400a1.300 1.300 0 0 1 1.300 1.300v6.400a1.300 1.300 0 0 1-1.300 1.300H6.800a1.300 1.300 0 0 1-1.300-1.300v-6.400a1.300 1.300 0 0 1 1.300-1.300M12 14v2.500',
   apps:'M12 3.800 19.200 8v8L12 20.200 4.800 16V8zM12 8.300l3.700 2.100v4L12 16.500l-3.700-2.100v-4z',
   clutter:'M8.500 7.500V5.800A1.800 1.800 0 0 1 10.300 4h7.900A1.800 1.800 0 0 1 20 5.800v7.900a1.800 1.800 0 0 1-1.800 1.800h-1.700M5.800 8.500h7.900a1.800 1.800 0 0 1 1.800 1.800v7.900a1.800 1.800 0 0 1-1.800 1.800H5.800A1.800 1.800 0 0 1 4 18.200v-7.900a1.800 1.800 0 0 1 1.800-1.800M7.500 14.200h4.500',
@@ -283,6 +286,8 @@ const VIEWS=[['smart','Smart Scan','home'],['cleanup','Cleanup','sweep'],['prote
 
 let view=/*VIEW*/'smart',scan=null,scanning=false,picked=new Set(),wide=new Set(),group=null,health=null,filter={lang:'',min:0,kind:'',drive:null,age:0,find:'',sort:'size'},place=null,waiting=new Map(),next=1;
 const ask=(cmd,data)=>new Promise(done=>{const id=next++;waiting.set(id,done);webkit.messageHandlers.mojo.postMessage(JSON.stringify({...data,id,cmd}))});
+/** Short and quiet, only after a click or when something has ended. */
+let loud=!!/*LOUD*/0;const sound=name=>{if(loud)webkit.messageHandlers.mojo.postMessage(JSON.stringify({cmd:'sound',name}))};
 const mojo={
   /** From the menu bar panel. */
   open(v){if(v!==view)go(v);if(v==='cleanup'&&!scan)startScan('daily')},
@@ -335,7 +340,7 @@ const pickedBytes=()=>all().reduce((t,i)=>t+(picked.has(i.id)?i.bytes:0),0);
 function nav(){
   const open=health?.fullDiskAccess;
   set($('#nav'),h('div',{class:'brand'},pic('logo'),'MojoClean'),VIEWS.map(([id,name,art])=>h('button',{class:id===(view==='builds'?'dev':view)?'on':'','aria-current':id===view&&'page','aria-label':name,onclick:()=>go(id)},ic(art),name)),
-    h('div',{class:'tail'},health&&!open&&gate(),h('button',{class:'day',role:'switch','aria-checked':String(document.body.classList.contains('dark')),title:'Dark mode','aria-label':'Dark mode',onclick:flip},h('i'))));
+    h('div',{class:'tail'},health&&!open&&gate(),h('div',{class:'ends'},h('button',{class:'day',role:'switch','aria-checked':String(document.body.classList.contains('dark')),title:'Dark mode','aria-label':'Dark mode',onclick:flip},h('i')),h('button',{class:'loud',role:'switch','aria-checked':String(loud),'aria-label':'Sounds',title:'Sounds',onclick:()=>{loud=!loud;ask('sounds',{on:loud});sound('star');nav()}},ic(loud?'sound':'quiet')))));
 }
 /** The card in the sidebar while macOS keeps the Trash closed. One click opens the right setting. */
 function gate(){
@@ -345,7 +350,7 @@ function gate(){
 const unlock=async()=>{await ask('access');await refresh();nav()};
 /** Day and night: the new look bursts out of the switch, and is remembered. */
 function flip(e){
-  const on=!document.body.classList.contains('dark'),b=e.currentTarget,put=()=>{document.body.classList.toggle('dark',on);b.setAttribute('aria-checked',String(on))};ask('dark',{on});
+  const on=!document.body.classList.contains('dark'),b=e.currentTarget,put=()=>{document.body.classList.toggle('dark',on);b.setAttribute('aria-checked',String(on))};ask('dark',{on});sound('tap');
   if(calm.matches||!document.startViewTransition)return put();
   let done=false;const once=()=>{if(!done){done=true;put()}},t=document.startViewTransition(once);for(const p of[t.ready,t.finished,t.updateCallbackDone])p.catch(()=>{});setTimeout(()=>{if(!done){once();t.skipTransition()}},250);
 }
@@ -423,7 +428,7 @@ const visit=id=>id==='trash'?toTrash():go(id);
 const DOES={cleanup:'Junk on every disk',trash:'What you threw away',protect:'Guards and unknown programs',performance:'Memory and processor',apps:'Unused apps and leftovers',clutter:'Copies in Downloads and Desktop'};
 const areaRow=(id,state)=>tile(id,state,areas.rows[id].e);
 async function startScan(what){
-  if(scanning)return;scanning=true;halt=false;mode=what;live=null;const to=what==='dev'?'dev':'daily';keep(to,null);
+  if(scanning)return;scanning=true;halt=false;sound('start');mode=what;live=null;const to=what==='dev'?'dev':'daily';keep(to,null);
   if(what!=='dev')areas=what==='smart'?{rows:Object.fromEntries(Object.keys(AREA).map(k=>[k,{e:h('button',{onclick:()=>visit(k)})}]))}:null;
   if(what==='smart')for(const k in AREA)areaRow(k,'wait');draw();
   // Every card is seen working, also when it needs only a moment.
@@ -435,7 +440,7 @@ async function startScan(what){
     await step('clutter',get('clutter'));
   });
   scanning=false;live=null;nap();if(!r){areas=null;return draw()}
-  if(halt)r.stopped=true;await learnApps(r.groups.flatMap(g=>g.items).map(i=>i.app));draw();
+  if(halt)r.stopped=true;await learnApps(r.groups.flatMap(g=>g.items).map(i=>i.app));draw();if(!halt)sound('done');
 }
 /** A scan of one list, with its rows filling up. */
 function scanLive(){
@@ -576,14 +581,14 @@ async function doClean(items){
   const kinds=KINDS.map(([art,title,groups])=>{const mine=scan.groups.filter(g=>groups.includes(g.id)).flatMap(g=>g.items).filter(i=>items.includes(i));return[art,title,groups,new Set(mine.map(i=>i.id)),mine.reduce((t,i)=>t+i.bytes,0)]}).filter(k=>k[3].size);
   // Clean in the order of the rows, so they tick off from top to bottom.
   const order=kinds.flatMap(k=>[...k[3]]);
-  live=liveList(kinds);const eater=pic('mojo-search');eater.id='eater';set(d,eater,h('h2',{class:'num',id:'freed'},'Cleaning…'),h('p',{class:'sub cut',id:'doing'},'Getting started'),live.box);
+  sound('sweep');live=liveList(kinds);const eater=pic('mojo-search');eater.id='eater';set(d,eater,h('h2',{class:'num',id:'freed'},'Cleaning…'),h('p',{class:'sub cut',id:'doing'},'Getting started'),live.box);
   const r=await ask('clean',{scan:scan.scan,ids:order});live=null;d.removeEventListener('cancel',hold);
   const gone=new Set(r.done);for(const g of scan.groups){g.items=g.items.filter(i=>!gone.has(i.id));g.bytes=g.items.reduce((t,i)=>t+i.bytes,0)}
   scan.groups=scan.groups.filter(g=>g.items.length);scan.bytes=scan.groups.reduce((t,g)=>t+g.bytes,0);for(const id of gone)picked.delete(id);
   set(d,pic(r.freed||r.trashed?'mojo-party':'mojo'),h('h2',null,r.freed?`${size(r.freed)} freed!`:r.trashed?'Moved to the Trash':'Nothing was removed'),r.trashed>0&&h('p',{class:'sub'},`${size(r.trashed)} moved to the Trash. Empty it to get that space back.`),
     r.failed>0&&h('p',{class:'sub'},`${r.failed} could not be removed:`),r.failed>0&&h('div',{class:'errs'},r.errors.map(e=>h('div',null,e))),
     h('div',{class:'foot'},h('button',{class:'soft',onclick:()=>ask('history')},'See what was removed'),h('button',{class:'go',onclick:()=>d.close()},'Done')));
-  draw();refresh();if(r.freed||r.trashed)splash($('#dlg>img'));if(r.freed)count($('#dlg h2'),r.freed,' freed!');
+  draw();refresh();sound(r.freed||r.trashed?'freed':'wrong');if(r.freed||r.trashed)splash($('#dlg>img'));if(r.freed)count($('#dlg h2'),r.freed,' freed!');
 }
 
 function performance(){
@@ -643,13 +648,13 @@ async function reviewPicks(){
 }
 async function removePicks(list){
   const d=$('#dlg'),block=e=>e.preventDefault();d.addEventListener('cancel',block);const eater=pic('mojo-search');
-  set(d,eater,h('h2',null,'Moving to the Trash…'),h('p',{class:'sub cut',id:'doing'},'Getting started'));
+  sound('sweep');set(d,eater,h('h2',null,'Moving to the Trash…'),h('p',{class:'sub cut',id:'doing'},'Getting started'));
   const r=await ask('trash',{paths:list.map(p=>p.path)})||{bytes:0,gone:[],errors:['MojoClean could not do this.']};d.removeEventListener('cancel',block);
   for(const p of r.gone)basket.delete(p);
   const errs=e=>e.length>0&&h('div',{class:'errs'},e.map(t=>h('div',null,t)));
   set(d,pic(r.gone.length?'mojo-party':'mojo'),h('h2',{class:'num'},r.gone.length?`${size(r.bytes)} moved to the Trash`:'Nothing was removed'),r.gone.length>0&&h('p',{class:'sub'},'Empty the Trash to get the space back.'),errs(r.errors),
     h('div',{class:'foot'},r.gone.length>0&&h('button',{class:'soft',onclick:async e=>{e.target.disabled=true;const b=await ask('putback');set(d,pic('mojo'),h('h2',null,b.back?`${b.back} put back`:'Could not put them back'),errs(b.errors),h('div',{class:'foot'},h('button',{class:'go',onclick:()=>d.close()},'Done')));again(b.gone||[])}},'Put back'),h('button',{class:'go',onclick:()=>d.close()},'Done')));
-  if(r.gone.length)splash($('#dlg>img'));again(r.gone);refresh();
+  sound(r.gone.length?'freed':'wrong');if(r.gone.length)splash($('#dlg>img'));again(r.gone);refresh();
 }
 /** After something went to the Trash or came back. */
 function again(gone){
@@ -729,7 +734,7 @@ async function mend(p){
 async function mendAll(N){
   if(N.run)return N.run=null,N.tell?.();const run=N.run={at:0,of:N.pick.size},list=N.problems.filter(p=>N.pick.has(p.path));
   for(const p of list){if(N.run!==run)break;run.at++;N.tell?.();await mend(p);N.pick.delete(p.path);p.show?.()}
-  if(N.run===run)N.run=null;const n=list.reduce((t,p)=>t+(p.done||0),0);N.last=`${many(n,'package')} repaired in ${many(list.filter(p=>p.done>0).length,'project')}`;N.tell?.();
+  if(N.run===run)N.run=null;const n=list.reduce((t,p)=>t+(p.done||0),0);sound(n?'done':'wrong');N.last=`${many(n,'package')} repaired in ${many(list.filter(p=>p.done>0).length,'project')}`;N.tell?.();
 }
 async function wrongs(box,p){
   const told=p.told;
@@ -803,10 +808,10 @@ async function open(path,again,start,stepping){
   for(let wait=350;!r.done;wait=1000){
     await new Promise(f=>setTimeout(f,wait));if(!fresh(r))return;
     r=await look({});if(!fresh(r))return;if(holding&&!r.done)continue;
-    const list=$('.map .list'),y=list?.scrollTop||0;
+    const list=$('.map .list');
     // Rows stay where they are under the mouse.
     if(list?.matches(':hover')){const was=new Map(place.items.map((i,n)=>[i.path,n]));r.items.sort((a,b)=>(was.get(a.path)??1e9)-(was.get(b.path)??1e9))}
-    place=r;const had=!!list;$('#main').replaceChildren(space());if(had){$('.view').classList.add('still');$('.map .list')?.scrollTo(0,y)}
+    const v=$('.view');if(v?.news&&place.path===r.path)v.news(r);else{place=r;$('#main').replaceChildren(space())}
   }
 }
 const WHAT={Library:'App data and settings','.cache':'Caches of command line tools','.claude':'Claude Code data','.vscode':'VS Code extensions','.local':'Programs and data of tools','.pyenv':'Python versions','.rustup':'Rust versions','.cargo':'Rust packages','.npm':'npm packages','.bun':'Bun packages','.codex':'Codex data','.gradle':'Android and Java builds','.docker':'Docker settings','.Trash':'Your Trash','.ollama':'AI models',node_modules:'JavaScript packages','.git':'Version history',target:'Rust build files',Caches:'Can be cleaned in Cleanup','Application Support':'Data of your apps',Containers:'Data of App Store apps',Developer:'Xcode and simulators'};
@@ -818,38 +823,61 @@ function space(){
   if(!place.bytes&&!place.done){v.classList.add('poster');v.append(h('div',{class:'empty'},stage(),h('h1',null,'Reading your disk…'),h('p',{class:'sub'},'Folders show up as soon as they are found.')));return v}
   const P=place,disk=(health?.drives||[]).find(d=>d.id!=='/'&&(P.path+'/').startsWith(d.id+'/')),root=P.path===P.home||P.path.startsWith(P.home+'/')?P.home:disk?disk.id:'/',name=root===P.home?'Home folder':disk?.name||'Macintosh HD';
   const parts=P.path.slice(root.length).split('/').filter(Boolean),crumbs=[[name,root],...parts.map((x,i)=>[x,(root==='/'?'':root)+'/'+parts.slice(0,i+1).join('/')])];
-  const main=P.items.filter((i,n)=>n<9&&i.bytes>P.bytes*.004),left=P.bytes-sumOf(main),color=i=>main.includes(i)?RAMP[main.indexOf(i)%RAMP.length]:REST;
-  for(const i of P.items)if(basket.has(i.path))basket.get(i.path).bytes=i.bytes;
-  const boxes=[],rows=new Map(),hot=i=>{v.querySelectorAll('.hot').forEach(e=>e.classList.remove('hot'));if(i)for(const e of rows.get(i.path)||[])e.classList.add('hot')};
+  let main,left;const color=i=>main.includes(i)?RAMP[main.indexOf(i)%RAMP.length]:REST;
+  const made=new Map(),rows=new Map(),hot=i=>{v.querySelectorAll('.hot').forEach(e=>e.classList.remove('hot'));if(i)for(const e of rows.get(i.path)||[])e.classList.add('hot')};
   const go=i=>i.folder&&!isApp(i)?open(i.path):ask('reveal',{path:i.path});
-  const list=h('div',{class:'list'},P.items.map(i=>{
-    const box=h('input',{type:'checkbox','aria-label':'Pick '+i.name,onclick:e=>e.stopPropagation(),onchange:()=>{hold(i,box.checked);marks()}});
-    const e=h('div',{class:'item',title:i.lock?`Stays: ${i.lock}`:i.path,onclick:()=>go(i),onmouseenter:()=>hot(i),onmouseleave:()=>hot()},h('label',{class:'tap',onclick:e=>e.stopPropagation()},box),face(i,color(i)),
-      h('span',{class:'grow'},h('div',{class:'name'},i.name),h('small',{class:'cut num'},WHAT[i.name]||(i.folder?`${i.files.toLocaleString()} file${i.files===1?'':'s'}${i.open?' so far':''}`:'File'))),
-      h('button',{class:'soft show',onclick:e=>{e.stopPropagation();ask('reveal',{path:i.path})}},'Show'),h('b',{class:'num'},size(i.bytes)),h('button',{class:'more'+(i.folder&&!isApp(i)?'':' none'),'aria-label':'Open '+i.name},ic('next')));
-    rows.set(i.path,[e]);boxes.push([i,box,e]);return e}),!P.items.length&&h('p',{class:'sub',style:'padding:40px;text-align:center'},'Nothing in here, or macOS does not allow a look inside.'),P.more>0&&h('small',{style:'padding:12px 14px'},`And ${P.more} smaller ones.`));
+  // A row lives as long as its folder is open. While the disk is read only its
+  // words change: a new row at the edge of the list would blink.
+  const line=i=>{
+    const box=h('input',{type:'checkbox','aria-label':'Pick '+i.name,onclick:e=>e.stopPropagation(),onchange:()=>{hold(i,box.checked);marks()}}),what=h('small',{class:'cut num'}),big=h('b',{class:'num'});let look=face(i,color(i)),was='';
+    const e=h('div',{class:'item',title:i.lock?`Stays: ${i.lock}`:i.path,onclick:()=>go(i),onmouseenter:()=>hot(i),onmouseleave:()=>hot()},h('label',{class:'tap',onclick:e=>e.stopPropagation()},box),look,
+      h('span',{class:'grow'},h('div',{class:'name'},i.name),what),
+      h('button',{class:'soft show',onclick:e=>{e.stopPropagation();ask('reveal',{path:i.path})}},'Show'),big,h('button',{class:'more'+(i.folder&&!isApp(i)?'':' none'),'aria-label':'Open '+i.name},ic('next')));
+    return{i,box,e,tell(){
+      const next=i.open&&!i.files;say(what,WHAT[i.name]||(!i.folder?'File':next?'Not read yet':`${i.files.toLocaleString()} file${i.files===1?'':'s'}${i.open?' so far':''}`));say(big,next?'':size(i.bytes));
+      e.classList.toggle('open',!!i.open&&!next);const now=color(i)+(i.path in apps);if(was&&now!==was){const f=face(i,color(i));look.replaceWith(f);look=f}was=now}};
+  };
+  const list=h('div',{class:'list'}),none=h('p',{class:'sub',style:'padding:40px;text-align:center'},'Nothing in here, or macOS does not allow a look inside.'),more=h('small',{style:'padding:12px 14px'});
   // Bubbles: the biggest things here, as big as they are.
-  const things=[...main,...(left>P.bytes*.004&&P.items.length>main.length?[{name:'Other items',bytes:left,rest:true,path:''}]:[])],spots=pack(things.map(i=>i.bytes));
-  const bubbles=h('div',{class:'bubbles'},h('div',{class:'field',style:`--w:${spots.w};--h:${spots.h}`},things.map((i,n)=>{
-    const s=spots[n],c=i.rest?REST:color(i),b=h('button',{class:'bub'+(i.rest?' rest':''),style:`--c:${c};--x:${s.x};--y:${s.y};--r:${s.r};--n:${n}`,title:i.rest?'Everything smaller':i.name,onclick:()=>i.rest?list.scrollTo({top:rows.get(main.at(-1).path)[0].offsetTop-list.offsetTop,behavior:'smooth'}):go(i),onmouseenter:()=>!i.rest&&hot(i),onmouseleave:()=>hot()},
-      i.rest?ic('caches'):face(i,c),h('span',{class:'nm'},i.name),h('span',{class:'num'},size(i.bytes)));
-    rows.get(i.path)?.push(b);return b})));
+  const field=h('div',{class:'field'}),bubbles=h('div',{class:'bubbles'},field),blobs=new Map();
+  const bubble=i=>{const nm=h('span',{class:'num'}),b=h('button',{class:'bub'+(i.rest?' rest':''),title:i.rest?'Everything smaller':i.name,onclick:()=>i.rest?list.scrollTo({top:rows.get(main.at(-1).path)[0].offsetTop-list.offsetTop,behavior:'smooth'}):go(i),onmouseenter:()=>!i.rest&&hot(i),onmouseleave:()=>hot()},
+      i.rest?ic('caches'):face(i,color(i)),h('span',{class:'nm'},i.name),nm);return{b,nm}};
   const every=h('input',{type:'checkbox','aria-label':'Pick everything here',onchange:()=>{const free=P.items.filter(i=>!i.lock&&!above(i.path)),on=!free.every(i=>basket.has(i.path));for(const i of free)hold(i,on);marks()}}),
     num=h('b',{class:'num'}),what=h('button',{class:'plain',onclick:()=>reviewPicks()},'See the list'),clear=h('button',{class:'soft',onclick:()=>{basket.clear();marks()}},'Pick nothing'),remove=h('button',{class:'go',style:'padding:13px 30px;font-size:16px',onclick:()=>reviewPicks()},'Review and remove');
   function marks(){
-    for(const[i,box,e]of boxes){const up=above(i.path),on=basket.has(i.path)||!!up;box.checked=on;box.disabled=!!i.lock||!!up;box.indeterminate=!on&&[...basket.keys()].some(p=>p.startsWith(i.path+'/'));box.title=i.lock?`Stays: ${i.lock}`:up?'Its folder is already picked':'';for(const x of rows.get(i.path))x.classList.toggle('on',on)}
+    for(const{i,box}of made.values()){const up=above(i.path),on=basket.has(i.path)||!!up;box.checked=on;box.disabled=!!i.lock||!!up;box.indeterminate=!on&&[...basket.keys()].some(p=>p.startsWith(i.path+'/'));box.title=i.lock?`Stays: ${i.lock}`:up?'Its folder is already picked':'';for(const x of rows.get(i.path))x.classList.toggle('on',on)}
     const free=P.items.filter(i=>!i.lock&&!above(i.path)),n=free.filter(i=>basket.has(i.path)).length;every.disabled=!free.length;every.checked=n>0&&n===free.length;every.indeterminate=n>0&&n<free.length;
-    const all=[...basket.values()];num.textContent=all.length?`${all.length} picked, ${size(sumOf(all))}`:'Nothing picked';what.hidden=!all.length;clear.disabled=!all.length;remove.disabled=!all.length||!P.done;
+    const all=[...basket.values()];num.textContent=all.length?`${all.length} picked, ${size(sumOf(all))}`:'Nothing picked';what.hidden=!all.length;clear.disabled=!all.length;remove.disabled=!all.length||!P.done;remove.title=P.done?'':'Ready when the scan has ended';
   }
   const places=[['Home folder',P.home],...(health?.drives||[]).filter(d=>d.id!=='/').map(d=>[d.name,d.id])],D=disk||(health?.drives||[]).find(d=>d.id==='/');
   v.append(h('div',{class:'row'},h('div',{class:'row',style:'gap:6px'},h('button',{class:'soft step back',disabled:!past.length,'aria-label':'Back',onclick:()=>step(past,ahead)},ic('next')),h('button',{class:'soft step',disabled:!ahead.length,'aria-label':'Forward',onclick:()=>step(ahead,past)},ic('next'))),
     h('div',{class:'grow crumbs',style:'margin:0'},crumbs.flatMap(([n,p],i)=>[i>0&&ic('next'),h('button',{class:'cut'+(i===crumbs.length-1?' here':''),onclick:()=>open(p)},n)])),
-    h('div',{class:'seg'},places.map(([n,p])=>h('button',{class:p===root?'on':'',onclick:()=>open(p,false,true)},n))),h('button',{class:'soft',disabled:!P.done,onclick:()=>open(P.path,true)},'Read all again')));
-  if(!P.done&&P.reading){const used=disk?disk.total-disk.free:0;v.append(h('div',{class:'reading num'},h('i',{class:'ring'}),h('span',null,`${size(P.seen)} in ${P.files.toLocaleString()} files read. You can already look around.`),used>0&&P.root===disk?.id&&meter([[MANGO,P.seen/used]],40)))}
+    h('div',{class:'seg'},places.map(([n,p])=>h('button',{class:p===root?'on':'',onclick:()=>open(p,false,true)},n))),h('button',{class:'soft again',onclick:()=>open(P.path,true)},'Read all again')));
+  const read=h('b'),count=h('span'),at=h('span',{class:'cut'}),bar=h('div',{class:'grow'}),used=disk?disk.total-disk.free:0,whole=used>0&&P.root===disk?.id,reading=h('div',{class:'reading num',role:'status'},h('i',{class:'ring'}),h('div',null,h('div',null,read,count),at),bar),total=h('span',{class:'num'}),again=v.querySelector('.again');
+  v.append(reading);
   v.append(h('div',{class:'map'},h('div',{class:'aside'},D&&h('div',{class:'drive'},h('div',{class:'t'},h('b',null,D.name),h('span',{class:'num'},`${size(D.total-D.free)} of ${size(D.total)} used`)),meter([[D.free/D.total<.05?RED:MANGO,1-D.free/D.total]],30)),
-      h('div',{class:'panel',style:'flex:1'},h('label',{class:'pickall'},every,h('b',{class:'cut'},crumbs.at(-1)[0]),h('span',{class:'num'},size(P.bytes))),pop(list))),bubbles),
+      h('div',{class:'panel',style:'flex:1'},h('label',{class:'pickall'},every,h('b',{class:'cut'},crumbs.at(-1)[0]),total),list)),bubbles),
     h('div',{class:'foot'},h('div',{class:'row'},num,what),h('div',{class:'row'},clear,remove)));
-  marks();learnApps(P.items.filter(isApp).slice(0,30).map(i=>i.path)).then(()=>{for(const i of P.items)if(isApp(i)&&apps[i.path])for(const e of rows.get(i.path)||[])e.querySelector('.face')?.replaceWith(face(i,color(i)))});
+  const paint=()=>{
+    main=P.items.filter((i,n)=>n<9&&i.bytes>P.bytes*.004);left=P.bytes-sumOf(main);
+    for(const i of P.items)if(basket.has(i.path))basket.get(i.path).bytes=i.bytes;
+    const here=new Set(P.items.map(i=>i.path));for(const[k,m]of made)if(!here.has(k)){m.e.remove();made.delete(k);rows.delete(k)}
+    P.items.forEach((i,n)=>{let m=made.get(i.path);if(!m){made.set(i.path,m=line(i));rows.set(i.path,[m.e])}m.tell();if(list.children[n]!==m.e)list.insertBefore(m.e,list.children[n]||null)});
+    P.items.length?none.remove():list.append(none);if(P.more>0){more.textContent=`And ${P.more} smaller ones.`;list.append(more)}else more.remove();
+    const things=[...main,...(left>P.bytes*.004&&P.items.length>main.length?[{name:'Other items',bytes:left,rest:true,path:''}]:[])],spots=pack(things.map(i=>i.bytes)),shown=new Set(things.map(i=>i.path));
+    for(const[k,o]of blobs)if(!shown.has(k)){o.b.remove();blobs.delete(k);rows.get(k)?.splice(1)}
+    field.style.cssText=`--w:${spots.w};--h:${spots.h}`;
+    things.forEach((i,n)=>{let o=blobs.get(i.path);if(!o){blobs.set(i.path,o=bubble(i));o.b.style.setProperty('--n',n);field.append(o.b);rows.get(i.path)?.push(o.b)}
+      const s=spots[n],y=o.b.style;for(const[k,x]of[['--c',i.rest?REST:color(i)],['--x',s.x],['--y',s.y],['--r',s.r]])y.setProperty(k,x);o.b.querySelector('.face')?.style.setProperty('--c',color(i));say(o.nm,size(i.bytes))});
+    const part=P.seen/used,busy=!P.done&&P.reading;reading.hidden=!busy;again.disabled=!P.done;say(total,size(P.bytes));
+    if(busy){say(read,`Scanning ${P.root===P.home?'Home folder':disk?.name||name}${whole?`, ${Math.min(99,Math.floor(part*100))}%`:''}`);say(count,`${size(P.seen)} in ${P.files.toLocaleString()} files. You can already look around.`);const busyIn=P.items.filter(i=>i.open&&i.files).slice(0,3).map(i=>i.name);say(at,busyIn.length?`Now reading ${busyIn.join(', ')}`:'');if(whole)bar.replaceChildren(meter([[MANGO,part]],40))}
+    marks();
+  };
+  paint();pop(list);
+  /** News from the reading: the same page, with other numbers. */
+  v.news=r=>{const old=new Map(P.items.map(i=>[i.path,i]));r.items=r.items.map(i=>{const o=old.get(i.path);return o?Object.assign(o,{lock:null,open:false},i):i});Object.assign(P,r);paint();faces()};
+  const faces=()=>{const l=P.items.filter(isApp).slice(0,30).map(i=>i.path).filter(a=>!(a in apps));if(l.length)learnApps(l).then(()=>{for(const m of made.values())m.tell();for(const i of main)if(isApp(i)&&apps[i.path])blobs.get(i.path)?.b.querySelector('.face')?.replaceWith(face(i,color(i)))})};
+  faces();
   return v;
 }
 

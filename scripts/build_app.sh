@@ -42,5 +42,5 @@ cat > "$app/Contents/Info.plist" <<PLIST
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>
 PLIST
-codesign --force --sign - "$app"
+bash scripts/sign.sh "$app"
 echo "$app $version"

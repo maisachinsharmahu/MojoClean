@@ -22,6 +22,7 @@ mod protect;
 mod sense;
 mod settings;
 mod size;
+mod sound;
 #[cfg(test)]
 mod testdir;
 mod window;
