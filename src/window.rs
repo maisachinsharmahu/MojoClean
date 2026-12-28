@@ -222,6 +222,9 @@ fn paths(v: &Value) -> Vec<PathBuf> {
     list.filter_map(|p| Some(p.as_str()?.into())).collect()
 }
 
+/// The settings for full access were opened from here.
+static ASKED: AtomicBool = AtomicBool::new(false);
+
 fn command(v: &Value) -> Value {
     #[cfg(debug_assertions)]
     if crate::demo::on() {
@@ -240,7 +243,17 @@ fn command(v: &Value) -> Value {
         "health" => {
             let apps = procs::heavy(Duration::from_millis(500));
             let mut health = procs::health().json();
-            health["fullDiskAccess"] = json!(junk::full_disk_access());
+            let open = junk::full_disk_access();
+            health["fullDiskAccess"] = json!(open);
+            // "asked": the settings are open. "again": the person said yes, and
+            // macOS wants the app opened again before it counts.
+            if !open && ASKED.load(Relaxed) {
+                health["access"] = json!(if mac::access_after_restart() {
+                    "again"
+                } else {
+                    "asked"
+                });
+            }
             json!({"health": health, "apps": apps})
         }
         "scan" => scan(if v["developer"] == true {
@@ -277,10 +290,26 @@ fn command(v: &Value) -> Value {
             Value::Null
         }
         "access" => {
+            if !junk::full_disk_access() && !ASKED.swap(true, Relaxed) {
+                mac::forget_old_access();
+            }
             let page = "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles";
             let _ = std::process::Command::new("/usr/bin/open")
                 .arg(page)
                 .status();
+            Value::Null
+        }
+        "myself" => {
+            if let Some(app) = mac::bundle() {
+                let _ = std::process::Command::new("/usr/bin/open")
+                    .arg("-R")
+                    .arg(app)
+                    .status();
+            }
+            Value::Null
+        }
+        "again" => {
+            mac::open_again();
             Value::Null
         }
         "space" => {

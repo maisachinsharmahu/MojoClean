@@ -145,3 +145,65 @@ pub fn quit(app: &Path) -> bool {
         asked
     })
 }
+
+/// The folder of the app, when the program runs from one.
+pub fn bundle() -> Option<std::path::PathBuf> {
+    let me = std::env::current_exe().ok()?;
+    let app = me.parent()?.parent()?.parent()?;
+    app.extension()
+        .is_some_and(|e| e == "app")
+        .then(|| app.to_path_buf())
+}
+
+/// macOS remembers its "yes" for one exact build. After an update the old
+/// switch still looks on but does nothing, so our own old entry is taken out
+/// and the switch in the settings is a real one again. Only for this app.
+pub fn forget_old_access() {
+    if bundle().is_some() {
+        let _ = std::process::Command::new("/usr/bin/tccutil")
+            .args(["reset", "SystemPolicyAllFiles", "com.mojoclean.app"])
+            .output();
+        // Asking once puts the app into the list, switched off.
+        access_after_restart();
+    }
+}
+
+/// Whether a program started now would have full access.
+pub fn access_after_restart() -> bool {
+    std::env::current_exe()
+        .and_then(|me| std::process::Command::new(me).arg("access").output())
+        .is_ok_and(|o| o.stdout.starts_with(b"true"))
+}
+
+fn program_of(pid: i32) -> Option<std::path::PathBuf> {
+    use std::os::unix::ffi::OsStrExt;
+    let mut b = [0u8; libc::PROC_PIDPATHINFO_MAXSIZE as usize];
+    let n = unsafe { libc::proc_pidpath(pid, b.as_mut_ptr().cast(), b.len() as u32) };
+    (n > 0).then(|| std::ffi::OsStr::from_bytes(&b[..n as usize]).into())
+}
+
+/// Closes this copy and the one in the menu bar, then opens the app fresh.
+pub fn open_again() {
+    let (Some(app), Ok(me)) = (bundle(), std::env::current_exe()) else {
+        return;
+    };
+    let parent = unsafe { libc::getppid() };
+    let ours = parent > 1 && program_of(parent) == me.canonicalize().ok();
+    let wait = "for i in $(seq 50); do kill -0 $1 2>/dev/null || kill -0 $2 2>/dev/null || break; sleep 0.1; done; /usr/bin/open \"$3\"";
+    let mine = std::process::id().to_string();
+    let other = if ours {
+        parent.to_string()
+    } else {
+        mine.clone()
+    };
+    let started = std::process::Command::new("/bin/sh")
+        .args(["-c", wait, "sh", &mine, &other])
+        .arg(app)
+        .spawn();
+    if started.is_ok() {
+        if ours {
+            unsafe { libc::kill(parent, libc::SIGTERM) };
+        }
+        std::process::exit(0);
+    }
+}

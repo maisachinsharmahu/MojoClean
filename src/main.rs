@@ -123,6 +123,10 @@ fn main() {
     if args.first().is_some_and(|a| a == "panel") {
         return bar::picture(&args[1].to_string_lossy());
     }
+    // A fresh copy of the program sees what macOS allows right now.
+    if args.first().is_some_and(|a| a == "access") {
+        return println!("{}", junk::full_disk_access());
+    }
     // The menu bar icon starts a second copy of the program for the window.
     if args.first().is_some_and(|a| a == "window") || std::env::var_os("MOJO_SHOTS").is_some() {
         return window::run();

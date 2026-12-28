@@ -108,6 +108,12 @@ pub fn answer(v: &Value) -> Value {
             pretend(12);
             part(name)
         }
+        "health" if std::env::var_os("MOJO_ACCESS").is_some() => {
+            let mut v = part("health");
+            v["health"]["fullDiskAccess"] = json!(false);
+            v["health"]["access"] = json!(std::env::var("MOJO_ACCESS").unwrap());
+            v
+        }
         name @ ("health" | "space" | "servers" | "online") => part(name),
         _ => Value::Null,
     }
