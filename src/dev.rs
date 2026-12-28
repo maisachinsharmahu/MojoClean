@@ -314,7 +314,7 @@ fn from_npm(text: &str) -> Vec<Package> {
         .collect()
 }
 
-/// Public packages in `Cargo.lock`, `uv.lock` and `poetry.lock`.
+/// Public packages in `Cargo.lock` and `uv.lock`.
 fn from_toml(text: &str, from: &'static str, public: &str) -> Vec<Package> {
     text.split("[[package]]")
         .skip(1)
@@ -482,6 +482,264 @@ pub fn online() -> Value {
     json!({"brew": brew, "npm": npm, "problems": problems, "asked": all.len()})
 }
 
+/// What the osv.dev entries say, by id, so nothing is asked twice.
+static KNOWN: Mutex<BTreeMap<String, Value>> = Mutex::new(BTreeMap::new());
+
+/// Fetches the entries with these ids. Only the ids are sent.
+fn learn(ids: Vec<String>) {
+    let new: Vec<String> = {
+        let known = KNOWN.lock().unwrap();
+        let fine = |i: &String| i.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-');
+        ids.into_iter()
+            .filter(|i| fine(i) && !known.contains_key(i))
+            .collect()
+    };
+    let parts: Vec<&[String]> = new.chunks(new.len().div_ceil(8).max(1)).collect();
+    let texts = each(&parts, |part| {
+        let mut curl = Command::new("/usr/bin/curl");
+        curl.args(["-sS", "--fail", "--max-time", "25", "--proto", "=https"]);
+        curl.args(["-A", "MojoClean"]);
+        curl.args(
+            part.iter()
+                .map(|i| format!("https://api.osv.dev/v1/vulns/{i}")),
+        );
+        curl.stderr(Stdio::null()).output().map(|o| o.stdout)
+    });
+    let mut known = KNOWN.lock().unwrap();
+    for text in texts.into_iter().flatten() {
+        let all = serde_json::Deserializer::from_slice(&text).into_iter::<Value>();
+        for v in all.map_while(Result::ok) {
+            if let Some(id) = v["id"].as_str() {
+                known.insert(id.into(), v.clone());
+            }
+        }
+    }
+}
+
+/// The first repaired version after `have`, as one entry tells it.
+fn repaired(entry: &Value, name: &str, have: &str) -> Option<String> {
+    let have = version(have);
+    let all = entry["affected"].as_array()?.iter();
+    all.filter(|a| a["package"]["name"] == name)
+        .flat_map(|a| a["ranges"].as_array().into_iter().flatten())
+        .filter(|r| r["type"] != "GIT")
+        .flat_map(|r| r["events"].as_array().into_iter().flatten())
+        .filter_map(|e| e["fixed"].as_str())
+        .filter(|f| version(f) > have)
+        .min_by_key(|f| version(f))
+        .map(Into::into)
+}
+
+fn grade(entry: &Value) -> u8 {
+    match entry["database_specific"]["severity"].as_str() {
+        Some("CRITICAL") => 4,
+        Some("HIGH") => 3,
+        Some("MODERATE" | "MEDIUM") => 2,
+        Some("LOW") => 1,
+        _ => 0,
+    }
+}
+
+/// What is wrong with each package of one project, the worst first, and the
+/// version that repairs it.
+pub fn problems(hits: &Value) -> Value {
+    if !settings::online() {
+        return json!({"error": "not allowed"});
+    }
+    let ids = |h: &Value| -> Vec<String> {
+        let all = h["ids"].as_array().into_iter().flatten();
+        all.filter_map(|i| i.as_str().map(Into::into)).collect()
+    };
+    let hits = hits.as_array().cloned().unwrap_or_default();
+    let mut all: Vec<String> = hits.iter().flat_map(ids).collect();
+    all.sort();
+    all.dedup();
+    learn(all);
+    let known = KNOWN.lock().unwrap();
+    let mut rows: Vec<(u8, Value)> = hits
+        .iter()
+        .filter_map(|h| {
+            let (name, have) = (h["name"].as_str()?, h["version"].as_str()?);
+            let mut found: Vec<(u8, &Value)> = ids(h)
+                .iter()
+                .filter_map(|i| known.get(i))
+                .filter(|v| v["withdrawn"].is_null())
+                .map(|v| (grade(v), v))
+                .collect();
+            found.sort_by_key(|f| std::cmp::Reverse(f.0));
+            let fixes: Option<Vec<String>> =
+                found.iter().map(|f| repaired(f.1, name, have)).collect();
+            let fix = fixes.and_then(|f| f.into_iter().max_by_key(|f| version(f)));
+            let list: Vec<Value> = found
+                .iter()
+                .map(|(g, v)| {
+                    let text = v["summary"].as_str().or(v["details"].as_str());
+                    let text: String = text.unwrap_or_default().chars().take(180).collect();
+                    json!({"id": v["id"], "grade": g, "what": text})
+                })
+                .collect();
+            let worst = found.first()?.0;
+            Some((
+                worst,
+                json!({"name": name, "version": have, "from": h["from"], "fix": fix,
+                       "grade": worst, "list": list}),
+            ))
+        })
+        .collect();
+    rows.sort_by_key(|r| std::cmp::Reverse(r.0));
+    if rows.is_empty() {
+        return json!({"error": "osv.dev could not be reached"});
+    }
+    rows.into_iter().map(|r| r.1).collect()
+}
+
+/// Finds a developer's program the way their Terminal would.
+fn tool(name: &str) -> Option<PathBuf> {
+    let h = home();
+    let mut places: Vec<PathBuf> = ["/opt/homebrew/bin", "/usr/local/bin"]
+        .map(Into::into)
+        .into();
+    places.extend([".cargo/bin", ".local/bin", ".volta/bin", ".bun/bin"].map(|p| h.join(p)));
+    let nvm = std::fs::read_dir(h.join(".nvm/versions/node"));
+    let mut nvm: Vec<PathBuf> = nvm
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|e| e.path())
+        .collect();
+    nvm.sort_by_key(|p| std::cmp::Reverse(version(&name_of(p))));
+    places.extend(nvm.into_iter().map(|p| p.join("bin")));
+    places
+        .into_iter()
+        .map(|p| p.join(name))
+        .find(|p| p.exists())
+}
+
+/// The lists that say which versions a project uses.
+const LISTS: [&str; 5] = [
+    "package.json",
+    "package-lock.json",
+    "Cargo.lock",
+    "uv.lock",
+    "pyproject.toml",
+];
+
+fn copy_lists(from: &Path, to: &Path) -> std::io::Result<()> {
+    std::fs::create_dir_all(to)?;
+    for f in LISTS {
+        if from.join(f).is_file() {
+            std::fs::copy(from.join(f), to.join(f))?;
+        }
+    }
+    Ok(())
+}
+
+/// Program and arguments that repair packages from one source. Without
+/// installed packages only the list is changed, nothing is downloaded.
+fn cure(from: &str, repo: &Path, hits: &[Package]) -> Option<(&'static str, Vec<String>)> {
+    let mine = hits.iter().filter(|p| p.from == from);
+    Some(match from {
+        "npm" => {
+            let mut a = vec!["audit".into(), "fix".into(), "--no-fund".into()];
+            if !repo.join("node_modules").is_dir() {
+                a.push("--package-lock-only".into());
+            }
+            ("npm", a)
+        }
+        "crates.io" => {
+            let each = mine.map(|p| format!("{}@{}", p.name, p.version));
+            (
+                "cargo",
+                std::iter::once("update".into()).chain(each).collect(),
+            )
+        }
+        "PyPI" => {
+            let each = mine.flat_map(|p| ["--upgrade-package".into(), p.name.clone()]);
+            ("uv", std::iter::once("lock".into()).chain(each).collect())
+        }
+        _ => return None,
+    })
+}
+
+/// Repairs what can be repaired without a big jump, inside the project's own
+/// folder, and looks again. The old lists are kept in `backup`.
+pub fn repair(path: &Path, from: &str) -> Value {
+    let fail = |why: &str| json!({ "error": why });
+    // Only projects this program found itself, never any path from the page.
+    if !settings::online() || !REPOS.lock().unwrap().iter().any(|r| r == path) {
+        return fail("This project is not in the list any more. Check again.");
+    }
+    let bad = |list: &[Package]| ask_osv(list).map(|b| b.into_iter().collect::<Vec<_>>());
+    let Some(before) = bad(&packages(path)) else {
+        return fail("osv.dev could not be reached.");
+    };
+    let hits: Vec<Package> = before.iter().map(|b| b.0.clone()).collect();
+    let Some((name, args)) = cure(from, path, &hits) else {
+        return fail("There is no repair for this kind.");
+    };
+    let Some(program) = tool(name) else {
+        return fail(&format!("{name} was not found on this Mac."));
+    };
+    let backup = home()
+        .join("Library/Application Support/MojoClean/before-repair")
+        .join(format!("{}-{}", name_of(path), crate::junk::now()));
+    if copy_lists(path, &backup).is_err() {
+        return fail("The old list could not be saved first, so nothing was changed.");
+    }
+    let search = format!("{}:/usr/bin:/bin", program.parent().unwrap().display());
+    let run = Command::new(&program)
+        .args(&args)
+        .env("PATH", search)
+        .current_dir(path)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::piped())
+        .spawn();
+    let Ok(mut run) = run else {
+        return fail(&format!("{name} could not be started."));
+    };
+    let mut said = run.stderr.take().unwrap();
+    let words = std::thread::spawn(move || {
+        let mut t = Vec::new();
+        let _ = said.read_to_end(&mut t);
+        String::from_utf8_lossy(&t).into_owned()
+    });
+    let start = std::time::Instant::now();
+    let mut late = false;
+    while run.try_wait().is_ok_and(|r| r.is_none()) {
+        if start.elapsed().as_secs() > 300 {
+            late = true;
+            let _ = run.kill();
+        }
+        std::thread::sleep(std::time::Duration::from_millis(100));
+    }
+    let words = if late {
+        String::new()
+    } else {
+        words.join().unwrap_or_default()
+    };
+    // npm also reports failure when only some problems could be repaired, so
+    // the list itself tells what happened.
+    let Some(after) = bad(&packages(path)) else {
+        return fail("Repaired, but osv.dev could not be asked again.");
+    };
+    let rows: Vec<Value> = after
+        .iter()
+        .map(|(p, ids)| json!({"name": p.name, "version": p.version, "from": p.from, "ids": ids}))
+        .collect();
+    let line = words.lines().rev().find(|l| l.contains("rror"));
+    json!({"hits": rows, "before": before.len(), "backup": backup, "late": late,
+           "said": line.map(|l| l.chars().take(200).collect::<String>())})
+}
+
+/// Opens Terminal in a project.
+pub fn terminal(path: &Path) {
+    if REPOS.lock().unwrap().iter().any(|r| r == path) {
+        let mut open = Command::new("/usr/bin/open");
+        let _ = open.args(["-a", "Terminal"]).arg(path).status();
+    }
+}
+
 /// Development only: asks osv.dev about one old public package.
 #[cfg(debug_assertions)]
 pub fn try_osv() {
@@ -490,15 +748,18 @@ pub fn try_osv() {
         name: name.into(),
         version: version.into(),
     };
-    println!(
-        "{:?}",
-        ask_osv(&[p("lodash", "4.17.20"), p("is-odd", "3.0.1")])
-    );
+    let found = ask_osv(&[p("lodash", "4.17.20"), p("minimist", "1.2.0")]).unwrap();
+    let hits: Vec<Value> = found
+        .iter()
+        .map(|(p, ids)| json!({"name": p.name, "version": p.version, "from": "npm", "ids": ids}))
+        .collect();
+    println!("{:#}", problems(&json!(hits)));
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::testdir::TestDir;
 
     #[test]
     fn reads_open_ports() {
@@ -526,6 +787,68 @@ mod tests {
         let lock = format!("[[package]]\nname = \"mine\"\nversion = \"0.1.0\"\n\n[[package]]\nname = \"libc\"\nversion = \"0.2.1\"\nsource = \"{index}\"\n");
         let cargo = from_toml(&lock, "crates.io", "github.com/rust-lang/crates.io-index");
         assert_eq!((cargo.len(), cargo[0].name.as_str()), (1, "libc"));
+    }
+
+    #[test]
+    fn repairs_only_the_packages_with_problems() {
+        let t = TestDir::new("cure");
+        let p = |from, name: &str| Package {
+            from,
+            name: name.into(),
+            version: "1.0.0".into(),
+        };
+        let hits = [p("npm", "a"), p("crates.io", "b"), p("PyPI", "c")];
+        let words = |from| {
+            let (program, args) = cure(from, &t.path(""), &hits).unwrap();
+            format!("{program} {}", args.join(" "))
+        };
+        assert_eq!(words("npm"), "npm audit fix --no-fund --package-lock-only");
+        assert_eq!(words("crates.io"), "cargo update b@1.0.0");
+        assert_eq!(words("PyPI"), "uv lock --upgrade-package c");
+        t.file("node_modules/a/x", 1);
+        assert_eq!(words("npm"), "npm audit fix --no-fund");
+        assert!(cure("other", &t.path(""), &hits).is_none());
+        // Not one of the found projects: refused.
+        assert!(repair(&t.path(""), "npm")["error"].is_string());
+    }
+
+    /// Repairs a real little project made for this test. Needs npm and the network.
+    #[test]
+    #[ignore = "asks osv.dev and npm"]
+    fn repairs_a_real_project() {
+        let t = TestDir::new("real-repair");
+        std::fs::write(
+            t.path("package.json"),
+            r#"{"name":"t","version":"1.0.0","dependencies":{"minimist":"^1.2.0"}}"#,
+        )
+        .unwrap();
+        std::fs::write(t.path("package-lock.json"), r#"{"name":"t","version":"1.0.0","lockfileVersion":3,"packages":{"":{"name":"t","version":"1.0.0","dependencies":{"minimist":"^1.2.0"}},"node_modules/minimist":{"version":"1.2.0","resolved":"https://registry.npmjs.org/minimist/-/minimist-1.2.0.tgz"}}}"#).unwrap();
+        let repo = t.path("").join(".").components().as_path().to_path_buf();
+        REPOS.lock().unwrap().push(repo.clone());
+        let r = repair(&repo, "npm");
+        println!("{r:#}");
+        assert_eq!(
+            (r["before"].as_u64(), r["hits"].as_array().unwrap().len()),
+            (Some(1), 0)
+        );
+        let backup = PathBuf::from(r["backup"].as_str().unwrap());
+        let kept = std::fs::read_to_string(backup.join("package-lock.json")).unwrap();
+        assert!(kept.contains("minimist-1.2.0"));
+        std::fs::remove_dir_all(backup).unwrap();
+    }
+
+    #[test]
+    fn finds_the_repaired_version() {
+        let entry = json!({"affected": [
+            {"package": {"name": "other"}, "ranges": [{"type": "SEMVER", "events": [{"fixed": "1.0.1"}]}]},
+            {"package": {"name": "tool"}, "ranges": [
+                {"type": "GIT", "events": [{"fixed": "9f2c"}]},
+                {"type": "SEMVER", "events": [{"introduced": "0"}, {"fixed": "1.4.0"}]},
+                {"type": "SEMVER", "events": [{"introduced": "2.0.0"}, {"fixed": "2.10.1"}]},
+                {"type": "SEMVER", "events": [{"introduced": "3.0.0"}, {"fixed": "3.0.2"}]}]}]});
+        assert_eq!(repaired(&entry, "tool", "2.9.0").as_deref(), Some("2.10.1"));
+        assert_eq!(repaired(&entry, "tool", "1.0.0").as_deref(), Some("1.4.0"));
+        assert_eq!(repaired(&entry, "tool", "4.0.0"), None);
     }
 
     #[test]

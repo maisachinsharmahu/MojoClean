@@ -30,6 +30,7 @@ The page is one file without a framework or a build step. A strict content polic
 | `map.rs`, `changes.rs` | Space Map: remembers every folder, then reads only what FSEvents says has changed |
 | `clean.rs`, `picked.rs`, `guard.rs` | Removing, moving to the Trash, putting back, and refusing |
 | `procs.rs`, `sense.rs` | Memory, processor, heat, network, disks, speed test |
+| `inside.rs` | The tree inside an archive or a folder, read without unpacking |
 | `now.rs` | The file being read right now, for the live line |
 | `settings.rs`, `mac.rs` | Choices that are remembered; app icons and quitting apps |
 | `demo.rs` | The invented Mac for pictures, in development builds only |

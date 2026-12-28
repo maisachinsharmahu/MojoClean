@@ -10,6 +10,7 @@ mod clutter;
 mod demo;
 mod dev;
 mod guard;
+mod inside;
 mod junk;
 mod mac;
 mod map;

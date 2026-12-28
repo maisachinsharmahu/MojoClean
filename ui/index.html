@@ -60,7 +60,7 @@ main{position:relative;overflow:hidden;display:flex;flex-direction:column}
 .ring{width:24px;height:24px;flex:none;border-radius:50%;border:3px solid var(--track)}.now .ring{border-top-color:var(--pink);animation:spin .9s linear infinite}
 .done .ring{border:0;animation:pop .35s cubic-bezier(.3,1.8,.5,1);background:#1fbf86 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.4 8.4l2.4 2.4 4.8-5.3' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
 @keyframes spin{to{transform:rotate(1turn)}}@keyframes pop{from{transform:scale(.3)}}
-dialog{margin:auto;border:1px solid var(--rim);border-radius:26px;background:var(--sheet);color:var(--text);padding:28px;width:480px;box-shadow:0 18px 50px #3a1c0633;text-align:center}dialog::backdrop{background:#14181666}
+dialog{margin:auto;border:1px solid var(--rim);border-radius:26px;background:var(--sheet);color:var(--text);padding:28px;width:480px;box-shadow:0 18px 50px #3a1c0633;text-align:center;overflow:hidden auto;scrollbar-width:none}dialog::-webkit-scrollbar{display:none}.sky{position:absolute;inset:0;overflow:hidden;pointer-events:none}dialog::backdrop{background:#14181666}
 dialog>img{height:168px;margin:0 auto 16px;display:block;border-radius:50%;background:linear-gradient(155deg,#ffd04f,#ff8a1f 48%,#ea3f0b)}dialog .foot{justify-content:center;gap:14px;padding-top:22px}
 dialog .live{padding:0;margin-top:14px;text-align:left}dialog .lrow{padding:6px 4px;font-size:14px}dialog .lrow b{font-size:15px}
 .foot{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-top:14px}.big{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-1.2px}
@@ -83,14 +83,14 @@ body:not([data-view=smart]) .view:not(.poster){padding:20px 28px 22px 26px}
 .back{justify-self:start;display:flex;align-items:center;gap:6px;padding:8px 14px 8px 8px;margin-left:-8px;border-radius:11px;font-weight:600}.back .ic{width:18px;height:18px;transform:scaleX(-1)}.back:hover{background:var(--sel)}
 .aside{display:flex;flex-direction:column;gap:12px;min-height:0}.aside .kinds{flex:1;min-height:0}.drives{display:grid;gap:8px}
 .drive{min-width:0;display:block;text-align:left;padding:9px 13px 11px;border-radius:14px;background:var(--card);border:2px solid transparent;transition:border-color .2s,background-color .2s;font-size:14px;white-space:nowrap}.drive:hover{background:var(--solid)}.drive.on{border-color:var(--accent);background:var(--solid)}.drive b{font-weight:650}
-.drive .t{display:flex;justify-content:space-between;gap:12px}.drive .fill{--h:17px;margin-top:8px}.drive em{display:block;margin-top:6px;font-size:13px;font-style:normal;font-weight:650;color:var(--mint)}
+.drive .t{display:flex;justify-content:space-between;gap:12px}.drive .fill{--h:17px;margin-top:8px}.drive em.none{color:var(--dim);font-weight:500}.drive em{display:block;margin-top:6px;font-size:13px;font-style:normal;font-weight:650;color:var(--mint)}
 .panel{display:flex;flex-direction:column;min-height:0;background:var(--card);border:1px solid var(--rim);border-radius:20px;overflow:hidden}.panel .head{padding:14px 20px 12px;border-bottom:1px solid var(--rim)}.panel h2{font-size:22px}.panel .list{flex:1}
 .pickall{display:flex;align-items:center;gap:10px;padding:9px 14px 9px 21px;border-bottom:1px solid var(--rim)}.pickall b{margin-left:4px}.pickall .plain{padding:7px 8px;font-size:14px;white-space:nowrap}.pickall [type=search]{width:170px;flex:none}
 .pickall>b{white-space:nowrap;flex:1 0 auto}.pickage{--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23766a60' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");appearance:none;font:inherit;font-size:14px;font-weight:550;padding:7px 28px 7px 13px;color:var(--text);flex:0 1 auto;min-width:70px;text-overflow:ellipsis;background-image:var(--chev);background-repeat:no-repeat;background-position:right 12px center;background-size:9px}.pickage[hidden]{display:none}.pickage.on{background-color:var(--accent);color:#fff;filter:none;--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E")}
 .lg{width:38px;height:38px;flex:none;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 13%,#fff);color:var(--c);font-weight:700;font-size:16px}.lg svg{width:21px;height:21px;fill:currentColor}.lg .ic{fill:none}.lg img{width:38px;height:38px}.lg.app{background:none}
 .tag{flex:none;padding:4px 11px;border-radius:99px;font-size:12.5px;font-weight:600;background:#ffb84d40;color:var(--tag)}.tag.busy{background:#2b8fe633;color:var(--busy)}
 .unit>.item{contain-intrinsic-size:0 60px}.more{width:30px;height:30px;display:grid;place-items:center;border-radius:9px;flex:none;color:var(--dim)}.more:hover{background:var(--sel)}.more .ic{width:16px;height:16px;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}.open>.item .more .ic{transform:rotate(90deg)}.more.none{visibility:hidden}
-.parts{margin:0 0 8px 32px;padding-left:14px;border-left:2px solid var(--rim)}.parts .item{padding:7px 13px 7px 10px}.parts .name{font-size:14.5px}.unit.open{animation:none}
+.parts{margin:0 0 8px 32px;padding-left:14px;border-left:2px solid var(--rim)}.parts .item{padding:7px 13px 7px 10px}.parts .name{font-size:14.5px}.unit.open{animation:none}.item.dim{color:var(--dim);font-size:14px;min-height:36px}.item.dim .ring{width:15px;height:15px}button.item{text-align:left}span.more:hover{background:none}
 /* Found on each disk while scanning */
 .share{display:grid;gap:12px;width:min(380px,92%);margin:0 auto 22px;text-align:left}.share .t{display:flex;justify-content:space-between;gap:12px}.share b{font-weight:650}.share small{display:inline;white-space:nowrap;color:var(--dim);font-size:13.5px}.key{display:flex;justify-content:center;gap:18px;font-size:13px;color:var(--dim)}.key span::before{content:'';display:inline-block;width:9px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:linear-gradient(var(--c) 78%,color-mix(in srgb,var(--c) 80%,#5a2a00) 78%)}.share .fill{--h:24px;margin-top:7px}
 
@@ -166,7 +166,7 @@ body[data-view=protect]{--page:linear-gradient(155deg,#fbfaf8,#e9e5de 55%,#d2cbc
 .tilex{--b:color-mix(in srgb,var(--c) 78%,#2a0f02);position:relative;overflow:hidden;flex:1 1 0;min-width:0;display:flex;flex-direction:column;text-align:left;padding:18px 20px;border-radius:26px;color:#fff;background:var(--b);box-shadow:var(--rimlight);transition:flex-grow .7s cubic-bezier(.3,1.25,.4,1),background-color .8s,transform .3s cubic-bezier(.3,1.7,.5,1)}.tilex:hover{transform:translateY(-3px)}
 .tilex .nm{font-weight:600;font-size:15.5px;display:flex;align-items:flex-start;gap:2px 26px}.now .nm{flex-wrap:wrap;max-width:58%}.beat{white-space:nowrap}.beat b{display:block;font-size:15.5px;font-weight:650}.reads{margin-top:auto;max-width:56%;min-height:42px;margin-bottom:10px}.reads .cut{display:block}.reads b{font-size:16px;font-weight:600}.reads+.word{margin-top:0!important}.tilex .word{margin-top:auto;max-width:100%;font-size:clamp(25px,2.5vw,36px);font-weight:700;letter-spacing:-1px;line-height:1.15}.tilex .end{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:36px}.tilex small{font-size:14px;color:#ffffffe0}.tilex .soft{padding:7px 15px;font-size:13.5px;font-weight:600;flex:none;border-radius:12px;color:#fff;background:#ffffff2e}.tilex .soft:hover{background:#ffffff45}
 .toy{position:absolute;right:2px;top:-4px;height:min(74%,190px);aspect-ratio:1;background-size:1400% 100%;background-position:46.15% 0;transition:height .7s cubic-bezier(.3,1.25,.4,1),filter .6s}
-.now .toy{height:auto;width:min(42%,230px);animation:turn 1.5s steps(13) infinite alternate}@keyframes turn{from{background-position:0 0}to{background-position:100% 0}}
+.unfold{cursor:pointer}.tag .ring{width:12px;height:12px;display:inline-block;margin-right:7px;vertical-align:-1px}.tag.good{color:var(--mint);background:color-mix(in srgb,var(--mint) 16%,transparent)}.go.act{padding:9px 20px;font-size:14.5px}.bug{align-items:flex-start}.bug p{margin:3px 0 0;font-size:13.5px;line-height:1.4;color:var(--dim)}.bug .name small{display:inline;color:var(--dim)}.grade{flex:none;width:78px;text-align:center;padding:3px 0;border-radius:99px;font-size:12.5px;font-weight:650;color:#fff;background:var(--c)}.fixed{flex:none;white-space:nowrap}.fixed b{color:var(--mint)}.toy.big{position:static;display:block;height:150px;margin:0 auto 4px}.now .toy{height:auto;width:min(42%,230px);animation:turn 1.5s steps(13) infinite alternate}@keyframes turn{from{background-position:0 0}to{background-position:100% 0}}
 .tilex.wait{pointer-events:none;background:color-mix(in srgb,var(--c) 7%,var(--sheet));color:var(--text)}.tilex.wait small{color:var(--dim)}.tilex.wait>:not(.toy){opacity:.55}.tilex.wait .toy{opacity:.38;filter:saturate(.35)}
 .tilex.now{pointer-events:none;flex-grow:1.75;background:color-mix(in srgb,var(--c) 42%,var(--sheet));color:var(--text)}.tilex.now small{color:var(--quiet)}
 .line{position:absolute;left:48px;right:48px;bottom:16px;height:40px;display:flex;justify-content:space-between;gap:240px;pointer-events:none}.line>div{flex:1 1 0;min-width:0}.line b{display:block;font-size:14.5px;font-weight:600}.line small{font-size:12.5px;color:var(--dim)}.line .cut{display:block}.line>:last-child{text-align:right}.view:has(>.line){position:relative}
@@ -230,8 +230,8 @@ function fly(from,to,count=5){
 }
 /** A mango splash for a job done. */
 function splash(at){
-  if(calm.matches)return;const layer=at.closest('dialog')||document.body,x=at.offsetLeft+at.offsetWidth/2,y=at.offsetTop+at.offsetHeight/2;
-  for(let i=0;i<26;i++){const t=i/26*Math.PI*2+Math.random()*.3,r=110+Math.random()*170,s=7+Math.random()*17,e=h('i',{class:'fly',style:`position:absolute;width:${s}px;height:${s}px;left:${x-s/2}px;top:${y-s/2}px`});layer.append(e);
+  if(calm.matches)return;const layer=at.closest('dialog')||document.body,x=at.offsetLeft+at.offsetWidth/2,y=at.offsetTop+at.offsetHeight/2,sky=h('div',{class:'sky'});layer.append(sky);setTimeout(()=>sky.remove(),1700);
+  for(let i=0;i<26;i++){const t=i/26*Math.PI*2+Math.random()*.3,r=110+Math.random()*170,s=7+Math.random()*17,e=h('i',{class:'fly',style:`position:absolute;width:${s}px;height:${s}px;left:${x-s/2}px;top:${y-s/2}px`});sky.append(e);
     e.animate([{transform:'scale(0)'},{transform:`translate(${Math.cos(t)*r}px,${Math.sin(t)*r*.8}px) scale(1)`,offset:.4,easing:'cubic-bezier(.5,0,.9,.6)'},{transform:`translate(${Math.cos(t)*r*1.15}px,${Math.sin(t)*r*.8+240}px) scale(.3)`,opacity:0}],{duration:1000+Math.random()*500,easing:'cubic-bezier(.1,.9,.3,1)'}).onfinish=()=>e.remove()}
 }
 /** Counts a size up to its value. */
@@ -258,6 +258,7 @@ const ICONS={
   installers:'M12 4v10.500M7.800 10.700 12 14.800l4.200-4.100M4.500 16.500v1.800a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-1.800',
   logs:'M7 3.800h7l4.500 4.500V18.500a1.800 1.800 0 0 1-1.800 1.800H7a1.800 1.800 0 0 1-1.800-1.800V5.600A1.800 1.800 0 0 1 7 3.800M13.800 4v4.600h4.500M8.800 12.500h6.400M8.800 16h4.400',
   folder:'M3.500 7.200A1.700 1.700 0 0 1 5.200 5.500h4l2.300 2.500h7.300a1.700 1.700 0 0 1 1.700 1.700v7.600a1.700 1.700 0 0 1-1.700 1.700H5.200a1.700 1.700 0 0 1-1.700-1.700z',
+  sweep:'M19.500 4.500 13 11M10.500 9.500l4 4M9.800 10.200c-2.600.300-4.600 1.900-6.300 5.800l4.500 4.500c3.900-1.700 5.500-3.700 5.800-6.300M6.300 18.800l1.900-2.400',
   home:'M4 11 12 4.200 20 11M6 9.500V18.200a1.600 1.600 0 0 0 1.600 1.600h8.800A1.600 1.600 0 0 0 18 18.200V9.500M10 19.500V14.500h4v5',
   shield:'M12 3.600 18.800 6v5.600c0 4.200-2.800 7.200-6.800 8.800-4-1.600-6.800-4.600-6.800-8.800V6zM9 11.900l2.200 2.200 4-4.300',
   clock:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16M12 7.800V12l2.800 1.800',next:'M9.500 6 15.500 12l-6 6',play:'M7.500 5.200 18.500 12l-11 6.800z',
@@ -277,7 +278,7 @@ function logo(app,tool,sign,name){
   const l=LOGO[SAME[tool]||tool];if(!l)return h('span',{class:'lg',style:'--c:#a0583a'},sign?ic(sign):name[0].toUpperCase());
   const e=h('span',{class:'lg',style:'--c:'+l[0]}),s=document.createElementNS('http://www.w3.org/2000/svg','svg'),p=document.createElementNS(s.namespaceURI,'path');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');p.setAttribute('d',l[1]);s.append(p);e.append(s);return e;
 }
-const VIEWS=[['smart','Smart Scan','home'],['cleanup','Cleanup','cleanup'],['protect','Protection','shield'],['performance','Speed','speed'],['apps','Applications','apps'],['clutter','Clutter','clutter'],['dev','Developer','code'],['space','Space Map','space']];
+const VIEWS=[['smart','Smart Scan','home'],['cleanup','Cleanup','sweep'],['protect','Protection','shield'],['performance','Speed','speed'],['apps','Applications','apps'],['clutter','Clutter','clutter'],['dev','Developer','code'],['space','Space Map','space']];
 
 let view=/*VIEW*/'smart',scan=null,scanning=false,picked=new Set(),wide=new Set(),group=null,health=null,filter={lang:'',min:0,kind:'',drive:null,age:0,find:'',sort:'size'},place=null,waiting=new Map(),next=1;
 const ask=(cmd,data)=>new Promise(done=>{const id=next++;waiting.set(id,done);webkit.messageHandlers.mojo.postMessage(JSON.stringify({...data,id,cmd}))});
@@ -381,37 +382,49 @@ const line=()=>h('div',{class:'line'},h('div',null,h('b',{class:'cut file'},' ')
 
 /* Smart Scan looks at every area; the scan of the Cleanup page only at junk. */
 let areas=null,halt=false;
-const AREA={cleanup:['Cleanup','cleanup','#18a06a'],protect:['Protection','shield','#7d766d'],performance:['Speed','speed','#e8502f'],apps:['Applications','apps','#c08a0a'],clutter:['Clutter','clutter','#d84a82']};
+const AREA={cleanup:['Cleanup','sweep','#18a06a'],trash:['Trash','cleanup','#3a7bd5'],protect:['Protection','shield','#7d766d'],performance:['Speed','speed','#e8502f'],apps:['Applications','apps','#c08a0a'],clutter:['Clutter','clutter','#d84a82']};
 /** What a finished area has to say, as a big word and a small line. */
 function verdict(id){
   const d=found[id];
-  if(id==='cleanup'){const s=read('daily').scan,n=s?.groups.flatMap(g=>g.items).filter(i=>i.safe).reduce((t,i)=>t+i.bytes,0);return s?n?[size(n),'can go today']:['Clean','nothing in the way']:null}
+  if(id==='cleanup'){const s=read('daily').scan;if(!s)return null;const l=s.groups.filter(g=>g.id!=='trash').flatMap(g=>g.items),n=sumOf(l.filter(i=>i.safe)),more=sumOf(l)-n,also=more>1e8;return n?[size(n),also?`and ${size(more)} to check`:'can go today']:also?[size(more),'to look at']:['Clean','nothing in the way']}
+  if(id==='trash'){const s=read('daily').scan,n=sumOf(binned());return!s?null:n?[size(n),'waiting to be emptied']:s.trashLocked?['Locked','macOS needs your OK']:['Empty','nothing thrown away']}
   if(id==='performance'){if(!health)return null;const c=condition(),s=health.swapUsed;return s>health.memoryTotal*.4?[size(s),'of memory moved to disk']:[c[0]==='Excellent'?'Fine':c[0],health.memoryFree<30?'memory is getting full':'memory and processor'] }
   if(!d)return null;
   if(id==='protect'){const off=d.guards.filter(g=>!g.on).length,b=d.starters.filter(s=>s.state==='broken'||s.state==='unknown').length;return off+b?[String(off+b),off+b===1?'thing to look at':'things to look at']:['Good','all guards are on']}
   if(id==='apps'){const idle=d.apps.filter(a=>a.days>=180),b=sumOf(d.lost)+idle.reduce((t,a)=>t+a.bytes,0);return b>1e6?[size(b),'unused or left behind']:['Tidy',many(d.apps.length,'app')]}
   if(id==='clutter'){const b=sumOf(d.copies);return b?[size(b),d.quick?'in new copies':'in copies']:d.large.length?[String(d.large.length),'large files']:['Tidy','no copies']}
 }
+const binned=()=>read('daily').scan?.groups.find(g=>g.id==='trash')?.items||[];
+/** macOS keeps the Trash and app data closed until the person says yes. */
+function allow(){
+  const d=$('#dlg'),line=(n,t)=>h('div',{class:'item'},h('span',{class:'orb small',style:'--c:#3a7bd5'},n),h('span',{class:'grow'},t));
+  set(d,h('span',{class:'toy big',style:`background-image:url(${ART['t-trash']})`}),h('h2',null,'macOS keeps your Trash locked'),h('p',{class:'sub'},'It asks for your OK before any app may look inside. Nothing leaves your Mac.'),
+    h('div',{class:'picks list'},line('1','Open the settings below and switch on MojoClean.'),line('2','Already on? Take it out with the minus button and add it again.'),line('3','Open MojoClean again and scan.')),
+    h('div',{class:'foot'},h('button',{class:'soft',onclick:()=>d.close()},'Not now'),h('button',{class:'go',autofocus:true,onclick:()=>{ask('access');d.close()}},'Open settings')));d.showModal();
+}
+/** What the Trash card does: ask for the OK, or show what is in there. */
+function toTrash(){if(!binned().length&&read('daily').scan?.trashLocked)return allow();go('cleanup');if(!scan)return;group=scan.groups.some(g=>g.id==='trash')?'trash':null;for(const i of binned())wide.add('id:'+i.id);draw()}
 /** The 3D picture of a page. It turns while `now` is on it or on its card. */
 const toy=id=>h('span',{class:'toy',style:`background-image:url(${ART['t-'+id]})`});
 /** One area as a big card. It fills in while the scan runs. */
-function tile(id,state,e=h('button',{onclick:()=>go(id)})){
+function tile(id,state,e=h('button',{onclick:()=>visit(id)})){
   const[name,,c]=AREA[id],w=state==='done'?verdict(id):null,busy=state==='now';e.className='tilex '+state;e.style.setProperty('--c',c);
   return set(e,toy(id),h('span',{class:'nm'},name,busy&&h('span',{class:'num beat'},h('b',{class:'pace'}),h('small'))),busy&&h('span',{class:'reads'},h('b',{class:'file cut'}),h('small',{class:'cut'})),h('b',{class:'num cut word',id:busy&&'at-'+id},busy?'Looking…':w?w[0]:state==='wait'?'Next':'Not checked'),
-    h('span',{class:'end'},h('small',{class:'cut num'},busy?DOES[id]:w?w[1]:state==='wait'?DOES[id]:'Open to look'),state==='done'&&h('span',{class:'soft'},w?'Review':'Open')));
+    h('span',{class:'end'},h('small',{class:'cut num'},busy?DOES[id]:w?w[1]:state==='wait'?DOES[id]:'Open to look'),state==='done'&&(id==='trash'&&w?w[0]==='Empty'?null:w[0]==='Locked'?h('span',{class:'soft'},'Allow'):h('span',{class:'soft',onclick:e=>{e.stopPropagation();confirmClean(binned())}},'Empty'):h('span',{class:'soft'},w?'Review':'Open'))));
 }
-const DOES={cleanup:'Junk on every disk',protect:'Guards and unknown programs',performance:'Memory and processor',apps:'Unused apps and leftovers',clutter:'Copies in Downloads and Desktop'};
+const visit=id=>id==='trash'?toTrash():go(id);
+const DOES={cleanup:'Junk on every disk',trash:'What you threw away',protect:'Guards and unknown programs',performance:'Memory and processor',apps:'Unused apps and leftovers',clutter:'Copies in Downloads and Desktop'};
 const areaRow=(id,state)=>tile(id,state,areas.rows[id].e);
 async function startScan(what){
   if(scanning)return;scanning=true;halt=false;mode=what;live=null;const to=what==='dev'?'dev':'daily';keep(to,null);
-  if(what!=='dev')areas=what==='smart'?{rows:Object.fromEntries(Object.keys(AREA).map(k=>[k,{e:h('button',{onclick:()=>go(k)})}]))}:null;
+  if(what!=='dev')areas=what==='smart'?{rows:Object.fromEntries(Object.keys(AREA).map(k=>[k,{e:h('button',{onclick:()=>visit(k)})}]))}:null;
   if(what==='smart')for(const k in AREA)areaRow(k,'wait');draw();
   // Every card is seen working, also when it needs only a moment.
   const step=async(id,run)=>{if(halt)return;areaRow(id,'now');await Promise.all([run(),new Promise(f=>setTimeout(f,900))]);areaRow(id,'done')},get=id=>async()=>{const r=await ask(FIND[id].cmd,{quick:true});if(r){found[id]=r;delete tab[id]}};
   let r;const junk=async()=>{r=await ask('scan',{developer:what==='dev'});if(r)keep(to,r)};
   await watching(async()=>{
     if(what!=='smart')return junk();
-    await Promise.all([step('cleanup',junk),step('protect',get('protect')).then(()=>step('performance',refresh)).then(()=>step('apps',get('apps')))]);
+    await Promise.all([step('cleanup',junk).then(()=>step('trash',async()=>{})),step('protect',get('protect')).then(()=>step('performance',refresh)).then(()=>step('apps',get('apps')))]);
     await step('clutter',get('clutter'));
   });
   scanning=false;live=null;nap();if(!r){areas=null;return draw()}
@@ -446,7 +459,7 @@ function smart(){
   }
   const safe=pickedBytes();
   return fill(v,[head(['Start over',()=>{scan=areas=null;picked.clear();draw()}],'Smart Scan',h('button',{class:'soft',onclick:()=>startScan('smart')},'Scan again')),
-    h('div',{class:'say2'},h('h2',{class:'num'},safe?[count(h('em'),safe),' can go today.']:'Your Mac is clean.'),h('p',{class:'sub'},scan.stopped?'You stopped early, so this is not everything.':all().some(i=>picked.has(i.id)&&!i.safe)?'This includes things you picked yourself.':'Nothing here slows you down tomorrow.')),
+    h('div',{class:'say2'},h('h2',{class:'num'},safe?[count(h('em'),safe),' can go today.']:'Your Mac is clean.'),h('p',{class:'sub'},scan.stopped?'You stopped early, so this is not everything.':all().some(i=>picked.has(i.id)&&!i.safe)?'This includes things you picked yourself.':'Nothing here slows you down tomorrow.',' ',h('button',{class:'plain',onclick:()=>go('builds')},'Build leftovers are counted apart'))),
     pop(six(Object.keys(AREA).map(id=>tile(id,'done')))),safe?poke('Clean',()=>confirmClean()):null]);
 }
 const six=e=>h('div',{class:'six'},h('div',null,e.slice(0,3)),h('div',null,e.slice(3)));
@@ -476,7 +489,7 @@ function cleanup(){
     every=h('input',{type:'checkbox','aria-label':'Pick all shown'}),allText=h('b',{class:'grow num'}),order=sorter(filter.sort,Object.entries(ORDERS).map(([k,[n]])=>[k,n]),v=>{filter.sort=v;show()}),right=h('div',{class:'list'}),sum=h('div',{class:'big num'}),hidden=h('small'),
     clean=h('button',{class:'go',style:'padding:14px 38px;font-size:16.5px',onclick:()=>confirmClean(all().filter(i=>picked.has(i.id)&&fits(i)))},'Clean'),none=h('button',{class:'soft',onclick:()=>{for(const i of all())if(fits(i))picked.delete(i.id);update()}},'Pick nothing');
   const find=h('input',{type:'search',placeholder:'Find by name','aria-label':'Find by name',oninput:()=>{filter.find=find.value.trim().toLowerCase();show()}});find.value=filter.find;
-  let marks=[],shown=[],boxes=[];
+  let marks=[],shown=[],boxes=[],cards=[];
   /** Things to look at first are left out, unless they are all there is. */
   const bulk=list=>{const easy=list.filter(i=>!i.care);return easy.length?easy:list};
   const tick=(box,list)=>{const n=list.filter(i=>picked.has(i.id)).length,full=bulk(list).every(i=>picked.has(i.id));box.checked=n>0&&full;box.indeterminate=n>0&&!full};
@@ -485,36 +498,40 @@ function cleanup(){
   every.onchange=()=>{const list=easy(),on=!list.every(i=>picked.has(i.id));for(const i of on?list:shown)on?picked.add(i.id):picked.delete(i.id);update()};
   const update=()=>{
     const chosen=all().filter(i=>picked.has(i.id)),mine=chosen.filter(fits),out=sumOf(chosen)-sumOf(mine);
-    sum.textContent=mine.length?size(sumOf(mine)):'Nothing';hidden.textContent=out?`picked here. ${size(out)} outside this filter stays`:'picked to clean';clean.disabled=none.disabled=!mine.length;
+    sum.textContent=mine.length?size(sumOf(mine)):'Nothing';const split=(health?.drives||[]).map(d=>[d.name,sumOf(mine.filter(i=>i.drive===d.id))]).filter(x=>x[1]);hidden.textContent='picked to clean'+(split.length>1?': '+split.map(([n,b])=>`${size(b)} on ${n}`).join(', '):split.length?' on '+split[0][0]:'')+(out?`. ${size(out)} outside this filter stays`:'');clean.disabled=none.disabled=!mine.length;
     const list=easy(),n=shown.filter(i=>picked.has(i.id)).length;every.disabled=!list.length;every.checked=n>0&&list.every(i=>picked.has(i.id));every.indeterminate=n>0&&!every.checked;
     for(const[box,list]of boxes)tick(box,list);
     for(const[list,s]of marks)s.classList.toggle('some',list.some(i=>picked.has(i.id)));
-    set(drives,(health?.drives||[]).map(d=>{
-      const junk=all().filter(i=>i.drive===d.id),go=junk.filter(i=>picked.has(i.id)&&fits(i)),J=sumOf(junk),P=sumOf(go),back=sumOf(go.filter(i=>!i.trash)),on=filter.drive===d.id;
-      return h('button',{class:'drive'+(on?' on':''),'aria-pressed':String(on),title:`${size(d.free)} free of ${size(d.total)}. ${size(J)} found here, ${size(P)} picked. Click to show ${on?'every disk':'only this disk'}.`,onclick:()=>{filter.drive=on?null:d.id;show()}},
-        h('div',{class:'t'},h('b',{class:'cut'},d.name),h('span',{class:'num'},size(d.free)+' free')),
-        meter([['#b3a498',(d.total-d.free-back)/d.total],[GREEN,back/d.total]],20),back>0&&h('em',{class:'num'},size(d.free+back)+' free after cleaning'));
-    }));
+    const now=(health?.drives||[]);if(cards.length!==now.length)set(drives,cards=now.map(()=>h('button')));
+    now.forEach((d,n)=>{
+      const e=cards[n],junk=all().filter(i=>i.drive===d.id),go=junk.filter(i=>picked.has(i.id)&&fits(i)),J=sumOf(junk),P=sumOf(go),back=sumOf(go.filter(i=>!i.trash)),on=filter.drive===d.id;
+      // The same card every time: only what changed moves.
+      if(!e.firstChild)e.append(h('div',{class:'t'},h('b',{class:'cut'},d.name),h('span',{class:'num'})),meter([['#b3a498',0],[GREEN,0]],20),h('em',{class:'num'}));
+      e.className='drive'+(on?' on':'');e.setAttribute('aria-pressed',String(on));e.title=`${size(d.free)} free of ${size(d.total)}. ${size(J)} found here, ${size(P)} picked. Click to show ${on?'every disk':'only this disk'}.`;e.onclick=()=>{filter.drive=on?null:d.id;show()};
+      e.querySelector('.t span').textContent=size(d.free)+' free';const k=share_of(back/d.total,20),used=Math.min(20-k,share_of((d.total-d.free-back)/d.total,20));
+      e.querySelectorAll('i').forEach((i,x)=>{const c=x?k:used;i.style.width=5*c+'%';i.style.setProperty('--k',c||1)});
+      const after=e.querySelector('em');after.textContent=P>0?`${size(P)} picked`+(back>0?`, ${size(d.free+back)} free after`:''):'Nothing picked here';after.classList.toggle('none',!P);
+    });
   };
   const tag=list=>list.some(i=>/running right now|In use|Quit the app/.test(i.note))?h('span',{class:'tag busy'},'In use'):list.every(i=>i.care)&&h('span',{class:'tag'},'Look first');
   const reveal=i=>i.path&&!i.path.startsWith('/System')&&h('button',{class:'soft show',onclick:e=>{e.preventDefault();ask('reveal',{path:i.path})}},'Show');
   const row=(u,g)=>{
-    const L=u.items,one=L.length===1&&L[0],box=h('input',{type:'checkbox','aria-label':'Pick '+u.name,onchange:()=>pick(L,!L.some(i=>picked.has(i.id))||box.checked)}),e=h('div',{class:'unit'}),key=u.key;boxes.push([box,L]);
+    const L=u.items,one=L.length===1&&L[0],tree=one&&one.path&&!/\.(dmg|log|txt|ips|crash)$/i.test(one.path),box=h('input',{type:'checkbox','aria-label':'Pick '+u.name,onchange:()=>pick(L,!L.some(i=>picked.has(i.id))||box.checked)}),e=h('div',{class:'unit'}),key=u.key;boxes.push([box,L]);
     const kinds=[...new Set(L.map(i=>i.name.split(' · ').pop()))],sub=u.top?(one?one.name:kinds.slice(0,3).join(', ')+(kinds.length>3?' and more':''))+' · '+near(u.top):one?one.note||where(one):`${L.length} caches`;
     const days=L.map(i=>i.days).filter(d=>d!=null),parts=h('div',{class:'parts'});
     const flip=()=>{const on=!wide.has(key);on?wide.add(key):wide.delete(key);open(on)};
-    const open=on=>{e.classList.toggle('open',on);if(!on)return parts.remove();
+    const open=on=>{e.classList.toggle('open',on);if(!on)return parts.remove();if(tree){e.append(parts);if(!parts.firstChild)level(parts,one.path,'');return}
       set(parts,L.map(i=>{const b=h('input',{type:'checkbox','aria-label':'Pick '+i.name,onchange:()=>{b.checked?picked.add(i.id):picked.delete(i.id);update()}});b.checked=picked.has(i.id);boxes.push([b,[i]]);
         return h('label',{class:'item',title:i.path},b,h('span',{class:'grow'},h('div',{class:'name'},i.name.split(' · ').pop()),h('small',{class:'cut'},[u.top&&i.path.slice(u.top.length+1).split('/').slice(0,-1).join(' / '),i.note].filter(Boolean).join(' · '))),tag([i]),reveal(i),h('b',{class:'num'},size(i.bytes)))}));e.append(parts)};
     e.append(h('label',{class:'item',title:one?[one.note,one.path].filter(Boolean).join('\n'):u.top||''},box,logo(L[0].app,L.reduce((a,b)=>b.bytes>a.bytes?b:a).logo,iconOf(g)),h('span',{class:'grow'},h('div',{class:'name'},u.name),h('small',{class:'cut'},sub)),
-      tag(L),reveal(one||{path:u.top}),h('small',{class:'age num'},ago(days.length?Math.min(...days):null)),h('b',{class:'num',style:'width:70px;text-align:right'},size(sumOf(L))),h('button',{class:'more'+(one&&!one.care?' none':''),'aria-label':'Show what is inside',onclick:e=>{e.preventDefault();flip()}},ic('next'))));
+      tag(L),reveal(one||{path:u.top}),h('small',{class:'age num'},ago(days.length?Math.min(...days):null)),h('b',{class:'num',style:'width:70px;text-align:right'},size(sumOf(L))),h('button',{class:'more'+(one&&!tree?' none':''),'aria-label':'Show what is inside',onclick:e=>{e.preventDefault();flip()}},ic('next'))));
     if(wide.has(key))open(true);return e;
   };
   const show=()=>{
     const g=scan.groups.find(g=>g.id===group);
     for(const m of menus)m.fresh(g?g.items:all());
     marks=[];boxes=[];
-    set(left,[{id:'all',title:'Everything',items:all()},...scan.groups].filter(x=>x.id==='all'||x===g||x.items.some(fits)).map(x=>{const mine=x.items.filter(fits),s=h('small',{class:'num'},size(sumOf(mine))),on=x.id===(g?.id||'all');marks.push([mine,s]);return h('button',{class:'g'+(on?' on':''),title:x.about||'',onclick:()=>{group=x.id;show()}},ic(x.id==='all'?'scan':iconOf(x.id)),h('span',{class:'grow cut'},x.title),s)}));
+    set(left,[{id:'all',title:'Everything',items:all()},...scan.groups].filter(x=>x.id==='all'||x===g||x.items.some(fits)).map(x=>{const mine=x.items.filter(fits),s=h('small',{class:'num'},size(sumOf(mine))),on=x.id===(g?.id||'all');marks.push([mine,s]);return h('button',{class:'g'+(on?' on':''),title:x.about||'',onclick:()=>{group=x.id;show()}},ic(x.id==='all'?'scan':iconOf(x.id)),h('span',{class:'grow cut'},x.title),s)}),!dev&&scan.trashLocked&&!binned().length&&h('button',{class:'g',onclick:allow},ic('cleanup'),h('span',{class:'grow cut'},'Trash'),h('small',null,'Locked')));
     shown=(g?g.items:all()).filter(fits);
     // One row for each project or app, however many folders it has.
     const units=new Map();
@@ -537,7 +554,8 @@ function cleanup(){
 
 function confirmClean(items=all().filter(i=>picked.has(i.id))){
   const toTrash=items.filter(i=>i.trash),risky=items.filter(i=>!i.safe&&!i.care),look=items.filter(i=>i.care),fresh=risky.filter(i=>i.days!=null&&i.days<14),split=(health?.drives||[]).map(d=>[d.name,sumOf(items.filter(i=>i.drive===d.id))]).filter(x=>x[1]),d=$('#dlg');
-  set(d,pic('mojo'),h('h2',null,`Clean ${items.length} item${items.length===1?'':'s'}, ${size(sumOf(items))}?`),
+  if(items.length&&items.every(i=>binned().includes(i)))set(d,h('span',{class:'toy big',style:`background-image:url(${ART['t-trash']})`}),h('h2',null,`Empty the Trash, ${size(sumOf(items))}?`),h('p',{class:'sub'},'Everything in it is deleted for good. This cannot be undone.'),h('div',{class:'foot'},h('button',{class:'soft',onclick:()=>d.close(),autofocus:true},'Cancel'),h('button',{class:'go',onclick:()=>doClean(items)},'Empty Trash')));
+  else set(d,pic('mojo'),h('h2',null,`Clean ${items.length} item${items.length===1?'':'s'}, ${size(sumOf(items))}?`),
     h('p',{class:'sub'},toTrash.length===items.length?'They go to the Trash, so you can still get them back.':'These are deleted for good. Apps make them again when needed.'+(toTrash.length?` ${toTrash.length} go to the Trash instead.`:'')),
     split.length>1&&h('p',{class:'sub'},split.map(([n,b])=>`${size(b)} on ${n}`).join(' and ')+'.'),
     fresh.length>0&&h('div',{class:'note'},`${fresh.length} of these changed in the last two weeks, so you may still be using them.`),
@@ -631,6 +649,23 @@ function again(gone){
   if(view==='space')return open(place.path);if(!FIND[view])return;if(!gone.length)return find(view);
   const left=l=>l.filter(i=>!gone.includes(i.path)),d=found[view];for(const k in d)if(Array.isArray(d[k]))d[k]=left(d[k]).map(i=>i.with?{...i,with:left(i.with)}:i);draw();
 }
+/* ---- What is inside: a tree for archives and folders, read without unpacking ---- */
+const PACKED=/\.(zip|jar|apk|aab|ipa|epub|cbz|cbr|rar|7z|tar|t[gbx]z2?|tar\.(gz|bz2|xz)|iso)$/i;
+const opens=i=>i.path&&(i.folder?!isApp(i):PACKED.test(i.name||i.path));
+/** One level of the tree. Folders in it open the next one. */
+async function level(box,path,within){
+  set(box,h('div',{class:'item dim'},h('i',{class:'ring'}),'Looking inside…'));const r=await ask('inside',{path,within});if(!box.isConnected)return;
+  if(!r||r.error)return set(box,h('div',{class:'item dim'},r?.error||'This could not be opened.'));
+  const base=path+(within||''),row=i=>{
+    const e=h('div',{class:'unit'}),sub=h('div',{class:'parts'}),on=()=>{if(e.classList.toggle('open')){e.append(sub);if(!sub.firstChild)level(sub,path,within+i.name+'/')}else sub.remove()};
+    e.append(h(i.folder?'button':'div',{class:'item',title:base+i.name,...(i.folder&&{onclick:on})},face(i,COLOR(i)),h('span',{class:'grow'},h('div',{class:'name'},i.name),i.folder&&h('small',null,many(i.files,'file'))),h('b',{class:'num'},i.bytes?size(i.bytes):'0 KB'),h('span',{class:'more'+(i.folder?'':' none')},ic('next'))));return e};
+  set(box,!within&&h('div',{class:'item dim num'},`${many(r.files,'file')}, ${size(r.bytes)}`+(PACKED.test(path)?' when unpacked':'')+(r.secret?'. Locked with a password':'')),r.items.map(row),r.more>0&&h('div',{class:'item dim'},`And ${r.more.toLocaleString()} smaller ones.`),!r.items.length&&h('div',{class:'item dim'},'Empty'));
+}
+/** A list row that can open its tree. */
+function treed(row,i){
+  if(!opens(i))return row;const e=h('div',{class:'unit'},row),sub=h('div',{class:'parts'});
+  row.append(h('button',{class:'more','aria-label':'Show what is inside '+i.name,'aria-expanded':'false',onclick:x=>{x.preventDefault();const on=e.classList.toggle('open');x.currentTarget.setAttribute('aria-expanded',String(on));if(on){e.append(sub);if(!sub.firstChild)level(sub,i.path,'')}else sub.remove()}},ic('next')));return e;
+}
 /* ---- Applications, Clutter and Developer: one page, three sources ---- */
 let popping=null;const found={},busy={},tab={};
 /** The button that peeks over the window's edge. The one in the page is for the keyboard. */
@@ -672,6 +707,31 @@ function kinds(v,d){
     ['online','Updates and safety','shield','',d.news?[...d.news.problems,...d.news.brew,...d.news.npm]:[],null]];
 }
 const COLOR=i=>/\.(mov|mp4|m4v|mkv|avi|webm)$/i.test(i.name)?'#ef4a36':/\.(jpe?g|png|heic|tiff?|gif|webp|psd|dng)$/i.test(i.name)?'#2b8fe6':/\.(zip|dmg|rar|7z|iso|gz|tar)$/i.test(i.name)?'#a8683a':/\.(mp3|wav|m4a|flac|aiff|aac)$/i.test(i.name)?'#18a96c':'#ff7a14';
+const GRADE=[['Not rated','#8b8178'],['Low','#3a7bd5'],['Medium','#c98a12'],['High','#e8602c'],['Critical','#d92f3a']];
+/** What is wrong in one project: each package, its problems and the version that repairs it. */
+const CURE={npm:'npm audit fix','crates.io':'cargo update',PyPI:'uv lock --upgrade'},curable=p=>[...new Set(p.hits.map(x=>x.from||'npm'))].filter(k=>CURE[k]);
+/** Repairs one project in its own folder. Its row tells how it went, also after the page was drawn again. */
+async function mend(p){
+  if(p.busy)return;const was=p.hits.length;let why='';p.busy=true;p.state='Repairing…';p.show?.();
+  for(const from of curable(p)){const a=await ask('repair',{path:p.path,from});if(!a||a.error){why=a?.error||'This did not work.';break}p.hits=a.hits;if(a.late)why='It took too long and was stopped.';else if(a.said)why=a.said}
+  const n=was-p.hits.length,left=p.hits.length;p.busy=false;p.done=n;
+  p.state=!left?'All repaired':n>0?`${n} repaired, ${left} left`:'Not repaired';
+  p.told=!left?'Everything here is repaired.':n>0?`${many(n,'package')} repaired. The rest needs a bigger update, which can change how your code works.`:why||'Nothing could be repaired without a bigger update.';p.show?.();
+}
+/** Picked projects, one after another. A second click stops after the one that runs. */
+async function mendAll(N){
+  if(N.run)return N.run=null,N.tell?.();const run=N.run={at:0,of:N.pick.size},list=N.problems.filter(p=>N.pick.has(p.path));
+  for(const p of list){if(N.run!==run)break;run.at++;N.tell?.();await mend(p);N.pick.delete(p.path);p.show?.()}
+  if(N.run===run)N.run=null;const n=list.reduce((t,p)=>t+(p.done||0),0);N.last=`${many(n,'package')} repaired in ${many(list.filter(p=>p.done>0).length,'project')}`;N.tell?.();
+}
+async function wrongs(box,p){
+  const told=p.told;
+  set(box,h('div',{class:'item dim'},h('i',{class:'ring'}),'Reading what is wrong…'));const r=await(p.hits.length?ask('problems',{hits:p.hits}):[]);
+  if(!Array.isArray(r))return set(box,h('div',{class:'item dim'},'The list could not be reached. Close this and try again.'));
+  box.dataset.done=1;const how=CURE,kinds=curable(p),badge=g=>h('span',{class:'grade',style:`--c:${GRADE[g][1]}`},GRADE[g][0]);
+  set(box,told&&h('div',{class:'item'},ic('shield'),h('span',{class:'grow'},told)),kinds.map(k=>h('div',{class:'item'},h('span',{class:'grow'},h('div',{class:'name'},'Repair what can be repaired'),h('small',null,'Only small, safe updates. The old list is kept.')),h('button',{class:'soft act',title:'Copies the command and opens this folder in Terminal',onclick:e=>{copy(how[k],e.currentTarget);ask('terminal',{path:p.path})}},'Open in Terminal'),h('button',{class:'soft act',onclick:()=>mend(p)},'Repair now'))),
+    r.map(x=>h('div',{class:'item bug'},badge(x.grade),h('span',{class:'grow'},h('div',{class:'name'},x.name,' ',h('small',null,x.version)),x.list.slice(0,4).map(b=>h('p',{title:b.id},b.what||b.id)),x.list.length>4&&h('p',null,`And ${x.list.length-4} more.`)),h('small',{class:'fixed'},x.fix?['Repaired in ',h('b',null,x.fix)]:'No repair yet'))));
+}
 function news(d){
   const start=async()=>{d.checking=true;draw();d.news=await ask('online');d.checking=false;d.online=true;if(view==='dev')draw()};
   if(d.checking)return h('div',{class:'ask'},h('i',{class:'ring big'}),h('h2',null,'Asking the package servers…'),h('p',{class:'sub'},'This can take a minute.'));
@@ -679,8 +739,15 @@ function news(d){
     h('p',{class:'sub'},'MojoClean then sends the names and versions of the public packages in your projects to osv.dev, a free list of known problems. Homebrew and npm ask their own servers for updates. Your code, your files and private packages are never sent.'),h('button',{class:'go',onclick:start},'Yes, check now'));
   const N=d.news,line=(l,name,note,...end)=>h('div',{class:'item'},l,h('span',{class:'grow'},h('div',{class:'name'},name),h('small',{class:'cut'},note)),end),part=(title,note,rows)=>[h('div',{class:'part'},h('b',null,title),h('small',null,note)),rows];
   const cmd=(text,c)=>h('button',{class:'soft act',onclick:e=>copy(c,e.currentTarget)},text);
+  N.pick||=new Set();const every=h('input',{type:'checkbox','aria-label':'Pick all projects',onchange:()=>{for(const p of N.problems)if(curable(p).length)every.checked?N.pick.add(p.path):N.pick.delete(p.path);for(const p of N.problems)if(!p.busy)p.show();N.tell()}}),go=h('button',{class:'go act',onclick:()=>mendAll(N)}),say=h('small',{class:'grow'});
+  N.tell=()=>{const n=N.pick.size,can=N.problems.filter(p=>curable(p).length).length;every.checked=n>0&&n===can;every.indeterminate=n>0&&n<can;every.disabled=!can;go.disabled=!n&&!N.run;go.textContent=N.run?'Stop':n?`Repair ${many(n,'project')}`:'Repair now';say.textContent=N.run?`Repairing ${N.run.at} of ${N.run.of}. You can go on working.`:N.last||'Runs in each project’s own folder. Only small, safe updates; the old lists are kept.'};
   return h('div',{class:'list'},N.error&&h('p',{class:'note'},N.error==='not allowed'?'The online check is not allowed yet.':'The problem list could not be reached. Try again later.'),
-    part('Known problems',N.problems.length?`Found in ${many(N.problems.length,'project')}, after checking ${N.asked.toLocaleString()} packages`:`None in ${N.asked.toLocaleString()} packages`,N.problems.map(p=>line(logo('','github',null,p.name),p.name,p.hits.slice(0,4).map(x=>x.name+' '+x.version).join(', ')+(p.hits.length>4?` and ${p.hits.length-4} more`:''),h('span',{class:'tag'},many(p.hits.length,'package')),h('button',{class:'soft act',onclick:()=>ask('reveal',{path:p.path})},'Show')))),
+    part('Known problems',N.problems.length?`Found in ${many(N.problems.length,'project')}, after checking ${N.asked.toLocaleString()} packages`:`None in ${N.asked.toLocaleString()} packages`,[N.problems.length>0&&h('div',{class:'item'},every,h('span',{class:'name'},'Pick all'),say,go),...N.problems.map(p=>{
+      const e=h('div',{class:'unit'}),sub=h('div',{class:'parts'}),tag=h('span',{class:'tag num'}),what=h('small',{class:'cut'}),box=h('input',{type:'checkbox','aria-label':'Pick '+p.name,onclick:x=>x.stopPropagation(),onchange:()=>{box.checked?N.pick.add(p.path):N.pick.delete(p.path);N.tell()}});
+      const l=h('div',{class:'item unfold',onclick:()=>{if(e.classList.toggle('open')){e.append(sub);if(!sub.dataset.done)wrongs(sub,p)}else sub.remove()}},box,logo('','github',null,p.name),h('span',{class:'grow'},h('div',{class:'name'},p.name),what),tag,h('button',{class:'soft act',onclick:x=>{x.stopPropagation();ask('reveal',{path:p.path})}},'Show'),h('button',{class:'more','aria-label':'Show the problems of '+p.name},ic('next')));
+      p.show=()=>{what.textContent=p.hits.length?p.hits.slice(0,4).map(x=>x.name+' '+x.version).join(', ')+(p.hits.length>4?` and ${p.hits.length-4} more`:''):'Nothing left to repair';set(tag,p.busy&&h('i',{class:'ring'}),p.state||many(p.hits.length,'package'));tag.classList.toggle('good',!p.hits.length);box.checked=N.pick.has(p.path);box.disabled=!!p.busy||!curable(p).length;
+        if(!p.busy&&sub.dataset.done){delete sub.dataset.done;if(sub.isConnected)wrongs(sub,p)}else if(p.busy&&sub.isConnected){sub.dataset.done=1;set(sub,h('div',{class:'item dim'},h('i',{class:'ring'}),'Repairing in its own folder…'))}};
+      p.show();e.append(l);return e})]),
     part('Homebrew',N.brew.length?many(N.brew.length,'update')+' ready':'Everything is up to date',[N.brew.length>1&&line(logo('','homebrew','tools','Homebrew'),'Update everything','brew upgrade',cmd('Copy command','brew upgrade')),...N.brew.map(p=>line(logo('','homebrew','tools',p.name),p.name,`${p.old} → ${p.new}`,cmd('Copy command','brew upgrade '+p.name)))]),
     part('npm, global',N.npm.length?many(N.npm.length,'update')+' ready':'Everything is up to date',N.npm.map(p=>line(logo('','npm',null,p.name),p.name,`${p.old} → ${p.new}`,cmd('Copy command',`npm install -g ${p.name}@latest`)))),h('button',{class:'soft',style:'margin:14px',onclick:start},'Check again'));
 }
@@ -705,7 +772,7 @@ function finder(){
   function items(q=''){
     boxes.length=0;const by=sorts[key]??natural,plain=r=>({name:r.title||r.name,bytes:r.sum??r.bytes??0,days:r.days});let mine=rows.filter(r=>(r.title||r.name).toLowerCase().includes(q.toLowerCase()));if(by&&by!==natural)mine=mine.sort((a,b)=>ORDERS[by][1](plain(a),plain(b)));const out=mine.slice(0,300).map(r=>{
       const l=look(r),box=picks&&h('input',{type:'checkbox','aria-label':'Pick '+l.name,onchange:()=>{for(const e of entry(r))hold(e,box.checked);marks()}});if(box)boxes.push([r,box]);
-      return h(picks?'label':'div',{class:'item',title:r.path},box,l.logo(),h('span',{class:'grow'},h('div',{class:'name'},l.name),h('small',{class:'cut'},l.note)),picks&&h('button',{class:'soft show',onclick:e=>{e.preventDefault();ask('reveal',{path:r.path})}},'Show'),l.side&&h('small',{class:'side num'},l.side),l.bytes!=null&&h('b',{class:'num'},size(l.bytes)),l.act)});
+      return treed(h(picks?'label':'div',{class:'item',title:r.path},box,l.logo(),h('span',{class:'grow'},h('div',{class:'name'},l.name),h('small',{class:'cut'},l.note)),picks&&h('button',{class:'soft show',onclick:e=>{e.preventDefault();ask('reveal',{path:r.path})}},'Show'),l.side&&h('small',{class:'side num'},l.side),l.bytes!=null&&h('b',{class:'num'},size(l.bytes)),l.act),picks?r:{})});
     if(!mine.length)out.push(h('div',{class:'ask'},pic('mojo-party'),h('h2',null,q?'Nothing by that name':'Nothing here'),!q&&h('p',{class:'sub'},'That is a good thing.')));
     if(mine.length>300)out.push(h('small',{style:'padding:12px 14px'},`And ${mine.length-300} smaller ones.`));if(picks)marks();return out;
   }

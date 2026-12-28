@@ -72,6 +72,34 @@ pub fn answer(v: &Value) -> Value {
             list.map(|p| json!({"path": p, "bytes": 0, "refuse": null, "note": null}))
                 .collect()
         }
+        "repair" => {
+            pretend(15);
+            json!({"before": 2, "late": false, "said": null,
+                   "hits": [{"name": "demo-router", "version": "0.9.4", "from": "npm"}]})
+        }
+        "problems" => json!([
+            {"name": "example-parser", "version": "2.1.0", "from": "npm", "fix": "2.1.4", "grade": 4, "list": [
+                {"id": "DEMO-0001", "grade": 4, "what": "A crafted file can run its own commands"},
+                {"id": "DEMO-0002", "grade": 2, "what": "Very long lines make it hang"}]},
+            {"name": "demo-router", "version": "0.9.4", "from": "npm", "fix": null, "grade": 1, "list": [
+                {"id": "DEMO-0003", "grade": 1, "what": "A link can lead to another website"}]}
+        ]),
+        "inside" => {
+            let row = |name: &str, bytes: u64, files: u64| json!({"name": name, "folder": files > 1, "bytes": bytes, "files": files});
+            let items = match v["within"].as_str().unwrap_or_default() {
+                "" => vec![
+                    row("Lake house", 7_610_000_000, 214),
+                    row("Paper boats", 940_000_000, 96),
+                    row("read me first.txt", 2_400, 1),
+                ],
+                _ => vec![
+                    row("evening on the water.mov", 6_480_000_000, 1),
+                    row("Photos", 610_000_000, 188),
+                    row("guest list.pdf", 1_900_000, 1),
+                ],
+            };
+            json!({"items": items, "more": 0, "bytes": 8_550_002_400u64, "files": 311, "secret": false})
+        }
         "clean" => {
             let bytes = DATA["daily"]["safeBytes"].clone();
             json!({"freed": bytes, "trashed": 0, "errors": [], "failed": 0, "done": v["ids"]})

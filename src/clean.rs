@@ -6,7 +6,8 @@ use crate::junk::{Action, Item};
 use crate::size;
 use std::path::{Component, Path, PathBuf};
 use std::process::Command;
-use std::sync::atomic::{AtomicBool, AtomicU64};
+use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering::Relaxed};
+use std::sync::Mutex;
 
 /// Folders that must survive even if some bug asks to remove them.
 const KEEP: [&str; 20] = [
@@ -268,21 +269,71 @@ fn remove_path(path: &Path, action: &Action, home: &Path) -> (u64, Vec<String>) 
     };
     let before = measure();
     let mut errors = Vec::new();
+    let is_dir = path.symlink_metadata().is_ok_and(|m| m.is_dir());
     match action {
         Action::Empty if !path.is_symlink() => {
-            for child in std::fs::read_dir(path).into_iter().flatten().flatten() {
-                delete(&child.path(), &mut errors);
-            }
+            wipe(path, &mut errors);
         }
         Action::Trash => {
             if let Err(e) = trash(path) {
                 errors.push(e);
             }
         }
-        _ => delete(path, &mut errors),
+        _ => {
+            if is_dir {
+                wipe(path, &mut errors);
+            }
+            delete(path, &mut errors);
+        }
     }
-    (before.saturating_sub(measure()), errors)
+    // Reading everything again is only needed when something stayed.
+    let left = if errors.is_empty() && action != &Action::Trash {
+        0
+    } else {
+        measure()
+    };
+    (before.saturating_sub(left), errors)
 }
+
+/// Empties a folder with many hands: its folders, and the folders in those,
+/// are shared out. `delete` never follows links, and neither does this.
+fn wipe(path: &Path, errors: &mut Vec<String>) {
+    let read = |p: &Path| -> Vec<(PathBuf, bool)> {
+        let list = std::fs::read_dir(p).into_iter().flatten().flatten();
+        list.map(|e| (e.path(), e.file_type().is_ok_and(|t| t.is_dir())))
+            .collect()
+    };
+    let mut small = Vec::new();
+    let top = read(path);
+    for (p, is_dir) in &top {
+        if *is_dir {
+            small.extend(read(p).into_iter().map(|c| c.0));
+        }
+    }
+    let (next, failed) = (AtomicUsize::new(0), Mutex::new(Vec::new()));
+    let share = |list: &[PathBuf]| {
+        next.store(0, Relaxed);
+        std::thread::scope(|s| {
+            for _ in 0..HANDS.min(list.len()) {
+                s.spawn(|| {
+                    let mut mine = Vec::new();
+                    while let Some(p) = list.get(next.fetch_add(1, Relaxed)) {
+                        delete(p, &mut mine);
+                    }
+                    failed.lock().unwrap().append(&mut mine);
+                });
+            }
+        });
+    };
+    share(&small);
+    // What refused is tried once more here and reported once.
+    failed.lock().unwrap().clear();
+    share(&top.into_iter().map(|t| t.0).collect::<Vec<_>>());
+    errors.append(&mut failed.lock().unwrap());
+}
+
+/// More than this only makes them wait for the disk.
+const HANDS: usize = 8;
 
 /// `remove_dir_all` does not follow links. If one file refuses, the rest of
 /// the folder is still removed.
@@ -324,6 +375,50 @@ pub fn trash(path: &Path) -> Result<(), String> {
 mod tests {
     use super::*;
     use crate::testdir::TestDir;
+
+    /// cargo test --release speed -- --ignored --nocapture
+    #[test]
+    #[ignore = "takes a while"]
+    fn speed() {
+        for many in [false, true] {
+            let t = TestDir::new("speed");
+            let root = t.path("node_modules");
+            for a in 0..600 {
+                for b in 0..6 {
+                    let d = root.join(format!("p{a}/lib{b}"));
+                    std::fs::create_dir_all(&d).unwrap();
+                    for c in 0..12 {
+                        std::fs::write(d.join(format!("{c}.js")), [1; 900]).unwrap();
+                    }
+                }
+            }
+            let start = std::time::Instant::now();
+            let mut errors = Vec::new();
+            if many {
+                wipe(&root, &mut errors);
+            }
+            delete(&root, &mut errors);
+            println!("many hands {many}: {:.2?} {errors:?}", start.elapsed());
+            assert!(!root.exists());
+        }
+    }
+
+    #[test]
+    fn many_hands_never_follow_links() {
+        let t = TestDir::new("wipe");
+        t.file("keep/me", 5);
+        t.file("junk/a/b/c/x", 5);
+        t.file("junk/top", 5);
+        let link = |at: &str| std::os::unix::fs::symlink(t.path("keep"), t.path(at)).unwrap();
+        for at in ["junk/one", "junk/a/two", "junk/a/b/three"] {
+            link(at);
+        }
+        let mut errors = Vec::new();
+        wipe(&t.path("junk"), &mut errors);
+        assert!(errors.is_empty(), "{errors:?}");
+        assert_eq!(std::fs::read_dir(t.path("junk")).unwrap().count(), 0);
+        assert!(t.path("keep/me").exists());
+    }
 
     #[test]
     fn protects_what_matters() {

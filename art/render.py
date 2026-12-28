@@ -4,6 +4,8 @@ import math, os, sys
 import bpy
 from mathutils import Vector
 
+if '--' in sys.argv:  # started by Blender itself
+    sys.argv = sys.argv[sys.argv.index('--'):]
 name, px, samples = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
@@ -424,7 +426,7 @@ def logo():
 
 
 # ---- Toys: the picture of each page. They stand by themselves and can turn. ----
-def t_cleanup():  # a bin with its lid popping up over a ball of paper
+def t_trash():  # a bin with its lid popping up over a ball of paper
     green, light = material('#35d796', .2, second='#0b7f55'), material('#d9ffe9', .22)
     bpy.ops.mesh.primitive_cone_add(vertices=96, radius1=.74, radius2=.94, depth=1.5, location=(0, 0, -.42))
     v = bpy.context.object.modifiers.new('b', 'BEVEL')
@@ -442,6 +444,20 @@ def t_cleanup():  # a bin with its lid popping up over a ball of paper
     v.width, v.segments, v.limit_method = .11, 10, 'ANGLE'
     finish(green)
     ball((.23, .04, 1.27), (.2, .2, .13), light, (.1, .32, 0))
+
+
+def t_cleanup():  # a broom with a mango stick, and bubbles it leaves behind
+    green, light = material('#35d796', .2, second='#0b7f55'), material('#fff6e2', .3, second='#e6cf9f')
+    tube([(0, 0, 1.75), (0, 0, .1)], .13, material('#ffb03a', .2, second='#ee6a10'))
+    ball((0, 0, 1.75), .17, green)
+    slab([(-.3, .3), (.3, .3), (.62, -.2), (-.62, -.2)], .2, green, bevel=.14)
+    for i in range(6):
+        x = (i - 2.5) * .235
+        tube([(x * .9, 0, -.25), (x * 1.12, 0, -.7), (x * 1.42, 0, -1.2)], .165, light)
+    tube([(-.72, -.02, -.34), (0, -.36, -.36), (.72, -.02, -.34)], .06, material('#ffffff', .15))
+    for x, y, z, r_ in ((1.12, -.3, -.75, .26), (1.3, -.1, -.1, .15), (-1.15, -.2, -.95, .19)):
+        ball((x, y, z), r_, material('#d9ffe9', .1, second='#7fe7bd'))
+    group_turn((0, .32, 0))
 
 
 SHIELD = [(0, 1.15), (.5, .95), (1.0, .9), (1.02, .1), (.72, -.75), (0, -1.28), (-.72, -.75), (-1.02, .1), (-1.0, .9), (-.5, .95)]
@@ -536,7 +552,7 @@ scene.cycles.samples, scene.cycles.use_denoising = samples, True
 scene.cycles.film_transparent_glass = True
 r.filepath = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out', name + '.png')
 if len(sys.argv) > 4:  # turning: that many pictures from one side to the other
-    scene.cycles.use_persistent_data, frames, whole = True, int(sys.argv[4]), r.filepath[:-4]
+    r.use_persistent_data, frames, whole = True, int(sys.argv[4]), r.filepath[:-4]
     spin = bpy.data.objects.new('spin', None)
     scene.collection.objects.link(spin)
     for o in scene.collection.objects:

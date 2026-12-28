@@ -3,7 +3,7 @@
 
 use crate::junk::{self, Item};
 use crate::{
-    apps, clean, clutter, dev, home, mac, map, now, picked, pop, procs, protect, settings,
+    apps, clean, clutter, dev, home, inside, mac, map, now, picked, pop, procs, protect, settings,
 };
 use objc2::rc::Retained;
 use objc2::runtime::ProtocolObject;
@@ -19,12 +19,13 @@ use std::sync::Mutex;
 use std::time::Duration;
 
 const PAGE: &str = include_str!("../ui/index.html");
-const ART: [(&str, &[u8]); 10] = [
+const ART: [(&str, &[u8]); 11] = [
     ("mojo", include_bytes!("../ui/art/mojo.png")),
     ("mojo-search", include_bytes!("../ui/art/mojo-search.png")),
     ("mojo-party", include_bytes!("../ui/art/mojo-party.png")),
     ("logo", include_bytes!("../ui/art/logo.png")),
     ("t-cleanup", include_bytes!("../ui/art/t-cleanup.webp")),
+    ("t-trash", include_bytes!("../ui/art/t-trash.webp")),
     ("t-protect", include_bytes!("../ui/art/t-protect.webp")),
     (
         "t-performance",
@@ -290,6 +291,13 @@ fn command(v: &Value) -> Value {
             };
             map::open(&path, v["start"] == true, v["again"] == true)
         }
+        "repair" => dev::repair(&path(), v["from"].as_str().unwrap_or_default()),
+        "terminal" => {
+            dev::terminal(&path());
+            Value::Null
+        }
+        "problems" => dev::problems(&v["hits"]),
+        "inside" => inside::look(&path(), v["within"].as_str().unwrap_or_default()),
         "check" => picked::check(&paths(v))
             .iter()
             .map(|c| json!({"path": c.path, "bytes": c.bytes, "refuse": c.refuse, "note": c.note}))

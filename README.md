@@ -45,7 +45,7 @@ Mac cleaners tend to be large, paid by the month and closed: you cannot see what
 
 ### Smart Scan
 
-Five checks in one click: junk, protection, speed, apps and copies. Each card shows the very file it is reading, how many it has seen and how fast.
+Six checks in one click: junk, Trash, protection, speed, apps and copies. Each card shows the very file it is reading, how many it has seen and how fast.
 
 It is made for **every day**. Build folders and package downloads are left out on purpose, because clearing them would only make tomorrow's work slower. They have their own page.
 
@@ -81,7 +81,7 @@ Your home folder or a whole external disk as bubbles, each as big as what it hol
 
 **Applications** shows the true size of each app: the app plus what it keeps in nine places of your Library. It finds apps nobody opened for half a year, and files left behind by apps that are long gone.
 
-**Clutter** finds copies of the same file (5 MB and larger, compared byte by byte), files over 100 MB, downloads nobody touched for three months, and old screenshots. Of each set of copies the oldest always stays. Files inside code projects are never offered as copies.
+**Clutter** finds copies of the same file (5 MB and larger, compared byte by byte), files over 100 MB, downloads nobody touched for three months, and old screenshots. Of each set of copies the oldest always stays. Zip, rar, 7z and tar files open as a tree right in the list, without unpacking anything. Files inside code projects are never offered as copies.
 
 ### Protection and Speed
 
@@ -102,7 +102,7 @@ Your home folder or a whole external disk as bubbles, each as big as what it hol
 - **Work at risk.** Git projects with changed files, stashes or commits that exist only on this Mac.
 - **Running servers.** Forgotten dev servers, their port and folder, and whether other devices on your network can reach them.
 - **Tool versions.** Old Node (nvm, fnm, Volta), Python (pyenv, uv), Ruby, Rust, Flutter (fvm), Java, Go, Bun and Android SDK versions. The newest one and the one in use always stay.
-- **Known problems.** Compares the packages in `package-lock.json`, `Cargo.lock`, `uv.lock` and `poetry.lock` with [osv.dev](https://osv.dev), and asks Homebrew and npm for updates. Only after you say yes.
+- **Known problems.** Compares the packages in `package-lock.json`, `Cargo.lock` and `uv.lock` with [osv.dev](https://osv.dev), and asks Homebrew and npm for updates. Only after you say yes. Click a project to read what is wrong, then repair one or many at once: `npm audit fix`, `cargo update` or `uv lock` runs in the project's own folder, and the old lists are kept.
 
 **Build leftovers** puts everything a project can make again on one row per project, with the date you last worked on it and a filter by language.
 
@@ -262,6 +262,8 @@ MojoClean collects nothing. There is no account, no analytics and no server of o
 | Test speed | Apple's speed test servers | nothing about you |
 | Yes, check now (Developer page) | osv.dev | names and versions of public packages, never private ones, code, files or paths |
 | | Homebrew and npm | what those tools send themselves |
+| A project with problems | osv.dev | the public numbers of those problems |
+| Repair (Developer page) | npm, crates.io or PyPI, then osv.dev | what npm, Cargo or uv send themselves |
 
 More in [SECURITY.md](SECURITY.md).
 
