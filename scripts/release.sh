@@ -7,7 +7,8 @@ rm -rf "$out" && mkdir -p "$out"
 for kind in "aarch64 Apple-chip" "x86_64 Intel"; do
   read -r arch label <<<"$kind"
   bash scripts/build_app.sh "$arch-apple-darwin"
-  if strings -a dist/MojoClean.app/Contents/MacOS/MojoClean | grep -qF "$HOME"; then
+  # Counted, not "grep -q": that ends the pipe early, and pipefail then hides the find.
+  if [ "$(strings -a dist/MojoClean.app/Contents/MacOS/MojoClean | grep -cF "$HOME" || true)" != 0 ]; then
     echo "The program contains $HOME, not releasing it" >&2
     exit 1
   fi
