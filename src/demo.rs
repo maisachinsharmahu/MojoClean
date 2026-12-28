@@ -37,6 +37,35 @@ fn pretend(tenths: u64) {
     }
 }
 
+/// A flat little landscape for each invented photo.
+fn drawn(path: &str) -> Option<String> {
+    use objc2_foundation::{NSData, NSDataBase64EncodingOptions};
+    let kind = path.rsplit('.').next()?;
+    if !["jpg", "mp4"].contains(&kind) {
+        return None;
+    }
+    let n = path
+        .bytes()
+        .fold(7usize, |a, b| (a * 31 + b as usize) % 9973);
+    let sky = ["#ffd9a8", "#bfe3f5", "#f7b7a3", "#cfe8c9", "#e6d3f2"][n % 5];
+    let (far, near) = [
+        ("#e8896b", "#8c3f3a"),
+        ("#5d9fc4", "#24587a"),
+        ("#6fae7f", "#2c6447"),
+        ("#a98bc9", "#57407a"),
+    ][n / 5 % 4];
+    let (x, y, a, b) = (
+        30 + n % 90,
+        28 + n / 7 % 30,
+        60 + n / 3 % 40,
+        90 + n / 11 % 25,
+    );
+    let svg = format!("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 150'><path fill='{sky}' d='M0 0h150v150H0z'/><circle cx='{x}' cy='{y}' r='14' fill='#fff6df'/><path fill='{far}' d='M0 {b}L{a} 55 150 {b}V150H0z'/><path fill='{near}' d='M0 {}Q75 {a} 150 125V150H0z'/></svg>", b + 8);
+    let text = NSData::with_bytes(svg.as_bytes())
+        .base64EncodedStringWithOptions(NSDataBase64EncodingOptions(0));
+    Some(format!("svg+xml;base64,{text}"))
+}
+
 /// What the real command would say on the invented Mac.
 pub fn answer(v: &Value) -> Value {
     let part = |name: &str| DATA[name].clone();
@@ -84,6 +113,7 @@ pub fn answer(v: &Value) -> Value {
             {"name": "demo-router", "version": "0.9.4", "from": "npm", "fix": null, "grade": 1, "list": [
                 {"id": "DEMO-0003", "grade": 1, "what": "A link can lead to another website"}]}
         ]),
+        "preview" => json!(drawn(v["path"].as_str().unwrap_or_default())),
         "inside" => {
             let row = |name: &str, bytes: u64, files: u64| json!({"name": name, "folder": files > 1, "bytes": bytes, "files": files});
             let items = match v["within"].as_str().unwrap_or_default() {
@@ -104,7 +134,7 @@ pub fn answer(v: &Value) -> Value {
             let bytes = DATA["daily"]["safeBytes"].clone();
             json!({"freed": bytes, "trashed": 0, "errors": [], "failed": 0, "done": v["ids"]})
         }
-        name @ ("protect" | "installed" | "clutter" | "dev") => {
+        name @ ("protect" | "installed" | "clutter" | "dev" | "whatsapp") => {
             pretend(12);
             part(name)
         }

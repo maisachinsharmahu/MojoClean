@@ -17,6 +17,7 @@ mod map;
 mod now;
 mod picked;
 mod pop;
+mod preview;
 mod procs;
 mod protect;
 mod sense;
@@ -25,6 +26,7 @@ mod size;
 mod sound;
 #[cfg(test)]
 mod testdir;
+mod whatsapp;
 mod window;
 
 use std::path::PathBuf;

@@ -1,6 +1,6 @@
 [package]
 name = "mojoclean"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 description = "Free, open source CleanMyMac alternative in Rust"
 authors = ["Sachin Sharma <https://sachinsharma.dev>"]
@@ -20,6 +20,7 @@ objc2-app-kit = "0.3"
 objc2-foundation = "0.3"
 objc2-service-management = "0.3"
 objc2-web-kit = "0.3"
+objc2-quick-look-thumbnailing = "0.3"
 block2 = "0.6"
 dispatch2 = "0.3"
 

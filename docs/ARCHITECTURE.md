@@ -27,6 +27,8 @@ The page is one file without a framework or a build step. A strict content polic
 | `size.rs` | Measures many folders in parallel; files with several names count once |
 | `junk.rs` | Everyday junk and developer leftovers, as two separate scans |
 | `apps.rs`, `clutter.rs`, `dev.rs`, `protect.rs` | The pages of the same name |
+| `whatsapp.rs` | WhatsApp files by chat. Reads its list with the SQLite of macOS, read only |
+| `preview.rs` | Small pictures of files through Quick Look, and playing voice messages |
 | `map.rs`, `changes.rs` | Space Map: remembers every folder, then reads only what FSEvents says has changed |
 | `clean.rs`, `picked.rs`, `guard.rs` | Removing, moving to the Trash, putting back, and refusing |
 | `procs.rs`, `sense.rs` | Memory, processor, heat, network, disks, speed test |

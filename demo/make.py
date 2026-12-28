@@ -160,6 +160,18 @@ space = [folder('Movies', 61.4, 412), folder('Pictures', 48.2, 18230), folder('L
          folder('Music', 18.3, 2210), folder('Documents', 12.7, 5120), folder('Downloads', 9.8, 640), folder('.rustup', 2.9, 41200), folder('.gradle', 3.4, 40900),
          folder('Desktop', 1.6, 88), folder('.npm', 2.4, 90120)]
 space.sort(key=lambda i: -i['bytes'])
+W = f'{H}/Library/Group Containers/group.net.whatsapp.WhatsApp.shared/'
+wchats = [('Paper boats club', 'group'), ('Lena', 'person'), ('Lake house 2026', 'group'), ('Tom', 'person'), ('Flat 4B', 'group'), ('Aunt Rosa', 'person'), ('Weekend walks', 'group'), ('Noor', 'person'), ('Garden news', 'channel'), ('Status updates', 'status')]
+wfiles, T = [], 1798000000
+for c, (n, big) in enumerate([(46, 9), (38, 6), (31, 12), (22, 4), (19, 5), (14, 3), (12, 4), (9, 2), (7, 1), (5, 1)]):
+    for i in range(n):
+        k = 'video' if i % 7 == 3 else 'voice' if i % 6 == 5 else 'document' if i % 9 == 4 else 'photo'
+        size = {'video': big * 6.3 + i, 'voice': .11, 'document': .8 + i % 4, 'photo': .28 + (i * 7 % 10) / 9}[k]
+        days = (i * 11 + c * 5) % 260
+        wfiles.append(dict(path=f"{W}Message/Media/{c}/{i}.{dict(video='mp4', voice='opus', document='pdf', photo='jpg')[k]}", chat=c, kind=k, bytes=int(size * 1e6), time=T - days * 86400, days=days,
+                           title=['Train tickets.pdf', 'Recipe cards.pdf', 'House rules.pdf', 'Song list.pdf'][i % 4] if k == 'document' else '', mine=i % 3 == 0, star=i == 6, copy=i % 13 == 8, also=0, seconds=14 + i * 3 if k in ('video', 'voice') else 0))
+whatsapp = dict(there=True, locked=False, error=None, chats=[dict(name=n, kind=k, face=None) for n, k in wchats], files=wfiles,
+                caches=[dict(path=W + 'Library/Caches/' + n, name=n, bytes=int(b * 1e6), folder=True, what=w, lock=False) for n, b, w in [('Pictures from links', 61, 'Cache'), ('Search helper', 22, 'Cache'), ('app.log', 4, 'Logs')]])
 S = '/System/Applications/'
 heavy = [dict(name=n, path=p, memory=int(m * GB), count=c, cpu=u, canQuit=True) for n, p, m, c, u in [
     ('Safari', '/Applications/Safari.app', 2.64, 14, 11.2), ('Photos', S + 'Photos.app', 1.38, 4, 22.7), ('Music', S + 'Music.app', .71, 3, 3.1), ('Mail', S + 'Mail.app', .52, 3, .6),
@@ -167,7 +179,7 @@ heavy = [dict(name=n, path=p, memory=int(m * GB), count=c, cpu=u, canQuit=True) 
 data = dict(
     health=dict(health=dict(memoryTotal=17179869184, memoryFree=41, swapUsed=int(1.1 * GB), diskTotal=494 * GB, diskFree=112 * GB, cpu=18, cores=10, fullDiskAccess=True,
                             drives=[dict(name='Macintosh HD', id='/', total=494 * GB, free=112 * GB), dict(name='Backup', id=B, total=1000 * GB, free=418 * GB)]), apps=heavy),
-    daily=daily, developer=dev, clutter=clutter, protect=protect, installed=apps, dev=care, servers=servers, online=online,
+    daily=daily, developer=dev, clutter=clutter, whatsapp=whatsapp, protect=protect, installed=apps, dev=care, servers=servers, online=online,
     space=dict(path=H, home=H, root=H, bytes=sum(i['bytes'] for i in space), items=space, more=0, done=True, seen=sum(i['bytes'] for i in space), files=1212000, reading=False),
     icons={path(a[0]): [a[0], icon(a[5], a[6])] for a in APPS})
 json.dump(data, open('demo/data.json', 'w'), indent=1, ensure_ascii=False)

@@ -81,6 +81,9 @@ fn locked_at(path: &Path, links: &Links, home: &Path) -> Option<String> {
     if let Err(why) = clean::allowed(path, home) {
         return Some(why);
     }
+    if let Some(why) = crate::whatsapp::problem(path) {
+        return Some(why);
+    }
     // macOS keeps its own hidden folders at the top of every disk.
     let at_top = path.parent().and_then(Path::parent) == Some(Path::new("/Volumes"));
     if at_top

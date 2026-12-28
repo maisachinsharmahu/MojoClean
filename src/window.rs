@@ -3,7 +3,8 @@
 
 use crate::junk::{self, Item};
 use crate::{
-    apps, clean, clutter, dev, home, inside, mac, map, now, picked, pop, procs, protect, settings,
+    apps, clean, clutter, dev, home, inside, mac, map, now, picked, pop, preview, procs, protect,
+    settings, whatsapp,
 };
 use objc2::rc::Retained;
 use objc2::runtime::ProtocolObject;
@@ -68,6 +69,7 @@ fn start_view() -> &'static str {
         "protect",
         "apps",
         "clutter",
+        "whatsapp",
         "dev",
         "space",
     ]
@@ -153,6 +155,10 @@ define_class!(
         #[unsafe(method(applicationShouldTerminateAfterLastWindowClosed:))]
         fn last_window(&self, _app: &NSApplication) -> bool {
             true
+        }
+        #[unsafe(method(applicationWillTerminate:))]
+        fn ending(&self, _n: &NSNotification) {
+            preview::hush();
         }
     }
 );
@@ -360,6 +366,21 @@ fn command(v: &Value) -> Value {
             Value::Null
         }
         "clutter" => clutter::scan(v["quick"] == true),
+        "whatsapp" => whatsapp::scan(),
+        // Only files that the WhatsApp page has listed.
+        "preview" | "look" | "play" if !whatsapp::seen(&path()) => Value::Null,
+        "preview" => json!(preview::of(&path(), v["side"].as_f64().unwrap_or(150.))),
+        "look" => {
+            let _ = std::process::Command::new("/usr/bin/open")
+                .arg(path())
+                .status();
+            Value::Null
+        }
+        "play" => json!(preview::play(&path())),
+        "hush" => {
+            preview::hush();
+            Value::Null
+        }
         "dev" => dev::scan(),
         "watch" => {
             watch(v["on"] == true);

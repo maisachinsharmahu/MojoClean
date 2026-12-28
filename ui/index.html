@@ -159,6 +159,15 @@ body.dark[data-view=apps]{--page:linear-gradient(155deg,#362a0c,#241b07 55%,#161
 /* Protection: stone. */
 body[data-view=protect]{--page:linear-gradient(155deg,#fbfaf8,#e9e5de 55%,#d2cbc0);--bg:#ece8e2;--accent:#5f584e;--line:#3a342c30}body.dark[data-view=protect]{--page:linear-gradient(155deg,#2f2c28,#1e1c19 55%,#121110);--bg:#1e1c19;--accent:#8b8272;--solid:#454039;--sheet:#2c2925;--bubble:#141311;--dim:#bdb6ab;--quiet:#dcd6cc}
 .orb.small{width:36px;height:36px}.orb.small .ic{width:19px;height:19px;color:#fff}.cardx .orb{margin-left:8px}.cards{gap:12px}.cardx{padding:13px 16px 13px 10px}.cardx b{font-size:22px}
+/* WhatsApp: its own green. Chats on the left, what is in them on the right. */
+body[data-view=whatsapp]{--page:linear-gradient(155deg,#f4fdf8,#cfeedd 55%,#9fdcbf);--bg:#d9f2e4;--accent:#0b7a53;--line:#0a4f3830}body.dark[data-view=whatsapp]{--page:linear-gradient(155deg,#0f3327,#0a231b 55%,#061611);--bg:#0a231b;--accent:#1c9a68;--solid:#1a4a39;--sheet:#113228;--bubble:#071a14;--dim:#a3c4b6;--quiet:#c9e0d6}
+.chats{grid-template-columns:minmax(250px,300px) minmax(0,1fr)!important}.chats .aside{min-height:0;gap:10px}.chats .kinds{flex:1;min-height:0}.chat{display:flex;align-items:center;gap:11px;width:100%;padding:8px 11px;border-radius:14px;text-align:left}.chat:hover{background:var(--hover)}.chat.on{background:var(--sel);box-shadow:var(--rimlight)}.chat .nm{font-weight:600;font-size:15px}.chat small{display:block;font-size:13px;color:var(--dim)}.chat>b{font-size:14px;font-weight:600}
+.who{width:38px;height:38px;flex:none;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--c);color:#fff;font-weight:650;font-size:15px}.who img{width:100%;height:100%;object-fit:cover}.who .ic{width:20px;height:20px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;padding:12px 16px 12px 18px}.pill{padding:6px 13px;border-radius:99px;font-size:13.5px;font-weight:600;color:var(--dim);background:var(--hover)}.pill:hover{color:var(--text)}.pill.on{color:#fff;background:var(--accent)}
+.shots{flex:1;min-height:0;overflow:auto;padding:2px 16px 18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(142px,1fr));gap:12px;align-content:start;grid-auto-rows:max-content}
+.shot{position:relative;border-radius:16px;background:var(--hover);overflow:hidden;contain:layout paint}.shot .see{display:block;padding:0;width:100%;aspect-ratio:1;position:relative;overflow:hidden;background:var(--track)}.shot .see img{width:100%;height:100%;object-fit:cover;display:block}.shot.doc .see img{object-fit:cover;object-position:top}.shot .see>.ic{position:absolute;inset:0;margin:auto;width:38px;height:38px;color:var(--dim)}.shot .play{position:absolute;left:8px;bottom:8px;display:flex;align-items:center;gap:5px;padding:3px 9px 3px 6px;border-radius:99px;font-size:12px;font-weight:650;color:#fff;background:#000000a8}.shot .play .ic{width:14px;height:14px}
+.shot input{position:absolute;left:9px;top:9px;z-index:1;box-shadow:0 0 0 3px #00000038;border-radius:7px}.shot.on{box-shadow:0 0 0 3px var(--accent)}.shot .of{padding:8px 11px 10px;display:grid;gap:1px}.shot .of b{font-size:14px;font-weight:600}.shot .of small{font-size:12.5px;color:var(--dim)}.shot .star{position:absolute;right:9px;top:9px;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:650;color:#3b2a00;background:#ffcf4a}
+.shots .ask{grid-column:1/-1}#dlg.roomy{width:min(720px,86vw);max-width:none}#dlg .full{display:block;height:auto;width:auto;max-width:100%;max-height:min(62vh,640px);margin:0 auto 14px;border-radius:14px;animation:none}
 /* The bar above a page, sorting, and the six areas. */
 .head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;min-height:40px}.head h1{font-size:19px;letter-spacing:-.2px;margin:0}.head .back{justify-self:start;margin:0}.head>.row{justify-content:flex-end}
 .sorter{display:flex;align-items:center;gap:7px;color:var(--dim);font-weight:550;white-space:nowrap}.sorter select{appearance:none;border:0;padding:8px 20px 8px 0;font:inherit;font-weight:700;color:var(--text);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.500 6l4.500 4.500L12.500 6' fill='none' stroke='%23f2700a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right center/14px no-repeat}
@@ -250,6 +259,7 @@ const ICONS={sound:'M4 9.500h3.500L12 5.500v13l-4.500-4H4zM15.500 9a4.200 4.200 
   clutter:'M8.500 7.500V5.800A1.800 1.800 0 0 1 10.300 4h7.900A1.800 1.800 0 0 1 20 5.800v7.900a1.800 1.800 0 0 1-1.800 1.800h-1.700M5.800 8.500h7.900a1.800 1.800 0 0 1 1.800 1.800v7.900a1.800 1.800 0 0 1-1.800 1.800H5.800A1.800 1.800 0 0 1 4 18.200v-7.900a1.800 1.800 0 0 1 1.800-1.800M7.500 14.200h4.500',
   server:'M6 5h12a1.500 1.500 0 0 1 1.500 1.500v3A1.500 1.500 0 0 1 18 11H6a1.500 1.500 0 0 1-1.500-1.500v-3A1.500 1.500 0 0 1 6 5M6 13h12a1.500 1.500 0 0 1 1.500 1.500v3A1.500 1.500 0 0 1 18 19H6a1.500 1.500 0 0 1-1.500-1.500v-3A1.500 1.500 0 0 1 6 13M8 8h.010M8 16h.010',
   branch:'M7 8.500v7M7 8.500a2 2 0 1 0 0-4 2 2 0 0 0 0 4M7 19.500a2 2 0 1 0 0-4 2 2 0 0 0 0 4M17 10.500a2 2 0 1 0 0-4 2 2 0 0 0 0 4M17 10.500c0 3-3 3.500-6 3.700-2.500.200-4 .600-4 1.300',
+  whatsapp:'M4.500 19.500l1.100-3.900a8 8 0 1 1 3 2.900zM9 9.300c0 3 2.700 5.700 5.700 5.700.700 0 1.300-.500 1.300-1.200l-1.900-1-.900.900c-1.200-.400-2.200-1.400-2.700-2.600l.900-.900-.9-1.900C9.500 8.300 9 8.700 9 9.300',
   scan:'M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9.6v1.6M15 9.6v1.6M9 14.6c1.8 1.6 4.2 1.6 6 0',
   cleanup:'M4.5 7h15M9.5 7V5a1.2 1.2 0 0 1 1.2-1.2h2.6A1.2 1.2 0 0 1 14.5 5v2M6.5 7l.9 11.4a2 2 0 0 0 2 1.8h5.2a2 2 0 0 0 2-1.8L17.5 7M10.2 11v5M13.8 11v5',
   speed:'M13 3.5 5.8 13.2a.6.6 0 0 0 .5 1H11l-.6 6.3 7.6-9.8a.6.6 0 0 0-.5-1H13z',
@@ -282,7 +292,7 @@ function logo(app,tool,sign,name){
   const l=LOGO[SAME[tool]||tool];if(!l)return h('span',{class:'lg',style:'--c:#a0583a'},sign?ic(sign):name[0].toUpperCase());
   const e=h('span',{class:'lg',style:'--c:'+l[0]}),s=document.createElementNS('http://www.w3.org/2000/svg','svg'),p=document.createElementNS(s.namespaceURI,'path');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');p.setAttribute('d',l[1]);s.append(p);e.append(s);return e;
 }
-const VIEWS=[['smart','Smart Scan','home'],['cleanup','Cleanup','sweep'],['protect','Protection','shield'],['performance','Speed','speed'],['apps','Applications','apps'],['clutter','Clutter','clutter'],['dev','Developer','code'],['space','Space Map','space']];
+const VIEWS=[['smart','Smart Scan','home'],['cleanup','Cleanup','sweep'],['protect','Protection','shield'],['performance','Speed','speed'],['apps','Applications','apps'],['clutter','Clutter','clutter'],['whatsapp','WhatsApp','whatsapp'],['dev','Developer','code'],['space','Space Map','space']];
 
 let view=/*VIEW*/'smart',scan=null,scanning=false,picked=new Set(),wide=new Set(),group=null,health=null,filter={lang:'',min:0,kind:'',drive:null,age:0,find:'',sort:'size'},place=null,waiting=new Map(),next=1;
 const ask=(cmd,data)=>new Promise(done=>{const id=next++;waiting.set(id,done);webkit.messageHandlers.mojo.postMessage(JSON.stringify({...data,id,cmd}))});
@@ -354,11 +364,11 @@ function flip(e){
   if(calm.matches||!document.startViewTransition)return put();
   let done=false;const once=()=>{if(!done){done=true;put()}},t=document.startViewTransition(once);for(const p of[t.ready,t.finished,t.updateCallbackDone])p.catch(()=>{});setTimeout(()=>{if(!done){once();t.skipTransition()}},250);
 }
-function go(v){turn(v==='builds'?'dev':'daily');if(view==='space'&&v!=='space'){looking++;ask('leave')}view=v;bag(v);document.body.dataset.view=v;nav();draw();if(v==='space'&&place)open(place.path,false,true)}
+function go(v){turn(v==='builds'?'dev':'daily');if(view==='space'&&v!=='space'){looking++;ask('leave')}if(voice){voice=null;ask('hush')}view=v;bag(v);document.body.dataset.view=v;nav();draw();if(v==='space'&&place)open(place.path,false,true)}
 let first=true;
 /** Every new page bursts out of the last click. Mojo flies along when both pages have him. */
 function draw(){
-  const put=()=>{popping=null;$('#main').replaceChildren({smart,cleanup,performance,space,builds:cleanup,apps:finder,clutter:finder,dev:finder,protect:finder}[view]());peek()};
+  const put=()=>{popping=null;$('#main').replaceChildren({smart,cleanup,performance,space,builds:cleanup,apps:finder,clutter:finder,dev:finder,protect:finder,whatsapp}[view]());peek()};
   if(first){first=false;put();if(!calm.matches){$('.view').classList.add('intro');const n=$('#nav');n.classList.add('intro');[...n.children].forEach((c,i)=>c.style.setProperty('--n',i));setTimeout(()=>n.classList.remove('intro'),2200)}return}
   if(calm.matches||document.hidden||!document.startViewTransition||$('dialog[open]'))return put();
   // The page must never wait for its animation, for example while the window is covered.
@@ -615,7 +625,7 @@ const above=p=>[...basket.keys()].find(k=>p.startsWith(k+'/'));
 function hold(i,on){
   if(!on)return basket.delete(i.path);if(i.lock||above(i.path))return;
   for(const k of[...basket.keys()])if(k.startsWith(i.path+'/'))basket.delete(k);
-  basket.set(i.path,{path:i.path,name:i.name,bytes:i.bytes,folder:i.folder});
+  basket.set(i.path,{path:i.path,name:i.name,bytes:i.bytes,folder:i.folder,from:i.from});
 }
 const face=(i,c)=>isApp(i)&&apps[i.path]?h('span',{class:'face app'},h('img',{src:'data:image/png;base64,'+apps[i.path][1],alt:'',draggable:'false'})):h('span',{class:'face'+(i.folder?' dir':''),style:'--c:'+c},ic(i.folder?'folder':'logs'));
 /** Circles side by side without touching, biggest in the middle. */
@@ -641,7 +651,7 @@ async function reviewPicks(){
   const keep=new Set(picks.filter(p=>info.get(p.path)?.refuse===null).map(p=>p.path)),head=h('h2',{class:'num'}),yes=h('button',{class:'go'},'Move to Trash'),mine=()=>picks.filter(p=>keep.has(p.path));
   const tell=()=>{const m=mine();head.textContent=m.length?`Remove ${m.length} item${m.length===1?'':'s'}, ${size(sumOf(m.map(p=>({bytes:info.get(p.path).bytes}))))}?`:'Nothing left to remove';yes.disabled=!m.length};
   const row=p=>{const c=info.get(p.path)||{refuse:'could not be checked',bytes:p.bytes},box=h('input',{type:'checkbox',checked:!c.refuse,disabled:!!c.refuse,'aria-label':'Remove '+p.name,onchange:()=>{box.checked?keep.add(p.path):keep.delete(p.path);tell()}});
-    return h('label',{class:'item',title:p.path},box,face(p,'#c98a4b'),h('span',{class:'grow'},h('div',{class:'name'},p.name),h('small',{class:'cut'},c.refuse?`Stays: ${c.refuse}`:near(p.path)+(c.note?' · '+c.note:''))),h('b',{class:'num'},size(c.bytes||p.bytes)))};
+    return h('label',{class:'item',title:p.path},box,face(p,'#c98a4b'),h('span',{class:'grow'},h('div',{class:'name'},p.name),h('small',{class:'cut'},c.refuse?`Stays: ${c.refuse}`:(p.from||near(p.path))+(c.note?' · '+c.note:''))),h('b',{class:'num'},size(c.bytes||p.bytes)))};
   yes.onclick=()=>removePicks(mine());tell();
   set(d,head,h('p',{class:'sub'},'They go to the Trash. You can put them back.'),h('div',{class:'list picks'},picks.map(row)),h('div',{class:'foot'},h('button',{class:'soft',onclick:()=>d.close(),autofocus:true},'Cancel'),yes));
   d.showModal();
@@ -688,6 +698,7 @@ const FIND={
   apps:{cmd:'installed',art:'mojo-search',busy:'Meeting your apps…'},
   protect:{cmd:'protect',art:'mojo',word:'Check',title:'Who starts, and who made it',sub:'Checks what runs by itself, who signed your apps and your Mac’s own guards. It is not an antivirus.',busy:'Checking signatures…'},
   clutter:{cmd:'clutter',art:'mojo',word:'Find',title:'Big, old and double',sub:'Looks through your own folders and other disks.',busy:'Looking through your files…'},
+  whatsapp:{cmd:'whatsapp'},
   dev:{cmd:'dev',art:'mojo-party',word:'Check',title:'Care for your code',sub:'Forgotten servers, old tool versions and work that was never pushed.',busy:'Visiting your projects…'}};
 async function find(v){busy[v]=true;if(view===v)draw();const r=await watching(()=>ask(FIND[v].cmd));busy[v]=false;if(r){found[v]=r;delete tab[v]}if(view===v)draw()}
 const many=(n,one,more=one+'s')=>`${n} ${n===1?one:more}`;
@@ -762,6 +773,78 @@ function news(d){
       p.show();e.append(l);return e})]),
     part('Homebrew',N.brew.length?many(N.brew.length,'update')+' ready':'Everything is up to date',[N.brew.length>1&&line(logo('','homebrew','tools','Homebrew'),'Update everything','brew upgrade',cmd('Copy command','brew upgrade')),...N.brew.map(p=>line(logo('','homebrew','tools',p.name),p.name,`${p.old} → ${p.new}`,cmd('Copy command','brew upgrade '+p.name)))]),
     part('npm, global',N.npm.length?many(N.npm.length,'update')+' ready':'Everything is up to date',N.npm.map(p=>line(logo('','npm',null,p.name),p.name,`${p.old} → ${p.new}`,cmd('Copy command',`npm install -g ${p.name}@latest`)))),h('button',{class:'soft',style:'margin:14px',onclick:start},'Check again'));
+}
+/* ---- WhatsApp: chat by chat, with pictures of what is in it ---- */
+const WA={chat:-1,kind:'all',sort:'size',find:''},BYFILE={size:['Largest',(a,b)=>b.bytes-a.bytes],old:['Oldest',(a,b)=>a.time-b.time],fresh:['Newest',(a,b)=>b.time-a.time]};
+const MEDIA={photo:['Photos','Photo','clutter'],video:['Videos','Video','play'],voice:['Voice and audio','Voice message','sound'],document:['Documents','Document','logs'],sticker:['Stickers','Sticker','clutter']};
+const CHATS={group:'Group',channel:'Channel',list:'Broadcast',status:'Status'},HUES=['#0f8a5f','#2f7fd0','#b8622a','#8a5cc4','#c04a78','#5f7f1e','#0c8a94'];
+const onDay=t=>new Date(t*1000).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),clock=s=>`${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,'0')}`;
+/** Pictures come one after another, only for what can be seen, and are kept. */
+const shown=new Map(),queue=[];let drawing=0;
+function picture(path,side,then){
+  const key=side+path;if(shown.has(key)){const s=shown.get(key);if(s)then(s);return}queue.push([key,path,side,then]);more();
+}
+function more(){
+  while(drawing<5&&queue.length){const[key,path,side,then]=queue.shift();drawing++;
+    ask('preview',{path,side}).then(r=>{drawing--;const s=r?'data:image/'+r:null;shown.set(key,s);if(shown.size>1500)shown.delete(shown.keys().next().value);if(s)then(s);more()})}
+}
+const spot=new IntersectionObserver(l=>{for(const e of l)if(e.isIntersecting){spot.unobserve(e.target);e.target.peek()}},{rootMargin:'240px'});
+const later=(e,path,side)=>{e.peek=()=>picture(path,side,s=>e.replaceChildren(h('img',{src:s,alt:'',draggable:'false'}),...[...e.children].filter(c=>c.matches('.play'))));spot.observe(e);return e};
+function avatar(c,n){
+  const e=h('span',{class:'who',style:'--c:'+HUES[[...c.name].reduce((t,x)=>t+x.codePointAt(0),0)%HUES.length]},[...c.name.replace(/[^\p{L}\p{N}]/gu,'')][0]?.toUpperCase()||ic('whatsapp'));
+  return c.face?later(e,c.face,38):e;
+}
+let voice=null;
+function whatsapp(){
+  const d=found.whatsapp,v=h('section',{class:'view'}),none=(title,sub,...b)=>{v.classList.add('poster');v.append(h('div',{class:'empty'},stage('mojo'),h('h1',null,title),h('p',{class:'sub'},sub),b));return v};
+  if(!d){v.classList.add('poster');if(!busy.whatsapp)queueMicrotask(()=>find('whatsapp'));v.append(h('div',{class:'empty'},stage('mojo-search'),h('h1',null,'Reading your chats…'),h('p',{class:'sub'},'Only names and files, never your messages.')));return v}
+  const retry=h('button',{class:'soft',onclick:()=>find('whatsapp')},'Look again');
+  if(d.locked)return none('macOS keeps WhatsApp closed','Allow full access once, so MojoClean can show its files.',h('div',{class:'row',style:'justify-content:center'},h('button',{class:'go',onclick:unlock},'Open settings'),retry));
+  if(!d.there)return none('No WhatsApp here','Its app is not on this Mac, or nobody has signed in to it yet.',retry);
+  if(d.error&&!d.files.length)return none('Not readable yet',d.error,retry);
+  for(const f of d.files){f.from=d.chats[f.chat].name;f.name||=f.title||`${MEDIA[f.kind][1]}, ${onDay(f.time)}`}
+  const sums=d.chats.map((c,n)=>({...c,n,files:d.files.filter(f=>f.chat===n)})).filter(c=>c.files.length).map(c=>({...c,bytes:sumOf(c.files)})).sort((a,b)=>b.bytes-a.bytes);
+  if(WA.chat>=0&&!sums.some(c=>c.n===WA.chat))WA.chat=-1;
+  const cache=WA.chat===-2,mine=cache?[]:d.files.filter(f=>WA.chat<0||f.chat===WA.chat),kindsHere=Object.keys(MEDIA).filter(k=>mine.some(f=>f.kind===k)),copies=mine.filter(f=>f.copy);
+  if(!['all','copies','old'].includes(WA.kind)&&!kindsHere.includes(WA.kind)||WA.kind==='copies'&&!copies.length||WA.kind==='old'&&!mine.some(f=>f.days>=90))WA.kind='all';
+  const files=mine.filter(f=>WA.kind==='all'||f.kind===WA.kind||WA.kind==='copies'&&f.copy||WA.kind==='old'&&f.days>=90).sort(BYFILE[WA.sort][1]),at=$('.shots')?.dataset.of===WA.chat+WA.kind+WA.sort?$('.shots').scrollTop:0,boxes=[];
+  // Marked with a star in WhatsApp: only ever picked one by one.
+  const free=()=>boxes.filter(([r])=>!r.lock&&!r.star),every=h('input',{type:'checkbox','aria-label':'Pick all of these',onchange:()=>{const on=!free().every(([r])=>basket.has(r.path));for(const r of cache?d.caches:files)if(!r.lock&&!r.star)hold(r,on);marks()}});
+  const num=h('b',{class:'num'}),what=h('button',{class:'plain',onclick:()=>reviewPicks()},'See the list'),clear=h('button',{class:'soft',onclick:()=>{basket.clear();marks()}},'Pick nothing'),remove=h('button',{class:'go',style:'padding:13px 30px;font-size:16px',onclick:()=>reviewPicks()},'Review and remove');
+  function marks(){
+    for(const[r,box,e]of boxes){box.checked=basket.has(r.path);e.classList.toggle('on',box.checked)}
+    const f=free(),n=f.filter(([r])=>basket.has(r.path)).length;every.disabled=!f.length;every.checked=n>0&&n===f.length;every.indeterminate=n>0&&n<f.length;
+    const all=[...basket.values()];num.textContent=all.length?`${many(all.length,'item')} picked, ${size(sumOf(all))}`:'Nothing picked';what.hidden=!all.length;clear.disabled=remove.disabled=!all.length;
+  }
+  const tick=(r,e)=>{const b=h('input',{type:'checkbox',disabled:!!r.lock,'aria-label':'Pick '+r.name,onchange:()=>{hold(r,b.checked);marks()}});boxes.push([r,b,e]);e.prepend(b);return e};
+  const shot=f=>{
+    const e=h('div',{class:'shot'+(f.kind==='document'?' doc':''),title:f.name}),time=f.kind==='video'||f.kind==='voice',label=time&&h('span',{class:'play num'},ic(f.kind==='voice'?'sound':'play'),f.seconds?clock(f.seconds):'Play');
+    const see=h('button',{class:'see','aria-label':'Look at '+f.name,onclick:()=>f.kind==='voice'?listen(f,see):full(f)},ic(MEDIA[f.kind][2]),label);if(f.kind!=='voice')later(see,f.path,150);
+    e.append(see,h('div',{class:'of'},h('b',{class:'cut'},f.name),h('small',{class:'cut num'},`${size(f.bytes)} · ${WA.chat<0?f.from:f.title?onDay(f.time):f.mine?'Sent by you':'Received'}`)));if(f.star)e.append(h('span',{class:'star'},'Starred'));return tick(f,e)};
+  const line=c=>tick(c,h('label',{class:'item',title:c.path},face(c,'#1c9a68'),h('span',{class:'grow'},h('div',{class:'name'},c.name),h('small',null,c.lock?'Close WhatsApp first':`${c.what}, made again by itself`)),h('b',{class:'num'},size(c.bytes))));
+  const body=cache?h('div',{class:'list'},d.caches.map(line)):h('div',{class:'shots'},files.slice(0,400).map(shot),files.length>400&&h('small',{style:'grid-column:1/-1;padding:8px'},`And ${files.length-400} more. Remove some of these first, or choose one kind.`),!files.length&&h('div',{class:'ask'},pic('mojo-party'),h('h2',null,'Nothing here'),h('p',{class:'sub'},'No files are kept on this Mac.')));body.dataset.of=WA.chat+WA.kind+WA.sort;
+  const pill=(k,name,n)=>h('button',{class:'pill num'+(WA.kind===k?' on':''),onclick:()=>{WA.kind=k;draw()}},n==null?name:`${name} ${n}`);
+  const chat=(n,mark,name,note,b)=>h('button',{class:'chat'+(WA.chat===n?' on':''),onclick:()=>{WA.chat=n;WA.kind='all';draw()}},mark,h('span',{class:'grow'},h('div',{class:'nm cut'},name),h('small',{class:'num'},note)),h('b',{class:'num'},size(b)));
+  const orb=(c,i)=>h('span',{class:'who',style:'--c:'+c},ic(i)),people=q=>sums.filter(c=>c.name.toLowerCase().includes(q.toLowerCase())).map(c=>chat(c.n,avatar(c),c.name,[many(c.files.length,'file'),CHATS[c.kind]].filter(Boolean).join(' · '),c.bytes));
+  const names=h('div',{class:'names'}),search=h('input',{type:'search',placeholder:'Find a chat','aria-label':'Find a chat',value:WA.find,oninput:()=>{WA.find=search.value;names.replaceChildren(...people(search.value))}});names.append(...people(WA.find));
+  const now=sums.find(c=>c.n===WA.chat),title=cache?'Cache and logs':now?now.name:'All chats',about=cache?'WhatsApp makes these again. Your chats are not in here.':`${many(mine.length,'file')}, ${size(sumOf(mine))}. The messages stay, only files go.`;
+  const aside=h('div',{class:'kinds'},chat(-1,orb('#1c9a68','whatsapp'),'All chats',many(d.files.length,'file'),sumOf(d.files)),d.caches.length>0&&chat(-2,orb('#7d766d','cleanup'),'Cache and logs','Made again by itself',sumOf(d.caches)),names);const was=$('.chats .kinds')?.scrollTop||0;
+  v.append(head(['Back',home],'WhatsApp',sums.length>7&&search,!cache&&h('label',{class:'sorter'},h('select',{'aria-label':'Sort by',onchange:e=>{WA.sort=e.target.value;draw()}},Object.entries(BYFILE).map(([k,[n]])=>h('option',{value:k,selected:k===WA.sort},n))))),
+    h('div',{class:'cols finds chats'},h('div',{class:'aside'},aside,h('button',{class:'soft',onclick:()=>{basket.clear();shown.clear();find('whatsapp')}},'Look again')),
+      h('div',{class:'panel'},h('div',{class:'pickall'},every,h('span',{class:'grow'},h('b',null,title),h('small',null,about))),!cache&&mine.length>0&&h('div',{class:'pills'},pill('all','All'),kindsHere.length>1&&kindsHere.map(k=>pill(k,MEDIA[k][0],mine.filter(f=>f.kind===k).length)),copies.length>0&&pill('copies','Sent again',copies.length),mine.some(f=>f.days>=90)&&pill('old','Older than 3 months',mine.filter(f=>f.days>=90).length)),body)),
+    h('div',{class:'foot'},h('div',{class:'row'},num,what),h('div',{class:'row'},clear,remove)));
+  marks();requestAnimationFrame(()=>{body.scrollTop=at;aside.scrollTop=was});return v;
+}
+/** Plays a voice message in place. A second click stops it. */
+async function listen(f,e){
+  const label=e.querySelector('.play'),text=f.seconds?clock(f.seconds):'Play';if(voice===f.path){voice=null;ask('hush');return}
+  voice=f.path;label.lastChild.textContent='Stop';const ok=await ask('play',{path:f.path});if(voice===f.path)voice=null;label.lastChild.textContent=ok===false?'Not playable':text;
+}
+/** One file, large. */
+function full(f){
+  const d=$('#dlg'),img=h('div',{class:'ask'},h('i',{class:'ring big'}));d.classList.add('roomy');d.addEventListener('close',()=>d.classList.remove('roomy'),{once:true});
+  set(d,img,h('h2',{class:'cut'},f.name),h('p',{class:'sub num'},`${f.from} · ${onDay(f.time)} · ${size(f.bytes)}`+(f.also?` · used in ${f.also+1} messages`:'')),h('div',{class:'foot'},h('button',{class:'soft',onclick:()=>ask('reveal',{path:f.path})},'Show in Finder'),h('button',{class:'soft',onclick:()=>ask('look',{path:f.path})},f.kind==='video'?'Play':'Open'),h('button',{class:'go',onclick:()=>{hold(f,!basket.has(f.path));d.close();draw()}},basket.has(f.path)?'Do not pick':'Pick it')));
+  d.showModal();ask('preview',{path:f.path,side:640}).then(r=>{if(img.isConnected)img.replaceWith(r?h('img',{class:'full',src:'data:image/'+r,alt:''}):h('p',{class:'sub'},'macOS has no preview for this file.'))});
 }
 /** The order the scan gives by itself. */
 const NATURAL={all:'size',idle:'size',lost:'size',copies:'size',large:'size',downloads:'size',shots:'age'},sorts={};

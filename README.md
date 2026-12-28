@@ -83,6 +83,10 @@ Your home folder or a whole external disk as bubbles, each as big as what it hol
 
 **Clutter** finds copies of the same file (5 MB and larger, compared byte by byte), files over 100 MB, downloads nobody touched for three months, and old screenshots. Of each set of copies the oldest always stays. Zip, rar, 7z and tar files open as a tree right in the list, without unpacking anything. Files inside code projects are never offered as copies.
 
+### WhatsApp
+
+Shows what WhatsApp keeps on your Mac, chat by chat and by name: photos, videos, voice messages, documents and stickers, with real previews. Filter by kind, by age, or by files that were sent more than once, look at them large, play voice messages, and move what you do not need to the Trash. The messages stay in the chat. The list of chats is opened for reading only, the text of your messages is never read, and nothing leaves your Mac. WhatsApp's own databases can never be picked. Starred files are never picked together with others.
+
 ### Protection and Speed
 
 | | |
